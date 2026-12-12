@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    // Konfigurácia farebných tokenov a typografie pre klasický literárny pergamenový vzhľad
     tailwind.config = {
       theme: {
         extend: {
@@ -28,8 +29,8 @@
             sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif']
           },
           boxShadow: {
-            book: '0 6px 20px -4px rgba(31, 27, 24, 0.08), 0 2px 6px -1px rgba(31, 27, 24, 0.04)',
-            cover: '3px 6px 14px rgba(31, 27, 24, 0.24), inset 2px 0 4px rgba(255, 255, 255, 0.22)'
+            tile: '0 8px 24px -6px rgba(31, 27, 24, 0.08), 0 2px 6px -1px rgba(31, 27, 24, 0.04)',
+            cover: '4px 8px 16px rgba(31, 27, 24, 0.24), inset 2px 0 4px rgba(255, 255, 255, 0.22)'
           }
         }
       }
@@ -44,18 +45,18 @@
     .font-serif-title {
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
     }
+    /* Efekt chrbta knihy na obálke */
     .book-spine::before {
       content: '';
       position: absolute;
       top: 0;
       bottom: 0;
       left: 0;
-      width: 8px;
-      background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(255, 255, 255, 0.16) 45%, rgba(0, 0, 0, 0.12) 100%);
+      width: 7px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, rgba(255, 255, 255, 0.18) 45%, rgba(0, 0, 0, 0.14) 100%);
       z-index: 15;
       pointer-events: none;
     }
-    /* Odstránenie šípok pri number inputoch pre čistejší vzhľad */
     input[type='number']::-webkit-inner-spin-button,
     input[type='number']::-webkit-outer-spin-button {
       opacity: 1;
@@ -75,35 +76,28 @@
         </div>
         <div>
           <h1 class="font-serif-title text-xl sm:text-2xl font-bold tracking-tight text-ink">Moja knižnica – Zoznam kníh</h1>
-          <p class="text-xs text-inkMuted">Osobný literárny katalóg, pokrok čítania, študijné poznámky a sledovanie cien</p>
+          <p class="text-xs text-inkMuted">Dlaždicový katalóg, priebežné percentá čítania, študijné poznámky a ceny pri knihách</p>
         </div>
       </div>
 
-      <!-- Akčné tlačidlá pre zálohovanie, publikovanie na 1 link a pridanie knihy -->
+      <!-- Akčné tlačidlá pre zálohu, export index.html a pridanie knihy -->
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openHostingHelpModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-antiqueGoldLight hover:bg-antiqueGold/20 text-ink border border-antiqueGold/40 text-xs font-medium transition cursor-pointer" title="Návod ako mať stránku na jednom stálom linku cez GitHub Pages alebo Netlify">
-          <svg class="w-4 h-4 text-antiqueGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-          </svg>
-          1 stály link (Hosting)
-        </button>
-
-        <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/50 text-ink border border-warmBorder text-xs font-medium transition cursor-pointer" title="Uložiť zálohu strán a poznámok do súboru JSON">
+        <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/50 text-ink border border-warmBorder text-xs font-medium transition cursor-pointer" title="Uložiť zálohu do súboru JSON">
           <svg class="w-4 h-4 text-inkMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          Exportovať zálohu (.json)
+          Export JSON
         </button>
 
-        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/50 text-ink border border-warmBorder text-xs font-medium transition cursor-pointer" title="Obnoviť dáta zo zálohy JSON">
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/50 text-ink border border-warmBorder text-xs font-medium transition cursor-pointer" title="Načítať zálohu zo súboru JSON">
           <svg class="w-4 h-4 text-inkMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          Importovať zálohu (.json)
+          Import JSON
           <input type="file" id="importJsonInput" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
         </label>
 
-        <button onclick="downloadStandaloneHtml()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory hover:bg-antiqueGoldLight text-burgundy border border-burgundy/30 text-xs font-semibold transition cursor-pointer" title="Stiahnuť kompletný index.html so všetkými vašimi aktuálnymi zmenami pripravený na GitHub Pages alebo Netlify">
+        <button onclick="downloadStandaloneHtml()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory hover:bg-antiqueGoldLight text-burgundy border border-burgundy/35 text-xs font-semibold transition cursor-pointer" title="Stiahnuť aktualizovaný index.html vrátane vašich zmien">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
           </svg>
@@ -122,33 +116,32 @@
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Súhrnný štatistický panel (len počty kníh podľa stavu) -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+    <!-- Čistý horný prehľad iba s počtami kníh (bez celkového pokroku a bez celkovej ceny) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
       <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
         <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Spolu kníh</div>
-        <div id="statTotalBooks" class="mt-1 font-serif-title text-2xl font-bold text-ink">6</div>
+        <div id="countTotalBooks" class="mt-1 font-serif-title text-2xl sm:text-3xl font-bold text-ink">6</div>
       </div>
 
       <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
         <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Chcem zohnať</div>
-        <div id="statWishlistBooks" class="mt-1 font-serif-title text-2xl font-bold text-burgundy">6</div>
+        <div id="countWishlistBooks" class="mt-1 font-serif-title text-2xl sm:text-3xl font-bold text-burgundy">6</div>
       </div>
 
       <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
         <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Práve čítam</div>
-        <div id="statReadingBooks" class="mt-1 font-serif-title text-2xl font-bold text-amber-800">0</div>
+        <div id="countReadingBooks" class="mt-1 font-serif-title text-2xl sm:text-3xl font-bold text-amber-800">0</div>
       </div>
 
       <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
         <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Prečítané</div>
-        <div id="statReadBooks" class="mt-1 font-serif-title text-2xl font-bold text-emerald-800">0</div>
+        <div id="countReadBooks" class="mt-1 font-serif-title text-2xl sm:text-3xl font-bold text-emerald-800">0</div>
       </div>
     </section>
 
-    <!-- Vyhľadávanie, filtre a prepínač zobrazenia -->
-    <section class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <!-- Vyhľadávanie, filtre a prepínač zobrazenia (predvolene dlaždice) -->
+    <section class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
       <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
-        <!-- Vyhľadávacie pole -->
         <div class="relative flex-1 min-w-[220px]">
           <svg class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -157,12 +150,11 @@
             type="text"
             id="searchInput"
             oninput="renderAll()"
-            placeholder="Hľadať názov, autora, tému alebo poznámku..."
+            placeholder="Hľadať knihu, autora, tému alebo poznámku..."
             class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-burgundy"
           />
         </div>
 
-        <!-- Filter stavu -->
         <select id="statusFilter" onchange="renderAll()" class="px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer">
           <option value="all">Všetky stavy</option>
           <option value="Chcem zohnať">Chcem zohnať</option>
@@ -170,44 +162,38 @@
           <option value="Prečítané">Prečítané</option>
         </select>
 
-        <!-- Filter jazyka obálky / vydania -->
-        <select id="langFilter" onchange="renderAll()" class="px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer">
-          <option value="all">Všetky vydania (SK / CZ)</option>
-          <option value="sk">SK vydania (Slovenské)</option>
-          <option value="cs">CZ vydania (České)</option>
-        </select>
-
-        <!-- Filter autora -->
         <select id="authorFilter" onchange="renderAll()" class="px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer max-w-xs">
           <option value="all">Všetci autori</option>
         </select>
       </div>
 
-      <!-- Prepínač zobrazenia: Karty kníh vs Prehľadová tabuľka -->
-      <div class="inline-flex rounded-xl bg-parchment p-1 border border-warmBorder self-start lg:self-auto shrink-0">
-        <button id="btnViewCards" onclick="switchView('cards')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-burgundy text-ivory shadow-xs cursor-pointer">
-          Karty kníh
+      <!-- Prepínač dlaždicového zobrazenia a tabuľky -->
+      <div class="inline-flex flex-wrap rounded-xl bg-parchment p-1 border border-warmBorder self-start xl:self-auto shrink-0 gap-1">
+        <button id="btnViewTile" onclick="switchView('tile')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-burgundy text-ivory shadow-xs cursor-pointer">
+          Dlaždice
         </button>
-        <button id="btnViewTable" onclick="switchView('table')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-inkMuted hover:text-ink cursor-pointer">
-          Prehľadová tabuľka
+        <button id="btnViewCompactTile" onclick="switchView('compact')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-inkMuted hover:text-ink cursor-pointer">
+          Kompaktné dlaždice
+        </button>
+        <button id="btnViewTable" onclick="switchView('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-inkMuted hover:text-ink cursor-pointer">
+          Tabuľka
         </button>
       </div>
     </section>
 
-    <!-- Zobrazenie: Karty kníh -->
-    <section id="cardsView" class="grid grid-cols-1 xl:grid-cols-2 gap-6"></section>
+    <!-- Responzívna dlaždicová mriežka kníh -->
+    <section id="tilesView" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></section>
 
-    <!-- Zobrazenie: Prehľadová tabuľka -->
-    <section id="tableView" class="hidden bg-ivory border border-warmBorder rounded-2xl shadow-book overflow-hidden">
+    <!-- Voliteľný prehľad v tabuľke -->
+    <section id="tableView" class="hidden bg-ivory border border-warmBorder rounded-2xl shadow-tile overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-parchment border-b border-warmBorder text-[11px] uppercase tracking-wider text-inkMuted">
-              <th class="py-3.5 px-4 font-semibold">Dielo a autor</th>
-              <th class="py-3.5 px-3 font-semibold">Vydanie</th>
+              <th class="py-3.5 px-4 font-semibold">Kniha a autor</th>
               <th class="py-3.5 px-3 font-semibold">Stav</th>
-              <th class="py-3.5 px-4 font-semibold min-w-[210px]">Prečítané strany (%)</th>
-              <th class="py-3.5 px-4 font-semibold">Najnižšia cena (12. 12. 2026)</th>
+              <th class="py-3.5 px-4 font-semibold min-w-[220px]">Prečítané strany (%)</th>
+              <th class="py-3.5 px-4 font-semibold">Cena a obchod</th>
               <th class="py-3.5 px-4 font-semibold text-right">Poznámky</th>
             </tr>
           </thead>
@@ -216,34 +202,30 @@
       </div>
     </section>
 
-    <!-- Prázdny stav pri nenájdení filtrom -->
+    <!-- Prázdny stav pri filtrovaní -->
     <section id="emptyState" class="hidden bg-ivory border border-warmBorder rounded-2xl p-10 text-center space-y-3">
-      <p class="font-serif-title text-lg font-semibold text-ink">Zadaným filtrom nezodpovedá žiadna kniha.</p>
-      <p class="text-sm text-inkMuted">Skúste upraviť hľadaný výraz alebo obnoviť všetky filtre.</p>
+      <p class="font-serif-title text-lg font-semibold text-ink">Nenašla sa žiadna kniha zodpovedajúca filtru.</p>
+      <p class="text-sm text-inkMuted">Skúste upraviť vyhľadávanie alebo obnoviť filtre.</p>
       <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-burgundy text-ivory text-xs font-semibold hover:bg-burgundyDark transition cursor-pointer">
-        Zobraziť všetky knihy
+        Obnoviť filtre
       </button>
     </section>
   </main>
 
-  <!-- Pätička stránky -->
-  <footer class="border-t border-warmBorder bg-ivory/70 mt-10">
+  <footer class="border-t border-warmBorder bg-ivory/75 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-inkMuted">
-      <span>Moja knižnica • Všetky zmeny sa automaticky ukladajú v prehliadači</span>
-      <span>Referenčné ceny overené k 12. 12. 2026 (Bookbot.sk, Martinus.sk, Heureka.sk)</span>
+      <span>Moja knižnica – Zoznam kníh • Údaje sa ukladajú automaticky v prehliadači</span>
+      <span>Obálky automaticky vyhľadávané z Open Library a Google Books podľa názvu a autora</span>
     </div>
   </footer>
 
-  <!-- ==================== MODÁLNE OKNO: ŠTUDIJNÉ POZNÁMKY A DETAIL KNIHY ==================== -->
+  <!-- ==================== MODÁLNE OKNO: ŠTUDIJNÉ POZNÁMKY ==================== -->
   <div id="notesModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
     <div class="bg-ivory border border-warmBorder rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 sm:px-6 py-4 bg-parchment border-b border-warmBorder flex items-start justify-between gap-4">
         <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1">
-            <span id="modalLangBadge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"></span>
-            <span id="modalGenreBadge" class="text-xs text-inkMuted"></span>
-          </div>
-          <h2 id="modalBookTitle" class="font-serif-title text-xl sm:text-2xl font-bold text-ink"></h2>
+          <span id="modalGenreBadge" class="text-[11px] font-semibold uppercase tracking-wider text-antiqueGold"></span>
+          <h2 id="modalBookTitle" class="font-serif-title text-xl sm:text-2xl font-bold text-ink mt-0.5"></h2>
           <p id="modalBookMeta" class="text-xs sm:text-sm text-inkMuted mt-0.5"></p>
         </div>
         <button onclick="closeModal('notesModal')" class="p-2 rounded-xl hover:bg-warmBorder/50 text-inkMuted hover:text-ink transition cursor-pointer" title="Zavrieť">
@@ -253,14 +235,13 @@
         </button>
       </div>
 
-      <!-- Lišta postupu čítania priamo v detaile knihy -->
-      <div class="px-5 sm:px-6 py-3 bg-antiqueGoldLight/50 border-b border-warmBorder flex flex-wrap items-center justify-between gap-3">
+      <!-- Rýchly pokrok čítania priamo v modáli poznámok -->
+      <div class="px-5 sm:px-6 py-3 bg-antiqueGoldLight/55 border-b border-warmBorder flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs">
-          <span class="font-semibold text-ink">Pokrok čítania:</span>
+          <span class="font-semibold text-ink">Strany:</span>
           <input type="number" id="modalCurrentPageInput" min="0" oninput="handleModalPageChange()" class="w-20 px-2.5 py-1 rounded-lg bg-ivory border border-warmBorder text-xs font-semibold text-ink" />
           <span class="text-inkMuted">/</span>
           <input type="number" id="modalTotalPageInput" min="1" oninput="handleModalPageChange()" class="w-20 px-2.5 py-1 rounded-lg bg-ivory border border-warmBorder text-xs font-semibold text-ink" />
-          <span class="text-inkMuted">strán</span>
           <button onclick="stepModalPage(1)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-warmBorder/50 border border-warmBorder font-semibold text-ink cursor-pointer">+1</button>
           <button onclick="stepModalPage(10)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-warmBorder/50 border border-warmBorder font-semibold text-ink cursor-pointer">+10</button>
         </div>
@@ -272,14 +253,12 @@
         </div>
       </div>
 
-      <!-- Obsah študijných poznámok -->
-      <div id="modalNotesContainer" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm leading-relaxed text-ink"></div>
+      <div id="modalNotesContainer" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm leading-relaxed text-ink"></div>
 
-      <!-- Pridanie vlastnej poznámky k dielu -->
-      <div class="px-5 sm:px-6 py-3.5 bg-parchment border-t border-warmBorder space-y-2.5">
+      <div class="px-5 sm:px-6 py-3.5 bg-parchment border-t border-warmBorder">
         <div class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="newNoteHeading" placeholder="Nadpis novej poznámky (napr. Vlastný postreh)" class="sm:w-1/3 px-3 py-1.5 rounded-xl bg-ivory border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
-          <input type="text" id="newNoteText" placeholder="Text poznámky alebo citát z knihy..." class="flex-1 px-3 py-1.5 rounded-xl bg-ivory border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
+          <input type="text" id="newNoteHeading" placeholder="Nadpis poznámky (napr. Moja úvaha)" class="sm:w-1/3 px-3 py-1.5 rounded-xl bg-ivory border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
+          <input type="text" id="newNoteText" placeholder="Doplňte vlastnú poznámku alebo výpis..." class="flex-1 px-3 py-1.5 rounded-xl bg-ivory border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
           <button onclick="addCustomNoteToActiveBook()" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold transition cursor-pointer shrink-0">
             + Pridať poznámku
           </button>
@@ -288,12 +267,12 @@
     </div>
   </div>
 
-  <!-- ==================== MODÁLNE OKNO: ÚPRAVA OBÁLKY KNIHY ==================== -->
+  <!-- ==================== MODÁLNE OKNO: OBÁLKA KNIHY ==================== -->
   <div id="coverModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory border border-warmBorder rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-parchment border-b border-warmBorder flex items-center justify-between">
         <div>
-          <h3 class="font-serif-title text-lg font-bold text-ink">Titulná obálka knihy</h3>
+          <h3 class="font-serif-title text-lg font-bold text-ink">Obrázok obálky knihy</h3>
           <p id="coverModalBookTitle" class="text-xs text-inkMuted mt-0.5"></p>
         </div>
         <button onclick="closeModal('coverModal')" class="p-1.5 rounded-xl hover:bg-warmBorder/50 text-inkMuted hover:text-ink cursor-pointer">
@@ -305,47 +284,37 @@
 
       <div class="p-5 space-y-4 text-sm">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1.5">1. Nahrať fotografiu obálky zo zariadenia</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1.5">Nahrať obrázok obálky zo zariadenia</label>
           <input type="file" id="coverFileInput" accept="image/*" onchange="handleCoverFileUpload(event)" class="w-full text-xs text-ink file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-burgundy file:text-ivory hover:file:bg-burgundyDark cursor-pointer" />
-          <p class="text-[11px] text-inkMuted mt-1">Obrázok sa automaticky optimalizuje a uloží priamo do vašej knižnice.</p>
         </div>
 
         <div class="border-t border-warmBorder pt-3.5">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1.5">2. Alebo vložiť priamu URL adresu obrázka</label>
-          <input type="url" id="coverUrlInput" oninput="validateCoverUrlInput(this.value)" placeholder="https://... (priamy odkaz končiaci na .jpg, .png alebo .webp)" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1.5">Alebo vložiť priamu URL adresu obrázka</label>
+          <input type="url" id="coverUrlInput" oninput="validateCoverUrlInput(this.value)" placeholder="https://... (priamy odkaz na obrázok .jpg, .png, .webp)" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
           <p id="coverUrlWarning" class="hidden mt-2 text-xs text-burgundy bg-burgundy/10 border border-burgundy/25 rounded-xl p-2.5">
-            <strong>Upozornenie:</strong> Odkazy typu <code>share.google</code> alebo <code>google.com/search</code> vedú na webovú stránku Google, nie na súbor obrázka. Na obrázku kliknite pravým tlačidlom a zvoľte <em>„Kopírovať adresu obrázka“</em>, alebo ho nahrajte zo zariadenia vyššie.
+            Odkazy na výsledky vyhľadávania Google (<code>google.com/search</code>) nie sú priame súbory obrázka. Kliknite na konkrétny obrázok pravým tlačidlom, vyberte <em>„Kopírovať adresu obrázka“</em> alebo nahrajte súbor vyššie.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="resetBookCover()" class="px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/60 border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink transition cursor-pointer">
-              Znova načítať z Google
-            </button>
-            <a id="coverModalGoogleSearchLink" href="https://www.google.com" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-antiqueGoldLight hover:bg-antiqueGold/25 border border-antiqueGold/40 text-xs font-medium text-ink transition">
-              Nájsť na Google ↗
-            </a>
-          </div>
+          <button onclick="refreshBookCoverLookup()" class="px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/60 border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink transition cursor-pointer">
+            Znova vyhľadať obálku
+          </button>
           <div class="flex items-center gap-2">
-            <button onclick="closeModal('coverModal')" class="px-3.5 py-2 rounded-xl border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink cursor-pointer">
-              Zrušiť
-            </button>
-            <button onclick="saveCoverUrl()" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold transition cursor-pointer">
-              Uložiť obálku
-            </button>
+            <button onclick="closeModal('coverModal')" class="px-3.5 py-2 rounded-xl border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink cursor-pointer">Zrušiť</button>
+            <button onclick="saveCoverUrl()" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold cursor-pointer">Uložiť obálku</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODÁLNE OKNO: ÚPRAVA CENY A ODKAZU NA OBCHOD ==================== -->
+  <!-- ==================== MODÁLNE OKNO: ÚPRAVA CENY KNIHY ==================== -->
   <div id="priceModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory border border-warmBorder rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-parchment border-b border-warmBorder flex items-center justify-between">
         <div>
-          <h3 class="font-serif-title text-lg font-bold text-ink">Upraviť najlepšiu cenu a odkaz</h3>
+          <h3 class="font-serif-title text-lg font-bold text-ink">Upraviť cenu a obchod</h3>
           <p id="priceModalBookTitle" class="text-xs text-inkMuted mt-0.5"></p>
         </div>
         <button onclick="closeModal('priceModal')" class="p-1.5 rounded-xl hover:bg-warmBorder/50 text-inkMuted hover:text-ink cursor-pointer">
@@ -362,21 +331,17 @@
             <input type="number" id="editPriceInput" step="0.01" min="0" required class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Obchod / Antikvariát</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Obchod</label>
             <input type="text" id="editStoreNameInput" required class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Priamy odkaz na kúpu</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Odkaz na kúpu</label>
           <input type="url" id="editStoreUrlInput" required class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Dátum overenia ceny</label>
-          <input type="text" id="editPriceDateInput" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('priceModal')" class="px-3.5 py-2 rounded-xl border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink cursor-pointer">Zrušiť</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold cursor-pointer">Uložiť cenu</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold cursor-pointer">Uložiť</button>
         </div>
       </form>
     </div>
@@ -386,7 +351,7 @@
   <div id="addBookModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory border border-warmBorder rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="px-5 py-4 bg-parchment border-b border-warmBorder flex items-center justify-between">
-        <h3 class="font-serif-title text-lg font-bold text-ink">Pridať novú knihu do knižnice</h3>
+        <h3 class="font-serif-title text-lg font-bold text-ink">Pridať knihu do knižnice</h3>
         <button onclick="closeModal('addBookModal')" class="p-1.5 rounded-xl hover:bg-warmBorder/50 text-inkMuted hover:text-ink cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -406,23 +371,8 @@
             <input type="text" id="newAuthor" required placeholder="Jean-Jacques Rousseau" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Jazyk titulnej obálky</label>
-            <select id="newLang" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer">
-              <option value="auto">Automaticky podľa názvu</option>
-              <option value="sk">Slovenčina (SK obálka)</option>
-              <option value="cs">Čeština (CZ obálka)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Pôvodný názov / Rok</label>
-            <input type="text" id="newOriginalTitle" placeholder="Du contrat social (1762)" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Žáner</label>
-            <input type="text" id="newGenre" placeholder="Politická filozofia" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy" />
+            <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Rok / Vydanie</label>
+            <input type="text" id="newOriginalTitle" placeholder="1762" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy" />
           </div>
         </div>
 
@@ -442,90 +392,46 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Odkaz na obchod</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Odkaz na kúpu</label>
           <input type="url" id="newStoreUrl" placeholder="https://bookbot.sk" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Úvodná študijná poznámka</label>
-          <textarea id="newSummary" rows="3" placeholder="Stručná charakteristika diela..." class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy"></textarea>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-inkMuted mb-1">Úvodná poznámka</label>
+          <textarea id="newSummary" rows="3" placeholder="Stručný popis alebo poznámky ku knihe..." class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('addBookModal')" class="px-4 py-2 rounded-xl border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink cursor-pointer">Zrušiť</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold cursor-pointer">Pridať do knižnice</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold cursor-pointer">Pridať knihu</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODÁLNE OKNO: NÁVOD NA 1 STÁLY LINK (GITHUB PAGES / NETLIFY) ==================== -->
-  <div id="hostingHelpModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-ivory border border-warmBorder rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-parchment border-b border-warmBorder flex items-center justify-between">
-        <h3 class="font-serif-title text-lg font-bold text-ink">Ako mať knižnicu na jednom stálom linku</h3>
-        <button onclick="closeModal('hostingHelpModal')" class="p-1.5 rounded-xl hover:bg-warmBorder/50 text-inkMuted hover:text-ink cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div class="p-5 space-y-3.5 text-sm leading-relaxed text-ink">
-        <p>Tento súbor je pripravený ako samostatná webová stránka <strong>index.html</strong>. Keď ho zavesíte na bezplatný statický hosting, získate <strong>jeden stály odkaz</strong>, ktorý sa už nikdy nezmení:</p>
-        <div class="bg-parchment border border-warmBorder rounded-xl p-3.5 space-y-1.5">
-          <div class="font-semibold text-burgundy">Možnosť A: GitHub Pages (odporúčané)</div>
-          <ol class="list-decimal list-inside text-xs space-y-1 text-inkMuted">
-            <li>Kliknite hore na <strong>Stiahnuť index.html</strong>.</li>
-            <li>Na <strong>github.com</strong> vytvorte nový repozitár (napr. <code>moja-kniznica</code>) a nahrajte doň súbor <code>index.html</code>.</li>
-            <li>V repozitári otvorte <strong>Settings → Pages</strong> a pri <em>Branch</em> zvoľte <code>main</code> → <strong>Save</strong>.</li>
-            <li>Získate stály odkaz <code>https://vase-meno.github.io/moja-kniznica/</code>.</li>
-          </ol>
-        </div>
-        <div class="bg-parchment border border-warmBorder rounded-xl p-3.5 space-y-1.5">
-          <div class="font-semibold text-burgundy">Možnosť B: Netlify Drop (bez registrácie za 30 sekúnd)</div>
-          <ol class="list-decimal list-inside text-xs space-y-1 text-inkMuted">
-            <li>Stiahnite súbor <strong>index.html</strong> a vložte ho do prázdneho priečinka na ploche.</li>
-            <li>Otvorte <strong>app.netlify.com/drop</strong> a priečinok tam jednoducho pretiahnite myšou.</li>
-            <li>Získate okamžite funkčný odkaz; pri aktualizácii len stiahnete nový <code>index.html</code> a nahráte ho znova.</li>
-          </ol>
-        </div>
-        <div class="flex justify-end pt-1">
-          <button onclick="downloadStandaloneHtml(); closeModal('hostingHelpModal');" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold cursor-pointer">
-            Stiahnuť index.html teraz
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Notifikačný toast -->
+  <!-- Toast oznámenie -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-ink text-ivory text-xs font-medium shadow-lg border border-antiqueGold/40"></div>
 
   <script>
-    // Predvolený katalóg 6 kníh s kompletnými údajmi, overenými cenami (k 12. 12. 2026) a obálkami v jazyku názvu knihy
+    // Všetkých 6 kníh priamo v počiatočnom dátovom súbore
     const INITIAL_BOOKS = [
       {
         id: 'perzske-listy',
-        lang: 'sk',
         title: 'Perzské listy',
         author: 'Charles de Secondat, barón de Montesquieu',
-        originalTitle: 'Lettres persanes (1721)',
+        originalTitle: '1721 • Lettres persanes',
         genre: 'Satirický filozofický román v listoch',
         status: 'Chcem zohnať',
         currentPage: 0,
-        totalPages: 264,
+        totalPages: 320,
         price: 4.89,
-        priceDate: '12. 12. 2026',
         storeName: 'Bookbot.sk',
         storeUrl: 'https://bookbot.sk/g/155644',
-        heurekaUrl: 'https://knihy.heureka.sk/perzske-listy-charles-de-secondat-montesquieu/',
-        searchQuery: 'Perzské listy Montesquieu',
-        coverPalette: { bgStart: '#7A2E2E', bgEnd: '#2E1111', accent: '#E5C687' },
-        coverTitle: 'PERZSKÉ LISTY',
-        coverSubtitle: 'Charles de Secondat, barón de Montesquieu',
-        coverFooter: 'SLOVENSKÉ VYDANIE',
+        searchTitle: 'Perzské listy',
+        searchAuthor: 'Montesquieu',
+        coverPalette: { start: '#7A2E2E', end: '#2E1111', accent: '#E5C687' },
         customCover: '',
-        verifiedCoverUrl: '',
+        autoCoverUrl: '',
         notes: [
           {
             heading: 'Základná charakteristika',
@@ -534,7 +440,7 @@
           {
             heading: 'Dej: Dve prepojené línie (161 listov, 1711 – 1720)',
             bullets: [
-              '1. Cesta do Paríža a pohľad „cudzinca“: Perzskí šľachtici Usbek a mladší Rica opúšťajú rodný Isfahán, aby spoznali západnú civilizáciu. Usadia sa v Paríži na sklonku vlády Ľudovíta XIV. a počas nasledujúceho regentstva. Rica komentuje parížsku módu, márnomyseľnosť a spoločenský život s ľahkou iróniou, zatiaľ čo vážnejší Usbek hlbšie analyzuje politiku, zákony, vedu a náboženstvo.',
+              '1. Cesta do Paríža a pohľad „cudzinca“: Perzskí šľachtici Usbek a mladší Rica opúšťajú rodný Isfahán, aby spoznali západnú civilizáciu. Usadia sa v Paríži na sklonku vlády Ľudovíta XIV. a počas nasledujúceho regentstva. Rica komentuje parížsku módu, márnomyseľnosť a spoločenský život s ľahkou iróniou, kým vážnejší Usbek hlbšie analyzuje politiku, zákony, vedu a náboženstvo.',
               '2. Dráma v perzskom háreme (seraili): Kým Usbek v Európe obhajuje rozum, toleranciu a slobodu, doma v Perzii vládne svojim manželkám prostredníctvom eunuchov ako krutý tyran. Počas jeho dlhoročnej neprítomnosti sa disciplína v háreme rozpadá, vypukne vzbura a príbeh vrcholí tragédiou: Usbekova najobľúbenejšia manželka Roxane spácha samovraždu a zanechá mu list, v ktorom vyhlasuje, že hoci jej telo bolo spútané, jej duch zostal slobodný.'
             ]
           },
@@ -555,26 +461,21 @@
       },
       {
         id: 'o-duchu-zakonov',
-        lang: 'sk',
         title: 'O duchu zákonov',
         author: 'Charles de Secondat, barón de Montesquieu',
-        originalTitle: "De l'esprit des lois (1748)",
+        originalTitle: "1748 • De l'esprit des lois",
         genre: 'Politicko-filozofický a právny spis',
         status: 'Chcem zohnať',
         currentPage: 0,
-        totalPages: 480,
+        totalPages: 580,
         price: 25.11,
-        priceDate: '12. 12. 2026',
         storeName: 'Martinus.sk',
         storeUrl: 'https://www.martinus.sk/uItem=193137',
-        heurekaUrl: 'https://knihy.heureka.sk/o-duchu-zakonov-charles-de-secondat-montesquieu/',
-        searchQuery: 'O duchu zákonov Montesquieu',
-        coverPalette: { bgStart: '#1C3557', bgEnd: '#0F1D30', accent: '#D8B979' },
-        coverTitle: 'O DUCHU ZÁKONOV',
-        coverSubtitle: 'Charles de Secondat, barón de Montesquieu',
-        coverFooter: 'SLOVENSKÉ VYDANIE',
+        searchTitle: 'O duchu zákonov',
+        searchAuthor: 'Montesquieu',
+        coverPalette: { start: '#1C3557', end: '#0F1D30', accent: '#D8B979' },
         customCover: '',
-        verifiedCoverUrl: '',
+        autoCoverUrl: '',
         notes: [
           {
             heading: 'Základná charakteristika',
@@ -612,67 +513,65 @@
       },
       {
         id: 'o-velkosti-a-upadku-rimanov',
-        lang: 'sk',
         title: 'O veľkosti a úpadku Rimanov',
         author: 'Charles de Secondat, barón de Montesquieu',
-        originalTitle: 'Considérations sur les causes de la grandeur des Romains et de leur décadence (1734)',
+        originalTitle: '1734 • Considérations sur les causes de la grandeur des Romains et de leur décadence',
         genre: 'Historicko-filozofická esej',
         status: 'Chcem zohnať',
         currentPage: 0,
         totalPages: 172,
         price: 7.17,
-        priceDate: '12. 12. 2026',
         storeName: 'Bookbot.sk',
         storeUrl: 'https://bookbot.sk/g/463087',
-        heurekaUrl: 'https://knihy.heureka.sk/o-velkosti-a-upadku-rimanov-charles-de-secondat-montesquieu/',
-        searchQuery: 'O veľkosti a úpadku Rimanov Montesquieu',
-        coverPalette: { bgStart: '#8C3B2B', bgEnd: '#3A1710', accent: '#E4C280' },
-        coverTitle: 'O VEĽKOSTI A ÚPADKU RIMANOV',
-        coverSubtitle: 'Charles de Secondat, barón de Montesquieu',
-        coverFooter: 'SLOVENSKÉ VYDANIE',
+        searchTitle: 'O veľkosti a úpadku Rimanov',
+        searchAuthor: 'Montesquieu',
+        coverPalette: { start: '#8C3B2B', end: '#3A1710', accent: '#E4C280' },
         customCover: '',
-        verifiedCoverUrl: '',
+        autoCoverUrl: '',
         notes: [
           {
             heading: 'Základná charakteristika',
-            text: 'Historicko-filozofická analýza vzostupu Rímskej republiky a pádu Rímskej ríše, v ktorej Montesquieu skúma hlboké politické, morálne a inštitucionálne príčiny dejinných zmien namiesto náhody.'
+            text: 'Historicko-filozofický rozbor vzostupu Rímskej republiky a príčin úpadku a pádu Rímskej ríše. Montesquieu tu ukazuje, že dejiny neřídi slepá náhoda, ale súbor vnútorných politických, morálnych a inštitucionálnych zákonitostí.'
           },
           {
             heading: 'Príčiny veľkosti Rímskej republiky',
-            text: 'Občianska cnosť a láska k vlasti, prísna vojenská disciplína, ochota preberať lepšie zbrane a taktiku od porazených nepriateľov, rovnomerné rozdeľovanie pôdy a múdrosť rímskeho senátu.'
+            bullets: [
+              'Občianska cnosť, oddanosť slobode a prísna vojenská disciplína',
+              'Schopnosť rýchlo preberať lepšie zbrane, taktiku a inštitúcie od porazených nepriateľov',
+              'Rovnomernejšie rozdelenie pôdy a pevné postavenie senátu v prvých storočiach republiky'
+            ]
           },
           {
-            heading: 'Príčiny úpadku a pádu impéria',
-            text: 'Nadmerná územná expanzia (impérium prerástlo možnosti republikánskej správy), prílev bohatstva a prepychu, zánik strednej vrstvy roľníkov-vojakov, občianske vojny, nastolenie cisárskej despocie a rozdelenie ríše.'
+            heading: 'Príčiny úpadku a pádu Rímskej ríše',
+            bullets: [
+              'Nadmerná územná expanzia, ktorá prerástla rámec republikánskej správy',
+              'Prílev bohatstva a prepychu, rozklad občianskej morálky a oslabenie slobodného roľníctva',
+              'Profesionálne vojská viazané na svojich veliteľov namiesto štátu, občianske vojny, cisárska despocia a vonkajší tlak'
+            ]
           },
           {
-            heading: 'Význam diela',
-            text: 'Predstupeň k dielu O duchu zákonov (1748), zakladajúce dielo modernej filozofie dejín.'
+            heading: 'Význam v rámci Montesquieuovho diela',
+            text: 'Predstavuje priamy metodický most medzi satirikou Perzských listov (1721) a systematickou politickou filozofiou v diele O duchu zákonov (1748).'
           }
         ]
       },
       {
         id: 'voltaire-1',
-        lang: 'cs',
         title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství',
-        author: 'Voltaire (François-Marie Arouet)',
-        originalTitle: 'Český výber spisov (SNPL, Praha 1957)',
+        author: 'Voltaire',
+        originalTitle: 'SNPL 1957 • Český výber spisov (599 s.)',
         genre: 'Filozofické a osvietenské spisy',
         status: 'Chcem zohnať',
         currentPage: 0,
         totalPages: 599,
         price: 4.89,
-        priceDate: '12. 12. 2026',
         storeName: 'Bookbot.sk',
         storeUrl: 'https://bookbot.sk/g/204885',
-        heurekaUrl: 'https://knihy.heureka.sk/voltaire-myslitel-a-bojovnik-voltaire/',
-        searchQuery: 'Voltaire Myslitel a bojovník I Filosofie náboženství',
-        coverPalette: { bgStart: '#234433', bgEnd: '#12241B', accent: '#F4EFE4' },
-        coverTitle: 'VOLTAIRE: MYSLITEL A BOJOVNÍK I.',
-        coverSubtitle: 'Filosofie, náboženství',
-        coverFooter: 'ČESKÉ VYDÁNÍ • SNPL PRAHA',
+        searchTitle: 'Voltaire Myslitel a bojovník I Filosofie náboženství',
+        searchAuthor: 'Voltaire',
+        coverPalette: { start: '#234433', end: '#12241B', accent: '#F4EFE4' },
         customCover: '',
-        verifiedCoverUrl: '',
+        autoCoverUrl: '',
         notes: [
           {
             heading: 'Základná charakteristika',
@@ -684,36 +583,31 @@
           },
           {
             heading: 'Deizmus a kritika dogiem (Pojednanie o metafyzike a ďalšie texty)',
-            text: 'Odmietnutie ateizmu aj slepej cirkevnej viery; svet ako dokonalý hodinový stroj stvorený Bohom, do ktorého už zázrakmi nezasahuje.'
+            text: 'Odmietnutie ateizmu aj slepej cirkevnej viery; presvedčenie, že Boh stvoril svet ako dokonalý hodinový stroj, do ktorého už zázrakmi nezasahuje.'
           }
         ]
       },
       {
         id: 'voltaire-2',
-        lang: 'cs',
         title: 'Voltaire: Myslitel a bojovník II. – Církev, stát a právo',
-        author: 'Voltaire (François-Marie Arouet)',
-        originalTitle: 'Český výber spisov (SNPL, Praha 1957)',
+        author: 'Voltaire',
+        originalTitle: 'SNPL 1957 • Český výber spisov (513 s.)',
         genre: 'Publicistické a polemické spisy',
         status: 'Chcem zohnať',
         currentPage: 0,
         totalPages: 513,
         price: 7.99,
-        priceDate: '12. 12. 2026',
         storeName: 'Bookbot.sk',
         storeUrl: 'https://bookbot.sk/g/204886',
-        heurekaUrl: 'https://knihy.heureka.sk/voltaire-myslitel-a-bojovnik-voltaire/',
-        searchQuery: 'Voltaire Myslitel a bojovník II Církev stát a právo',
-        coverPalette: { bgStart: '#3D2330', bgEnd: '#1E1118', accent: '#E6CFA5' },
-        coverTitle: 'VOLTAIRE: MYSLITEL A BOJOVNÍK II.',
-        coverSubtitle: 'Církev, stát a právo',
-        coverFooter: 'ČESKÉ VYDÁNÍ • SNPL PRAHA',
+        searchTitle: 'Voltaire Myslitel a bojovník II Církev stát a právo',
+        searchAuthor: 'Voltaire',
+        coverPalette: { start: '#3D2330', end: '#1E1118', accent: '#E6CFA5' },
         customCover: '',
-        verifiedCoverUrl: '',
+        autoCoverUrl: '',
         notes: [
           {
             heading: 'Základná charakteristika',
-            text: 'Druhý zväzok českého výberu (SNPL, 1957) predstavuje Voltaira ako nekompromisného verejného bojovníka proti cirkevnému fanatizmu, nespravodlivosti, cenzúre a mučeniu.'
+            text: 'Druhý zväzok českého výberu (SNPL, 1957) predstavuje Voltaira ako angažovaného publicistu a nekompromisného obhajcu ľudských práv proti zneužívaniu moci, cenzúre, mučeniu a náboženskému prenasledovaniu.'
           },
           {
             heading: 'Pojednanie o tolerancii',
@@ -721,52 +615,51 @@
           },
           {
             heading: 'Boj proti justičným zločinom a despocii',
-            text: 'Slávne heslo „Écrasez l’infâme!“ („Rozdrvte hanebnosť!“) a polemiky za reformu trestného práva (prípad rytiera de La Barre a rodiny Sirvenovcov).'
+            text: 'Slávne heslo „Écrasez l’infâme!“ („Rozdrvte hanebnosť!“) a polemiky za reformu trestného práva (napr. prípad rytiera de La Barre).'
           }
         ]
       },
       {
         id: 'krotitele-trhu',
-        lang: 'cs',
         title: 'Krotitelé trhů',
         author: 'Charles R. Morris',
-        originalTitle: 'The Trillion Dollar Meltdown (2008)',
+        originalTitle: 'The Trillion Dollar Meltdown',
         genre: 'Ekonómia a finančná história',
         status: 'Chcem zohnať',
         currentPage: 0,
         totalPages: 176,
         price: 6.49,
-        priceDate: '12. 12. 2026',
         storeName: 'Bookbot.sk',
         storeUrl: 'https://bookbot.sk/g/460179',
-        heurekaUrl: 'https://knihy.heureka.sk/krotitele-trhu-charles-r-morris/',
-        searchQuery: 'Krotitelé trhů Charles R. Morris',
-        coverPalette: { bgStart: '#27292E', bgEnd: '#141518', accent: '#D99B38' },
-        coverTitle: 'KROTITELÉ TRHŮ',
-        coverSubtitle: 'Charles R. Morris',
-        coverFooter: 'ČESKÉ VYDÁNÍ • DOKOŘÁN',
+        searchTitle: 'Krotitelé trhů',
+        searchAuthor: 'Charles R. Morris',
+        coverPalette: { start: '#27292E', end: '#141518', accent: '#D99B38' },
         customCover: '',
-        verifiedCoverUrl: '',
+        autoCoverUrl: '',
         notes: [
           {
             heading: 'Základná charakteristika',
-            text: 'Pútavá a presná analýza finančnej krízy z roku 2008 od ekonóma a právnika Charlesa R. Morrisa.'
+            text: 'Prehľadný a vecný rozbor vzniku a priebehu globálnej finančnej krízy (2007 – 2008) od ekonóma a právnika Charlesa R. Morrisa. Autor vysvetľuje, ako sa finančný systém postupne vzdialil od reálnej ekonomiky a podľahol nadmernému riziku.'
           },
           {
-            heading: 'Hlavné mechanizmy krízy',
-            text: 'Vysvetlenie sekuritizácie rizikových hypoték (subprime), komplexných derivátov (CDO), úverových swapov (CDS), extrémnej finančnej páky investičných bánk a ilúzie neomylnosti matematických modelov rizika.'
+            heading: 'Kľúčové mechanizmy finančnej krízy',
+            bullets: [
+              'Rizikové hypotéky (subprime), sekuritizácia a zložité finančné deriváty (CDO, CDS)',
+              'Vysoká finančná páka investičných bánk a spoliehanie sa na nedokonalé matematické modely rizika',
+              'Zlyhanie ratingových agentúr, tieňového bankovníctva a nedostatočný dohľad regulátorov'
+            ]
           },
           {
-            heading: 'Poučenie pre trhy a reguláciu',
-            text: 'Zlyhanie ratingových agentúr, tieňového bankovníctva a dohľadu nad finančnými trhmi, ktoré viedlo k biliónovým stratám.'
+            heading: 'Hlavné poučenie',
+            text: 'Keď finančné inštruktáže a zisky predbehnú transparentnosť, zdravý úsudok a účinnú reguláciu, lokálna bublina sa môže rýchlo zmeniť na globálny systémový otras.'
           }
         ]
       }
     ];
 
-    const STORAGE_KEY = 'moja_kniznica_final_v2';
+    const STORAGE_KEY = 'moja_kniznica_dlazdice_v1';
     let books = [];
-    let currentView = 'cards';
+    let currentView = 'tile'; // 'tile' | 'compact' | 'table'
     let activeNotesBookId = null;
     let activeCoverBookId = null;
     let activePriceBookId = null;
@@ -775,21 +668,21 @@
       loadBooks();
       populateAuthorFilter();
       renderAll();
-      fetchGoogleBookCovers();
+      lookupCoversByTitleAndAuthor();
     });
 
     function loadBooks() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
             books = parsed;
             return;
           }
         }
       } catch (e) {
-        console.warn('Chyba pri čítaní localStorage:', e);
+        console.warn('Nepodarilo sa načítať localStorage:', e);
       }
       books = JSON.parse(JSON.stringify(INITIAL_BOOKS));
       saveBooks();
@@ -799,7 +692,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
       } catch (e) {
-        showToast('Upozornenie: Úložisko prehliadača je plné (skúste menší obrázok obálky).');
+        showToast('Úložisko prehliadača je plné – skúste menší obrázok obálky.');
       }
     }
 
@@ -810,8 +703,7 @@
     }
 
     function formatEur(val) {
-      const num = Number(val) || 0;
-      return num.toFixed(2).replace('.', ',') + ' €';
+      return (Number(val) || 0).toFixed(2).replace('.', ',') + ' €';
     }
 
     function escapeHtml(str) {
@@ -823,87 +715,150 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Vytvorenie SVG obálky presne v jazyku názvu knihy (SK / CZ)
-    function buildEditorialCoverSvg(book) {
-      const p = book.coverPalette || { bgStart: '#7A2E2E', bgEnd: '#2E1111', accent: '#E5C687' };
-      const titleLines = wrapCoverText(book.coverTitle || book.title.toUpperCase(), 15);
-      const subLines = wrapCoverText(book.coverSubtitle || book.author, 22);
-      const footerText = book.coverFooter || ((book.lang || 'sk') === 'cs' ? 'ČESKÉ VYDÁNÍ' : 'SLOVENSKÉ VYDANIE');
+    // Vytvorí bezpečný odkaz na vyhľadávanie obrázka na Google podľa názvu a autora
+    function buildGoogleImageSearchUrl(book) {
+      const query = `${book.searchTitle || book.title} ${book.searchAuthor || book.author}`.trim();
+      return `https://www.google.com/search?udm=2&q=${encodeURIComponent(query)}`;
+    }
 
-      const titleSvg = titleLines
-        .map((line, i) => `<tspan x="100" dy="${i === 0 ? 0 : 21}">${escapeHtml(line)}</tspan>`)
+    // Vstavaná klasická obálka ak ešte nie je načítaný externý obrázok
+    function buildFallbackCoverSvg(book) {
+      const pal = book.coverPalette || { start: '#7A2E2E', end: '#2E1111', accent: '#E5C687' };
+      const titleLines = wrapText(book.title.toUpperCase(), 15);
+      const authorLines = wrapText(book.author, 22);
+
+      const titleTspans = titleLines
+        .map((line, i) => `<tspan x="100" dy="${i === 0 ? 0 : 20}">${escapeHtml(line)}</tspan>`)
         .join('');
 
-      const subSvg = subLines
-        .map((line, i) => `<tspan x="100" dy="${i === 0 ? 0 : 13}">${escapeHtml(line)}</tspan>`)
+      const authorTspans = authorLines
+        .map((line, i) => `<tspan x="100" dy="${i === 0 ? 0 : 12}">${escapeHtml(line)}</tspan>`)
         .join('');
 
       return `
         <svg viewBox="0 0 200 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="grad-${escapeHtml(book.id)}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${p.bgStart}" />
-              <stop offset="100%" stop-color="${p.bgEnd}" />
+            <linearGradient id="bg-${escapeHtml(book.id)}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${pal.start}" />
+              <stop offset="100%" stop-color="${pal.end}" />
             </linearGradient>
           </defs>
-          <rect width="200" height="300" fill="url(#grad-${escapeHtml(book.id)})" />
-          <rect x="12" y="12" width="176" height="276" fill="none" stroke="${p.accent}" stroke-opacity="0.55" stroke-width="1.2" />
-          <rect x="16" y="16" width="168" height="268" fill="none" stroke="${p.accent}" stroke-opacity="0.25" stroke-width="0.6" />
-          <line x1="55" y1="62" x2="145" y2="62" stroke="${p.accent}" stroke-opacity="0.6" stroke-width="1" />
-          <text x="100" y="96" text-anchor="middle" fill="#FFFDF9" font-family="Lora, Georgia, serif" font-size="16" font-weight="700" letter-spacing="0.6">
-            ${titleSvg}
+          <rect width="200" height="300" fill="url(#bg-${escapeHtml(book.id)})" />
+          <rect x="12" y="12" width="176" height="276" fill="none" stroke="${pal.accent}" stroke-opacity="0.55" stroke-width="1.2" />
+          <line x1="56" y1="64" x2="144" y2="64" stroke="${pal.accent}" stroke-opacity="0.55" stroke-width="1" />
+          <text x="100" y="96" text-anchor="middle" fill="#FFFDF9" font-family="Lora, Georgia, serif" font-size="15.5" font-weight="700">
+            ${titleTspans}
           </text>
-          <line x1="65" y1="178" x2="135" y2="178" stroke="${p.accent}" stroke-opacity="0.6" stroke-width="1" />
-          <text x="100" y="200" text-anchor="middle" fill="${p.accent}" font-family="Lora, Georgia, serif" font-style="italic" font-size="10.5">
-            ${subSvg}
-          </text>
-          <text x="100" y="268" text-anchor="middle" fill="${p.accent}" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1.4">
-            ${escapeHtml(footerText)}
+          <line x1="66" y1="184" x2="134" y2="184" stroke="${pal.accent}" stroke-opacity="0.55" stroke-width="1" />
+          <text x="100" y="206" text-anchor="middle" fill="${pal.accent}" font-family="Lora, Georgia, serif" font-style="italic" font-size="10">
+            ${authorTspans}
           </text>
         </svg>
       `;
     }
 
-    function wrapCoverText(text, maxChars) {
+    function wrapText(text, maxChars) {
       const words = String(text || '').split(/\s+/);
       const lines = [];
       let current = '';
-      for (const word of words) {
-        if ((current + ' ' + word).trim().length <= maxChars) {
-          current = (current + ' ' + word).trim();
+      for (const w of words) {
+        if ((current + ' ' + w).trim().length <= maxChars) {
+          current = (current + ' ' + w).trim();
         } else {
           if (current) lines.push(current);
-          current = word;
+          current = w;
         }
       }
       if (current) lines.push(current);
       return lines.slice(0, 4);
     }
 
-    function populateAuthorFilter() {
-      const select = document.getElementById('authorFilter');
-      const currentVal = select.value;
-      const authors = [...new Set(books.map(b => b.author))];
-      select.innerHTML = '<option value="all">Všetci autori</option>' +
-        authors.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-      if (authors.includes(currentVal)) {
-        select.value = currentVal;
+    // Automatické vyhľadanie obálky podľa názvu a autora cez Open Library a Google Books
+    async function lookupCoversByTitleAndAuthor(forceRefresh = false) {
+      let updated = false;
+      for (const book of books) {
+        if (book.customCover) continue;
+        if (!forceRefresh && book.autoCoverUrl) continue;
+
+        const t = encodeURIComponent(book.searchTitle || book.title);
+        const a = encodeURIComponent(book.searchAuthor || book.author);
+
+        try {
+          // 1. Open Library vyhľadávanie podľa názvu a autora
+          const olResp = await fetch(`https://openlibrary.org/search.json?title=${t}&author=${a}&limit=3`);
+          if (olResp.ok) {
+            const olData = await olResp.json();
+            const docWithCover = Array.isArray(olData.docs) ? olData.docs.find(d => d.cover_i) : null;
+            if (docWithCover) {
+              book.autoCoverUrl = `https://covers.openlibrary.org/b/id/${docWithCover.cover_i}-L.jpg`;
+              updated = true;
+              continue;
+            }
+          }
+
+          // 2. Google Books vyhľadávanie podľa intitle a inauthor
+          const gbResp = await fetch(`https://www.googleapis.com/books/v1/volumes?q=intitle:${t}+inauthor:${a}&maxResults=3`);
+          if (gbResp.ok) {
+            const gbData = await gbResp.json();
+            if (Array.isArray(gbData.items)) {
+              for (const item of gbData.items) {
+                const links = item.volumeInfo && item.volumeInfo.imageLinks;
+                if (links && (links.thumbnail || links.smallThumbnail)) {
+                  book.autoCoverUrl = (links.thumbnail || links.smallThumbnail)
+                    .replace(/^http:\/\//i, 'https://')
+                    .replace('&edge=curl', '');
+                  updated = true;
+                  break;
+                }
+              }
+            }
+          }
+        } catch (e) {
+          // Pri nedostupnosti siete zostáva predvolená obálka
+        }
       }
+
+      if (updated) {
+        saveBooks();
+        renderAll();
+      }
+    }
+
+    function handleCoverImageLoad(imgEl) {
+      if (imgEl.naturalWidth && imgEl.naturalWidth < 50) {
+        handleCoverImageError(imgEl);
+        return;
+      }
+      const fallback = imgEl.previousElementSibling;
+      if (fallback) fallback.classList.add('hidden');
+    }
+
+    function handleCoverImageError(imgEl) {
+      imgEl.classList.add('hidden');
+      const fallback = imgEl.previousElementSibling;
+      if (fallback) fallback.classList.remove('hidden');
+    }
+
+    function populateAuthorFilter() {
+      const sel = document.getElementById('authorFilter');
+      const prev = sel.value;
+      const authors = [...new Set(books.map(b => b.author))];
+      sel.innerHTML = '<option value="all">Všetci autori</option>' +
+        authors.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (authors.includes(prev)) sel.value = prev;
     }
 
     function getFilteredBooks() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const statusVal = document.getElementById('statusFilter').value;
-      const langVal = document.getElementById('langFilter').value;
       const authorVal = document.getElementById('authorFilter').value;
 
       return books.filter(book => {
         if (statusVal !== 'all' && book.status !== statusVal) return false;
-        if (langVal !== 'all' && (book.lang || 'sk') !== langVal) return false;
         if (authorVal !== 'all' && book.author !== authorVal) return false;
         if (!q) return true;
 
-        const notesText = (book.notes || [])
+        const notesStr = (book.notes || [])
           .map(n => `${n.heading || ''} ${n.text || ''} ${(n.bullets || []).join(' ')}`)
           .join(' ')
           .toLowerCase();
@@ -913,218 +868,220 @@
           book.author.toLowerCase().includes(q) ||
           (book.originalTitle || '').toLowerCase().includes(q) ||
           (book.genre || '').toLowerCase().includes(q) ||
-          notesText.includes(q)
+          notesStr.includes(q)
         );
       });
     }
 
-    function updateSummaryStats() {
-      const total = books.length;
-      const readCount = books.filter(b => b.status === 'Prečítané').length;
-      const readingCount = books.filter(b => b.status === 'Práve čítam').length;
-      const wishlistCount = books.filter(b => b.status === 'Chcem zohnať').length;
-
-      document.getElementById('statTotalBooks').textContent = total;
-      document.getElementById('statWishlistBooks').textContent = wishlistCount;
-      document.getElementById('statReadingBooks').textContent = readingCount;
-      document.getElementById('statReadBooks').textContent = readCount;
+    // Aktualizuje iba počty kníh v hornom prehľade
+    function updateBookCounts() {
+      document.getElementById('countTotalBooks').textContent = books.length;
+      document.getElementById('countWishlistBooks').textContent = books.filter(b => b.status === 'Chcem zohnať').length;
+      document.getElementById('countReadingBooks').textContent = books.filter(b => b.status === 'Práve čítam').length;
+      document.getElementById('countReadBooks').textContent = books.filter(b => b.status === 'Prečítané').length;
     }
 
-    function getStatusBadgeClasses(status) {
+    function getStatusStyle(status) {
       if (status === 'Prečítané') return 'bg-emerald-50 text-emerald-900 border-emerald-200';
       if (status === 'Práve čítam') return 'bg-amber-50 text-amber-900 border-amber-200';
-      return 'bg-antiqueGoldLight text-burgundy border-antiqueGold/40';
+      return 'bg-antiqueGoldLight text-burgundy border-antiqueGold/45';
     }
 
     function renderAll() {
-      updateSummaryStats();
+      updateBookCounts();
       const filtered = getFilteredBooks();
 
-      const cardsView = document.getElementById('cardsView');
+      const tilesView = document.getElementById('tilesView');
       const tableView = document.getElementById('tableView');
       const emptyState = document.getElementById('emptyState');
 
       if (filtered.length === 0) {
-        cardsView.classList.add('hidden');
+        tilesView.classList.add('hidden');
         tableView.classList.add('hidden');
         emptyState.classList.remove('hidden');
         return;
       }
 
       emptyState.classList.add('hidden');
-      if (currentView === 'cards') {
-        cardsView.classList.remove('hidden');
-        tableView.classList.add('hidden');
-        renderCards(filtered);
-      } else {
-        cardsView.classList.add('hidden');
+      if (currentView === 'table') {
+        tilesView.classList.add('hidden');
         tableView.classList.remove('hidden');
         renderTable(filtered);
+      } else {
+        tableView.classList.add('hidden');
+        tilesView.classList.remove('hidden');
+        tilesView.className = currentView === 'compact'
+          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'
+          : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6';
+        renderTiles(filtered, currentView === 'compact');
       }
     }
 
-    function renderCards(list) {
-      const container = document.getElementById('cardsView');
+    // Vykreslenie dlaždicového usporiadania kníh
+    function renderTiles(list, isCompact) {
+      const container = document.getElementById('tilesView');
       container.innerHTML = list.map(book => {
         const pct = calculatePercent(book.currentPage, book.totalPages);
-        const lang = (book.lang || 'sk').toLowerCase();
-        const langBadgeText = lang === 'cs' ? 'CZ obálka' : 'SK obálka';
-        const langBadgeClass = lang === 'cs'
-          ? 'bg-slate-800/90 text-ivory border-slate-300/40'
-          : 'bg-burgundy/95 text-ivory border-antiqueGold/60';
-        const coverImgSrc = book.customCover || book.verifiedCoverUrl || '';
-        const summaryNote = (book.notes && book.notes[0]) ? book.notes[0].text : '';
-        const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(book.title + ' ' + book.author + ' kniha')}`;
+        const coverSrc = book.customCover || book.autoCoverUrl || '';
+        const googleUrl = buildGoogleImageSearchUrl(book);
+        const firstNoteText = (book.notes && book.notes[0]) ? book.notes[0].text : '';
 
         return `
-          <article class="bg-ivory border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-book flex flex-col justify-between gap-4 transition hover:border-antiqueGold/70">
-            <div class="flex flex-col sm:flex-row gap-5">
+          <article class="bg-ivory border border-warmBorder rounded-2xl ${isCompact ? 'p-4 gap-3' : 'p-5 gap-4'} shadow-tile flex flex-col justify-between transition hover:border-antiqueGold/75">
+            <div class="space-y-3.5">
+              <!-- Horný riadok dlaždice: Stav a žáner -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-inkMuted truncate">${escapeHtml(book.genre)}</span>
+                <select
+                  onchange="updateBookStatus('${book.id}', this.value)"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer focus:outline-none shrink-0 ${getStatusStyle(book.status)}"
+                >
+                  <option value="Chcem zohnať" ${book.status === 'Chcem zohnať' ? 'selected' : ''}>Chcem zohnať</option>
+                  <option value="Práve čítam" ${book.status === 'Práve čítam' ? 'selected' : ''}>Práve čítam</option>
+                  <option value="Prečítané" ${book.status === 'Prečítané' ? 'selected' : ''}>Prečítané</option>
+                </select>
+              </div>
 
-              <!-- Ľavý stĺpec: Titulná obálka z Google Books / edičná obálka v jazyku knihy -->
-              <div class="flex flex-col items-center sm:items-start shrink-0">
-                <div class="relative w-32 h-48 sm:w-36 sm:h-52 rounded-r-xl rounded-l-xs overflow-hidden shadow-cover border border-warmBorder book-spine bg-parchment select-none">
-                  <span class="absolute top-2 right-2 z-20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${langBadgeClass}">
-                    ${langBadgeText}
-                  </span>
-
-                  <div class="editorial-svg-wrap w-full h-full">
-                    ${buildEditorialCoverSvg(book)}
+              <!-- Obálka + názov a autor na dlaždici -->
+              <div class="flex items-start gap-4">
+                <div class="flex flex-col items-center shrink-0">
+                  <div class="relative ${isCompact ? 'w-20 h-30' : 'w-24 h-36 sm:w-28 sm:h-40'} rounded-r-xl rounded-l-xs overflow-hidden shadow-cover border border-warmBorder book-spine bg-parchment select-none">
+                    <div class="w-full h-full">
+                      ${buildFallbackCoverSvg(book)}
+                    </div>
+                    ${coverSrc ? `
+                      <img
+                        src="${escapeHtml(coverSrc)}"
+                        alt="Obálka: ${escapeHtml(book.title)}"
+                        onload="handleCoverImageLoad(this)"
+                        onerror="handleCoverImageError(this)"
+                        class="absolute inset-0 w-full h-full object-cover z-10"
+                      />
+                    ` : ''}
                   </div>
 
-                  ${coverImgSrc ? `
-                    <img
-                      src="${escapeHtml(coverImgSrc)}"
-                      alt="Titulná obálka (${langBadgeText}): ${escapeHtml(book.title)}"
-                      onload="handleCoverLoad(this)"
-                      onerror="handleCoverError(this)"
-                      class="absolute inset-0 w-full h-full object-cover z-10"
-                    />
-                  ` : ''}
+                  <div class="mt-1.5 flex items-center gap-1">
+                    <button
+                      onclick="openCoverModal('${book.id}')"
+                      class="px-2 py-1 rounded-lg bg-parchment hover:bg-antiqueGoldLight border border-warmBorder text-[11px] font-medium text-inkMuted hover:text-ink transition cursor-pointer"
+                      title="Upraviť alebo nahrať obrázok obálky"
+                    >
+                      Obálka
+                    </button>
+                    <a
+                      href="${escapeHtml(googleUrl)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="px-2 py-1 rounded-lg bg-parchment hover:bg-antiqueGoldLight border border-warmBorder text-[11px] font-medium text-burgundy transition"
+                      title="Vyhľadať obrázok na Google podľa názvu a autora"
+                    >
+                      Google ↗
+                    </a>
+                  </div>
                 </div>
 
-                <div class="mt-2.5 w-32 sm:w-36 flex items-center gap-1.5">
-                  <button
-                    onclick="openCoverModal('${book.id}')"
-                    class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-parchment hover:bg-antiqueGoldLight text-inkMuted hover:text-ink border border-warmBorder text-xs font-medium transition cursor-pointer"
-                    title="Nahrať vlastnú obálku alebo vložiť URL"
-                  >
-                    <svg class="w-3.5 h-3.5 text-antiqueGold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    Obálka
-                  </button>
-                  <a
-                    href="${escapeHtml(googleImagesUrl)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl bg-parchment hover:bg-antiqueGoldLight text-inkMuted hover:text-ink border border-warmBorder text-xs font-medium transition"
-                    title="Nájsť obálku na Google Obrázkoch podľa názvu a autora"
-                  >
-                    Google ↗
-                  </a>
+                <div class="min-w-0 flex-1">
+                  <h2 class="font-serif-title ${isCompact ? 'text-base' : 'text-lg'} font-bold text-ink leading-snug">
+                    ${escapeHtml(book.title)}
+                  </h2>
+                  <p class="text-xs font-semibold text-burgundy mt-0.5">${escapeHtml(book.author)}</p>
+                  ${book.originalTitle ? `<p class="text-[11px] text-inkMuted italic mt-0.5">${escapeHtml(book.originalTitle)}</p>` : ''}
+                  ${!isCompact ? `<p class="text-xs text-inkMuted leading-relaxed mt-2 line-clamp-3">${escapeHtml(firstNoteText)}</p>` : ''}
                 </div>
               </div>
-    // Automatické vyhľadávanie obálok z Google Books API podľa názvu a autora (s jazykovým filtrom a fallbackom)
-    async function fetchGoogleBookCovers() {
-      let changed = false;
 
-      for (const book of books) {
-        if (book.customCover || book.verifiedCoverUrl) continue;
+              <!-- Živý výpočet percent z prečítaných strán na dlaždici -->
+              <div class="bg-parchment border border-warmBorder rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">Prečítané</span>
+                  <span id="tile-pct-${book.id}" class="text-xs font-bold text-burgundy bg-antiqueGoldLight px-2 py-0.5 rounded-md border border-antiqueGold/35">
+                    ${pct} %
+                  </span>
+                </div>
 
-        const lang = (book.lang || 'sk').toLowerCase();
-        const olLang = lang === 'cs' ? 'cze' : 'slo';
-        const authorSurname = (book.author || '').split(/[\s,]+/).filter(Boolean).pop() || book.author;
-        const strictQuery = encodeURIComponent(`intitle:${book.title} inauthor:${authorSurname}`);
-        const broadQuery = encodeURIComponent(`${book.title} ${authorSurname}`);
+                <div class="w-full h-2 bg-warmBorder rounded-full overflow-hidden">
+                  <div id="tile-bar-${book.id}" class="h-full bg-burgundy transition-all duration-200" style="width: ${pct}%"></div>
+                </div>
 
-        try {
-          // 1. Pokus: Google Books API s presným názvom, autorom a jazykom vydania (sk / cs)
-          let foundUrl = await queryGoogleBooksImage(strictQuery, lang);
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <input
+                      type="number"
+                      min="0"
+                      max="${book.totalPages}"
+                      value="${book.currentPage}"
+                      oninput="updateBookPages('${book.id}', this.value, null)"
+                      aria-label="Aktuálna prečítaná strana"
+                      class="w-16 px-2 py-1 rounded-lg bg-ivory border border-warmBorder text-xs font-semibold text-ink focus:outline-none focus:border-burgundy"
+                    />
+                    <span class="text-inkMuted">/</span>
+                    <input
+                      type="number"
+                      min="1"
+                      value="${book.totalPages}"
+                      oninput="updateBookPages('${book.id}', null, this.value)"
+                      aria-label="Celkový počet strán"
+                      class="w-16 px-2 py-1 rounded-lg bg-ivory border border-warmBorder text-xs font-semibold text-ink focus:outline-none focus:border-burgundy"
+                    />
+                    <span class="text-inkMuted">str.</span>
+                  </div>
 
-          // 2. Pokus: Voľnejší dopyt na Google Books API v rovnakom jazyku
-          if (!foundUrl) {
-            foundUrl = await queryGoogleBooksImage(broadQuery, lang);
-          }
+                  <div class="flex items-center gap-1">
+                    <button onclick="stepBookPage('${book.id}', 1)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-antiqueGoldLight border border-warmBorder text-xs font-semibold text-ink transition cursor-pointer" title="Pridať 1 stranu">+1</button>
+                    <button onclick="stepBookPage('${book.id}', 10)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-antiqueGoldLight border border-warmBorder text-xs font-semibold text-ink transition cursor-pointer" title="Pridať 10 strán">+10</button>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-          // 3. Pokus: Google Books API bez jazykového obmedzenia (ak slovenský/český záznam v Google nemá priradený jazyk)
-          if (!foundUrl) {
-            foundUrl = await queryGoogleBooksImage(broadQuery, '');
-          }
+            <!-- Spodná časť dlaždice: Cena knihy, odkaz na kúpu a študijné poznámky -->
+            <div class="pt-3 border-t border-warmBorder flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <a
+                  href="${escapeHtml(book.storeUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold transition"
+                >
+                  ${formatEur(book.price)} • ${escapeHtml(book.storeName)} →
+                </a>
+                <button
+                  onclick="openPriceModal('${book.id}')"
+                  class="p-1.5 rounded-xl bg-parchment hover:bg-warmBorder/50 text-inkMuted hover:text-ink border border-warmBorder transition cursor-pointer"
+                  title="Upraviť cenu alebo odkaz"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+              </div>
 
-          // 4. Pokus: Open Library podľa názvu, autora a jazyka vydania
-          if (!foundUrl) {
-            const olRes = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(authorSurname)}&language=${olLang}&limit=4`);
-            if (olRes.ok) {
-              const olData = await olRes.json();
-              if (Array.isArray(olData.docs)) {
-                const match = olData.docs.find(d => d.cover_i);
-                if (match) {
-                  foundUrl = `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg`;
-                }
-              }
-            }
-          }
-
-          if (foundUrl) {
-            book.verifiedCoverUrl = foundUrl;
-            changed = true;
-          }
-        } catch (err) {
-          // Pri offline režime alebo nedostupnosti API zostáva vstavaná edičná SVG obálka v SK/CZ jazyku
-        }
-      }
-
-      if (changed) {
-        saveBooks();
-        renderAll();
-      }
-    }
-
-    async function queryGoogleBooksImage(encodedQuery, langCode) {
-      const langParam = langCode ? `&langRestrict=${encodeURIComponent(langCode)}` : '';
-      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodedQuery}${langParam}&maxResults=5`);
-      if (!res.ok) return '';
-
-      const data = await res.json();
-      if (!Array.isArray(data.items)) return '';
-
-      for (const item of data.items) {
-        const info = item.volumeInfo || {};
-        if (info.imageLinks) {
-          const rawThumb = info.imageLinks.medium || info.imageLinks.small || info.imageLinks.thumbnail || info.imageLinks.smallThumbnail;
-          if (rawThumb) {
-            return rawThumb
-              .replace(/^http:\/\//i, 'https://')
-              .replace('&edge=curl', '');
-          }
-        }
-      }
-      return '';
+              <button
+                onclick="openNotesModal('${book.id}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-antiqueGoldLight hover:bg-antiqueGold/25 text-ink border border-antiqueGold/40 text-xs font-semibold transition cursor-pointer"
+              >
+                Poznámky (${(book.notes || []).length})
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     function renderTable(list) {
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = list.map(book => {
         const pct = calculatePercent(book.currentPage, book.totalPages);
-        const lang = (book.lang || 'sk').toLowerCase();
-        const langLabel = lang === 'cs' ? 'CZ obálka' : 'SK obálka';
-
         return `
           <tr class="hover:bg-parchment/60 transition">
             <td class="py-3.5 px-4">
               <div class="font-serif-title font-bold text-ink">${escapeHtml(book.title)}</div>
               <div class="text-xs text-burgundy">${escapeHtml(book.author)}</div>
-              <div class="text-[11px] text-inkMuted italic">${escapeHtml(book.originalTitle || '')}</div>
-            </td>
-            <td class="py-3.5 px-3">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${lang === 'cs' ? 'bg-slate-100 text-slate-800 border-slate-300' : 'bg-antiqueGoldLight text-burgundy border-antiqueGold/40'}">
-                ${langLabel}
-              </span>
             </td>
             <td class="py-3.5 px-3">
               <select
                 onchange="updateBookStatus('${book.id}', this.value)"
-                class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${getStatusBadgeClasses(book.status)}"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${getStatusStyle(book.status)}"
               >
                 <option value="Chcem zohnať" ${book.status === 'Chcem zohnať' ? 'selected' : ''}>Chcem zohnať</option>
                 <option value="Práve čítam" ${book.status === 'Práve čítam' ? 'selected' : ''}>Práve čítam</option>
@@ -1133,22 +1090,9 @@
             </td>
             <td class="py-3.5 px-4">
               <div class="flex items-center gap-2 mb-1">
-                <input
-                  type="number"
-                  min="0"
-                  max="${book.totalPages}"
-                  value="${book.currentPage}"
-                  oninput="updateBookPages('${book.id}', this.value, null)"
-                  class="w-14 px-1.5 py-0.5 rounded bg-parchment border border-warmBorder text-xs font-semibold"
-                />
+                <input type="number" min="0" max="${book.totalPages}" value="${book.currentPage}" oninput="updateBookPages('${book.id}', this.value, null)" class="w-14 px-1.5 py-0.5 rounded bg-parchment border border-warmBorder text-xs font-semibold" />
                 <span class="text-xs text-inkMuted">/</span>
-                <input
-                  type="number"
-                  min="1"
-                  value="${book.totalPages}"
-                  oninput="updateBookPages('${book.id}', null, this.value)"
-                  class="w-14 px-1.5 py-0.5 rounded bg-parchment border border-warmBorder text-xs font-semibold"
-                />
+                <input type="number" min="1" value="${book.totalPages}" oninput="updateBookPages('${book.id}', null, this.value)" class="w-14 px-1.5 py-0.5 rounded bg-parchment border border-warmBorder text-xs font-semibold" />
                 <span class="text-xs font-bold text-burgundy ml-auto">${pct} %</span>
               </div>
               <div class="w-full h-1.5 bg-warmBorder rounded-full overflow-hidden">
@@ -1156,15 +1100,9 @@
               </div>
             </td>
             <td class="py-3.5 px-4">
-              <div class="flex items-center gap-1.5">
-                <a href="${escapeHtml(book.storeUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-burgundy hover:underline text-xs">
-                  ${formatEur(book.price)} (${escapeHtml(book.storeName)})
-                </a>
-                <a href="${escapeHtml(book.heurekaUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-inkMuted hover:text-ink underline">
-                  Heureka
-                </a>
-              </div>
-              <div class="text-[10px] text-inkMuted">Overené ${escapeHtml(book.priceDate || '12. 12. 2026')}</div>
+              <a href="${escapeHtml(book.storeUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-burgundy hover:underline text-xs">
+                ${formatEur(book.price)} (${escapeHtml(book.storeName)})
+              </a>
             </td>
             <td class="py-3.5 px-4 text-right">
               <button onclick="openNotesModal('${book.id}')" class="px-3 py-1.5 rounded-xl bg-antiqueGoldLight hover:bg-antiqueGold/25 text-ink border border-antiqueGold/40 text-xs font-semibold cursor-pointer">
@@ -1176,37 +1114,34 @@
       }).join('');
     }
 
-    function switchView(viewName) {
-      currentView = viewName;
-      const btnCards = document.getElementById('btnViewCards');
+    function switchView(mode) {
+      currentView = mode;
+      const btnTile = document.getElementById('btnViewTile');
+      const btnCompact = document.getElementById('btnViewCompactTile');
       const btnTable = document.getElementById('btnViewTable');
 
-      if (viewName === 'cards') {
-        btnCards.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-burgundy text-ivory shadow-xs cursor-pointer';
-        btnTable.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-inkMuted hover:text-ink cursor-pointer';
-      } else {
-        btnTable.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-burgundy text-ivory shadow-xs cursor-pointer';
-        btnCards.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-inkMuted hover:text-ink cursor-pointer';
-      }
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-burgundy text-ivory shadow-xs cursor-pointer';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-inkMuted hover:text-ink cursor-pointer';
+
+      btnTile.className = mode === 'tile' ? activeCls : inactiveCls;
+      btnCompact.className = mode === 'compact' ? activeCls : inactiveCls;
+      btnTable.className = mode === 'table' ? activeCls : inactiveCls;
       renderAll();
     }
 
-    // Aktualizácia prečítaných strán s okamžitým prepočtom % a automatickou zmenou stavu
-    function updateBookPages(bookId, newCurrentRaw, newTotalRaw) {
+    function updateBookPages(bookId, currentRaw, totalRaw) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
 
-      if (newTotalRaw !== null && newTotalRaw !== undefined) {
-        book.totalPages = Math.max(1, parseInt(newTotalRaw, 10) || 1);
+      if (totalRaw !== null && totalRaw !== undefined) {
+        book.totalPages = Math.max(1, parseInt(totalRaw, 10) || 1);
       }
-      if (newCurrentRaw !== null && newCurrentRaw !== undefined) {
-        const parsedCurr = Math.max(0, parseInt(newCurrentRaw, 10) || 0);
-        book.currentPage = Math.min(book.totalPages, parsedCurr);
+      if (currentRaw !== null && currentRaw !== undefined) {
+        book.currentPage = Math.max(0, Math.min(book.totalPages, parseInt(currentRaw, 10) || 0));
       } else {
         book.currentPage = Math.min(book.totalPages, book.currentPage);
       }
 
-      // Automatická aktualizácia stavu podľa prečítaných strán
       if (book.currentPage >= book.totalPages && book.totalPages > 0) {
         book.status = 'Prečítané';
       } else if (book.currentPage > 0 && book.status === 'Chcem zohnať') {
@@ -1214,11 +1149,11 @@
       }
 
       saveBooks();
-      updateSummaryStats();
+      updateBookCounts();
 
       const pct = calculatePercent(book.currentPage, book.totalPages);
-      const pctEl = document.getElementById(`card-pct-${book.id}`);
-      const barEl = document.getElementById(`card-bar-${book.id}`);
+      const pctEl = document.getElementById(`tile-pct-${book.id}`);
+      const barEl = document.getElementById(`tile-bar-${book.id}`);
       if (pctEl) pctEl.textContent = `${pct} %`;
       if (barEl) barEl.style.width = `${pct}%`;
 
@@ -1246,97 +1181,22 @@
       renderAll();
     }
 
-    // Overenie načítania obrázka obálky
-    function handleCoverLoad(imgEl) {
-      if (imgEl.naturalWidth && imgEl.naturalWidth < 60) {
-        handleCoverError(imgEl);
-        return;
-      }
-      const svgWrap = imgEl.previousElementSibling;
-      if (svgWrap) svgWrap.classList.add('hidden');
-    }
-
-    function handleCoverError(imgEl) {
-      imgEl.classList.add('hidden');
-      const svgWrap = imgEl.previousElementSibling;
-      if (svgWrap) svgWrap.classList.remove('hidden');
-    }
-
-    // Automatické vyhľadávanie obálok striktne v jazyku názvu knihy (SK / CZ)
-    async function fetchLanguageMatchedCovers() {
-      let changed = false;
-      for (const book of books) {
-        if (book.customCover || book.verifiedCoverUrl) continue;
-
-        const lang = (book.lang || 'sk').toLowerCase();
-        const olLang = lang === 'cs' ? 'cze' : 'slo';
-        const q = encodeURIComponent(book.searchQuery || `${book.title} ${book.author}`);
-
-        try {
-          const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&langRestrict=${lang}&maxResults=4`);
-          if (gbRes.ok) {
-            const gbData = await gbRes.json();
-            if (Array.isArray(gbData.items)) {
-              for (const item of gbData.items) {
-                const info = item.volumeInfo || {};
-                if (info.language === lang && info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) {
-                  book.verifiedCoverUrl = (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)
-                    .replace(/^http:\/\//i, 'https://')
-                    .replace('&edge=curl', '');
-                  changed = true;
-                  break;
-                }
-              }
-            }
-          }
-
-          if (!book.verifiedCoverUrl) {
-            const olRes = await fetch(`https://openlibrary.org/search.json?q=${q}&language=${olLang}&limit=4`);
-            if (olRes.ok) {
-              const olData = await olRes.json();
-              if (Array.isArray(olData.docs)) {
-                const found = olData.docs.find(d => d.cover_i && Array.isArray(d.language) && d.language.includes(olLang));
-                if (found) {
-                  book.verifiedCoverUrl = `https://covers.openlibrary.org/b/id/${found.cover_i}-L.jpg`;
-                  changed = true;
-                }
-              }
-            }
-          }
-        } catch (err) {
-          // Offline alebo blokované API -> zostáva vstavaná SVG obálka v SK/CZ jazyku
-        }
-      }
-
-      if (changed) {
-        saveBooks();
-        renderAll();
-      }
-    }
-
-    // ==================== MODÁLNE OKNO: ŠTUDIJNÉ POZNÁMKY ====================
+    // ==================== MODÁLNE OKNO: POZNÁMKY ====================
     function openNotesModal(bookId) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
       activeNotesBookId = bookId;
 
-      const lang = (book.lang || 'sk').toLowerCase();
-      const langBadge = document.getElementById('modalLangBadge');
-      langBadge.textContent = lang === 'cs' ? 'CZ obálka' : 'SK obálka';
-      langBadge.className = lang === 'cs'
-        ? 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-ivory'
-        : 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-burgundy text-ivory';
-
       document.getElementById('modalGenreBadge').textContent = book.genre || '';
       document.getElementById('modalBookTitle').textContent = book.title;
       document.getElementById('modalBookMeta').textContent = `${book.author}${book.originalTitle ? ' • ' + book.originalTitle : ''}`;
 
-      syncModalProgressUI(book);
-      renderModalNotesContent(book);
+      syncModalProgress(book);
+      renderModalNotes(book);
       document.getElementById('notesModal').classList.remove('hidden');
     }
 
-    function syncModalProgressUI(book) {
+    function syncModalProgress(book) {
       const pct = calculatePercent(book.currentPage, book.totalPages);
       document.getElementById('modalCurrentPageInput').value = book.currentPage;
       document.getElementById('modalTotalPageInput').value = book.totalPages;
@@ -1346,12 +1206,12 @@
 
     function handleModalPageChange() {
       if (!activeNotesBookId) return;
-      const currVal = document.getElementById('modalCurrentPageInput').value;
-      const totalVal = document.getElementById('modalTotalPageInput').value;
-      updateBookPages(activeNotesBookId, currVal, totalVal);
+      const c = document.getElementById('modalCurrentPageInput').value;
+      const t = document.getElementById('modalTotalPageInput').value;
+      updateBookPages(activeNotesBookId, c, t);
       const book = books.find(b => b.id === activeNotesBookId);
       if (book) {
-        syncModalProgressUI(book);
+        syncModalProgress(book);
         renderAll();
       }
     }
@@ -1360,24 +1220,23 @@
       if (!activeNotesBookId) return;
       stepBookPage(activeNotesBookId, delta);
       const book = books.find(b => b.id === activeNotesBookId);
-      if (book) syncModalProgressUI(book);
+      if (book) syncModalProgress(book);
     }
 
-    function renderModalNotesContent(book) {
+    function renderModalNotes(book) {
       const container = document.getElementById('modalNotesContainer');
       const notes = book.notes || [];
       if (notes.length === 0) {
-        container.innerHTML = '<p class="text-sm text-inkMuted italic">Zatiaľ nie sú pridané žiadne študijné poznámky.</p>';
+        container.innerHTML = '<p class="text-sm text-inkMuted italic">Zatiaľ nie sú pridané žiadne poznámky.</p>';
         return;
       }
-
-      container.innerHTML = notes.map(section => `
-        <div class="bg-parchment/75 border border-warmBorder rounded-xl p-4 space-y-2">
-          <h4 class="font-serif-title text-base font-bold text-burgundy">${escapeHtml(section.heading)}</h4>
-          ${section.text ? `<p class="text-sm text-ink leading-relaxed">${escapeHtml(section.text)}</p>` : ''}
-          ${Array.isArray(section.bullets) && section.bullets.length > 0 ? `
+      container.innerHTML = notes.map(sec => `
+        <div class="bg-parchment/80 border border-warmBorder rounded-xl p-4 space-y-2">
+          <h4 class="font-serif-title text-base font-bold text-burgundy">${escapeHtml(sec.heading)}</h4>
+          ${sec.text ? `<p class="text-sm text-ink leading-relaxed">${escapeHtml(sec.text)}</p>` : ''}
+          ${Array.isArray(sec.bullets) && sec.bullets.length > 0 ? `
             <ul class="list-disc list-inside space-y-1.5 text-sm text-ink">
-              ${section.bullets.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+              ${sec.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
             </ul>
           ` : ''}
         </div>
@@ -1399,35 +1258,29 @@
       book.notes = book.notes || [];
       book.notes.push({ heading, text });
       saveBooks();
-      renderModalNotesContent(book);
+      renderModalNotes(book);
       renderAll();
-
       document.getElementById('newNoteHeading').value = '';
       document.getElementById('newNoteText').value = '';
       showToast('Poznámka bola pridaná');
     }
 
-    // ==================== MODÁLNE OKNO: OBÁLKA KNIHY ====================
+    // ==================== MODÁLNE OKNO: OBÁLKA ====================
     function openCoverModal(bookId) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
       activeCoverBookId = bookId;
-      const langLabel = (book.lang || 'sk') === 'cs' ? 'CZ obálka' : 'SK obálka';
-      document.getElementById('coverModalBookTitle').textContent = `${book.title} (${langLabel})`;
+      document.getElementById('coverModalBookTitle').textContent = `${book.title} – ${book.author}`;
       document.getElementById('coverUrlInput').value = book.customCover || '';
       document.getElementById('coverFileInput').value = '';
       document.getElementById('coverUrlWarning').classList.add('hidden');
-      const googleLink = document.getElementById('coverModalGoogleSearchLink');
-      if (googleLink) {
-        googleLink.href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(book.title + ' ' + book.author + ' kniha')}`;
-      }
       document.getElementById('coverModal').classList.remove('hidden');
     }
 
     function validateCoverUrlInput(val) {
       const warn = document.getElementById('coverUrlWarning');
       const lower = (val || '').trim().toLowerCase();
-      if (lower.includes('share.google') || lower.includes('google.com/search')) {
+      if (lower.includes('google.com/search') || lower.includes('share.google')) {
         warn.classList.remove('hidden');
       } else {
         warn.classList.add('hidden');
@@ -1447,17 +1300,16 @@
           const scale = Math.min(1, maxW / img.width);
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
           const book = books.find(b => b.id === activeCoverBookId);
           if (book) {
-            book.customCover = compressedDataUrl;
+            book.customCover = dataUrl;
             saveBooks();
             renderAll();
             closeModal('coverModal');
-            showToast('Vlastná obálka bola uložená');
+            showToast('Obrázok obálky bol uložený');
           }
         };
         img.src = e.target.result;
@@ -1471,9 +1323,9 @@
       if (!book) return;
 
       const url = document.getElementById('coverUrlInput').value.trim();
-      if (url.toLowerCase().includes('share.google') || url.toLowerCase().includes('google.com/search')) {
+      if (url.toLowerCase().includes('google.com/search') || url.toLowerCase().includes('share.google')) {
         validateCoverUrlInput(url);
-        showToast('Vložte priamu adresu obrázka, nie odkaz share.google');
+        showToast('Vložte priamy odkaz na obrázok, nie odkaz na vyhľadávanie');
         return;
       }
 
@@ -1481,23 +1333,23 @@
       saveBooks();
       renderAll();
       closeModal('coverModal');
-      showToast(url ? 'URL obálky bola uložená' : 'Obálka bola aktualizovaná');
+      showToast('Obálka bola aktualizovaná');
     }
 
-    function resetBookCover() {
+    function refreshBookCoverLookup() {
       if (!activeCoverBookId) return;
       const book = books.find(b => b.id === activeCoverBookId);
       if (!book) return;
       book.customCover = '';
-      book.verifiedCoverUrl = '';
+      book.autoCoverUrl = '';
       saveBooks();
       renderAll();
-      fetchGoogleBookCovers();
+      lookupCoversByTitleAndAuthor(true);
       closeModal('coverModal');
-      showToast('Obálka sa znova načítava z Google Books');
+      showToast('Vyhľadávam obálku podľa názvu a autora...');
     }
 
-    // ==================== MODÁLNE OKNO: ÚPRAVA CENY ====================
+    // ==================== MODÁLNE OKNO: CENA ====================
     function openPriceModal(bookId) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
@@ -1506,7 +1358,6 @@
       document.getElementById('editPriceInput').value = book.price;
       document.getElementById('editStoreNameInput').value = book.storeName || '';
       document.getElementById('editStoreUrlInput').value = book.storeUrl || '';
-      document.getElementById('editPriceDateInput').value = book.priceDate || '12. 12. 2026';
       document.getElementById('priceModal').classList.remove('hidden');
     }
 
@@ -1519,23 +1370,15 @@
       book.price = Math.max(0, parseFloat(document.getElementById('editPriceInput').value) || 0);
       book.storeName = document.getElementById('editStoreNameInput').value.trim() || 'Bookbot.sk';
       book.storeUrl = document.getElementById('editStoreUrlInput').value.trim() || 'https://bookbot.sk';
-      book.priceDate = document.getElementById('editPriceDateInput').value.trim() || '12. 12. 2026';
-
       saveBooks();
       renderAll();
       closeModal('priceModal');
-      showToast('Cena a odkaz boli aktualizované');
+      showToast('Cena bola uložená');
     }
 
     // ==================== MODÁLNE OKNO: PRIDAŤ KNIHU ====================
     function openAddBookModal() {
       document.getElementById('addBookModal').classList.remove('hidden');
-    }
-
-    function detectLanguageFromTitle(title) {
-      const t = (title || '').toLowerCase();
-      if (/[ěěřů]|bojovník|náboženství|církev|právo|trhů|krotitelé|filosofie/.test(t)) return 'cs';
-      return 'sk';
     }
 
     function handleAddBook(event) {
@@ -1544,60 +1387,41 @@
       const author = document.getElementById('newAuthor').value.trim();
       if (!title || !author) return;
 
-      const langChoice = document.getElementById('newLang').value;
-      const lang = langChoice === 'auto' ? detectLanguageFromTitle(title) : langChoice;
       const originalTitle = document.getElementById('newOriginalTitle').value.trim();
-      const genre = document.getElementById('newGenre').value.trim() || 'Literatúra';
       const totalPages = Math.max(1, parseInt(document.getElementById('newTotalPages').value, 10) || 200);
       const price = Math.max(0, parseFloat(document.getElementById('newPrice').value) || 0);
       const storeName = document.getElementById('newStoreName').value.trim() || 'Bookbot.sk';
       const storeUrl = document.getElementById('newStoreUrl').value.trim() || 'https://bookbot.sk';
-      const summary = document.getElementById('newSummary').value.trim() || 'Vlastný záznam v osobnej knižnici.';
+      const summary = document.getElementById('newSummary').value.trim() || 'Vlastný záznam v knižnici.';
 
       const newBook = {
         id: 'book-' + Date.now(),
-        lang,
         title,
         author,
         originalTitle,
-        genre,
+        genre: 'Literatúra',
         status: 'Chcem zohnať',
         currentPage: 0,
         totalPages,
         price,
-        priceDate: '12. 12. 2026',
         storeName,
         storeUrl,
-        heurekaUrl: `https://knihy.heureka.sk/?h%5Bfraze%5D=${encodeURIComponent(title + ' ' + author)}`,
-        searchQuery: `${title} ${author}`,
-        coverPalette: lang === 'cs'
-          ? { bgStart: '#1C3557', bgEnd: '#0F1D30', accent: '#E6CFA5' }
-          : { bgStart: '#7A2E2E', bgEnd: '#2E1111', accent: '#E5C687' },
-        coverTitle: title.toUpperCase(),
-        coverSubtitle: author,
-        coverFooter: lang === 'cs' ? 'ČESKÉ VYDÁNÍ' : 'SLOVENSKÉ VYDANIE',
+        searchTitle: title,
+        searchAuthor: author,
+        coverPalette: { start: '#1C3557', end: '#0F1D30', accent: '#E5C687' },
         customCover: '',
-        verifiedCoverUrl: '',
-        notes: [
-          {
-            heading: 'Základná charakteristika',
-            text: summary
-          }
-        ]
+        autoCoverUrl: '',
+        notes: [{ heading: 'Základná charakteristika', text: summary }]
       };
 
       books.push(newBook);
       saveBooks();
       populateAuthorFilter();
       renderAll();
-      fetchGoogleBookCovers();
+      lookupCoversByTitleAndAuthor(true);
       event.target.reset();
       closeModal('addBookModal');
       showToast(`Kniha „${title}“ bola pridaná`);
-    }
-
-    function openHostingHelpModal() {
-      document.getElementById('hostingHelpModal').classList.remove('hidden');
     }
 
     function closeModal(modalId) {
@@ -1607,25 +1431,20 @@
     function resetFilters() {
       document.getElementById('searchInput').value = '';
       document.getElementById('statusFilter').value = 'all';
-      document.getElementById('langFilter').value = 'all';
       document.getElementById('authorFilter').value = 'all';
       renderAll();
     }
 
-    // ==================== EXPORT / IMPORT ZÁLOHY A STIAHNUTIE INDEX.HTML ====================
+    // ==================== EXPORT / IMPORT JSON A STIAHNUTIE INDEX.HTML ====================
     function exportJsonBackup() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        books
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), books }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `moja-kniznica-zaloha-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `moja-kniznica-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Záloha knižnice (.json) bola stiahnutá');
+      showToast('Záloha JSON bola stiahnutá');
     }
 
     function importJsonBackup(event) {
@@ -1636,51 +1455,56 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          const importedBooks = Array.isArray(parsed) ? parsed : parsed.books;
-          if (!Array.isArray(importedBooks) || importedBooks.length === 0) {
-            showToast('Neplatný formát súboru zálohy');
+          const list = Array.isArray(parsed) ? parsed : parsed.books;
+          if (!Array.isArray(list) || list.length === 0) {
+            showToast('Neplatný formát súboru JSON');
             return;
           }
-          books = importedBooks;
+          books = list;
           saveBooks();
           populateAuthorFilter();
           renderAll();
-          showToast('Záloha bola úspešne obnovená');
+          showToast('Záloha bola obnovená');
         } catch (err) {
-          showToast('Chyba pri načítaní súboru JSON');
+          showToast('Nepodarilo sa načítať súbor JSON');
         }
         event.target.value = '';
       };
       reader.readAsText(file);
     }
 
-    // Vygeneruje samostatný súbor index.html s aktuálnymi dátami používateľa (ideálne pre GitHub Pages / Netlify)
+    // Exportuje aktuálny HTML dokument vrátane používateľských zmien (strany, poznámky, obálky, ceny)
     function downloadStandaloneHtml() {
-      const currentHtml = document.documentElement.outerHTML;
-      const serializedBooks = JSON.stringify(books, null, 2);
-      const updatedHtml = '<!DOCTYPE html>\n' + currentHtml.replace(
+      const htmlClone = document.documentElement.cloneNode(true);
+      // Odstráni dočasný toast a resetuje otvorené modály v exportovanom súbore
+      ['notesModal', 'coverModal', 'priceModal', 'addBookModal', 'toast'].forEach(id => {
+        const el = htmlClone.querySelector('#' + id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const serialized = JSON.stringify(books, null, 2);
+      let rawHtml = '<!DOCTYPE html>\n' + htmlClone.outerHTML;
+      rawHtml = rawHtml.replace(
         /const INITIAL_BOOKS = \[[\s\S]*?\n    \];/,
-        `const INITIAL_BOOKS = ${serializedBooks};`
+        `const INITIAL_BOOKS = ${serialized};`
       );
 
-      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+      const blob = new Blob([rawHtml], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'index.html';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Súbor index.html s vašimi dátami bol stiahnutý');
+      showToast('Súbor index.html s vašimi úpravami bol stiahnutý');
     }
 
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.remove('hidden');
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3200);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
   </script>
 </body>
