@@ -14,6 +14,8 @@
       --text-muted: #665E54;
       --accent-burgundy: #7A232E;
       --accent-burgundy-hover: #5E1A23;
+      --accent-star: #B87B00;
+      --accent-star-bg: #FFF5D6;
       --status-want: #8A5A00;
       --status-want-bg: #FDF3DC;
       --status-read-now: #1D5B79;
@@ -116,7 +118,12 @@
       border-radius: var(--radius);
       padding: 13px 16px;
       box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
+
+    .stat-card:hover { border-color: var(--accent-burgundy); transform: translateY(-1px); }
+    .stat-card.active-filter { border-color: var(--accent-burgundy); box-shadow: 0 0 0 2px rgba(122, 35, 46, 0.15); }
 
     .stat-label {
       font-size: 0.74rem;
@@ -162,6 +169,12 @@
     .filter-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .filter-group select { width: auto; }
 
+    .star-filter-btn.active {
+      background: var(--accent-star-bg);
+      border-color: var(--accent-star);
+      color: #6E4700;
+    }
+
     .view-toggle {
       display: inline-flex;
       border: 1px solid var(--border-warm);
@@ -191,6 +204,10 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    .book-card.starred {
+      border-color: #D4A12A;
     }
 
     .card-top {
@@ -258,6 +275,7 @@
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
+      justify-content: space-between;
       margin-bottom: 6px;
     }
 
@@ -272,6 +290,24 @@
     .status-want { background: var(--status-want-bg); color: var(--status-want); }
     .status-reading { background: var(--status-read-now-bg); color: var(--status-read-now); }
     .status-done { background: var(--status-done-bg); color: var(--status-done); }
+
+    .star-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 0.95rem;
+      justify-content: center;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-parchment);
+      color: #9E9488;
+    }
+
+    .star-btn.active {
+      background: var(--accent-star-bg);
+      border-color: var(--accent-star);
+      color: var(--accent-star);
+    }
 
     .book-author {
       font-size: 0.8rem;
@@ -511,6 +547,7 @@
       <input type="text" id="searchInput" placeholder="Hľadať podľa autora, názvu diela alebo poznámky..." oninput="render()" />
     </div>
     <div class="filter-group">
+      <button type="button" id="starFilterBtn" class="star-filter-btn" onclick="toggleStarFilter()" title="Zobraziť len knihy označené hviezdičkou">★ Zaujímavé</button>
       <select id="statusFilter" onchange="render()">
         <option value="all">Všetky stavy</option>
         <option value="want">Chcem zohnať</option>
@@ -519,13 +556,15 @@
       </select>
       <select id="formatFilter" onchange="render()">
         <option value="all">Všetky formáty</option>
-        <option value="hardcover">Pevná verzia</option>
+        <option value="owned_any">Mám (PV / EPUB / PDF / Web)</option>
+        <option value="hardcover">Pevná verzia (PV)</option>
         <option value="epub">EPUB</option>
         <option value="pdf">PDF</option>
-        <option value="web">Web / Prehliadač</option>
+        <option value="web">Web / Prehliadač (🌐)</option>
       </select>
       <select id="sortSelect" onchange="render()">
         <option value="author">Zoradiť: Autor (A–Z)</option>
+        <option value="starred">Zoradiť: Hviezdička (★ prvé)</option>
         <option value="title">Zoradiť: Názov knihy (A–Z)</option>
         <option value="progress">Zoradiť: Pokrok (%)</option>
       </select>
@@ -608,12 +647,13 @@
           <input type="url" id="fCover" placeholder="https://..." />
         </div>
         <div class="form-group full">
-          <label>Formáty:</label>
+          <label>Formáty a označenie:</label>
           <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:4px;">
             <label><input type="checkbox" id="fFmtHard" /> Pevná verzia</label>
             <label><input type="checkbox" id="fFmtEpub" /> EPUB</label>
             <label><input type="checkbox" id="fFmtPdf" /> PDF</label>
             <label><input type="checkbox" id="fFmtWeb" /> Web / Prehliadač</label>
+            <label><input type="checkbox" id="fStarred" /> ★ Zaujímavá (prečítať skôr)</label>
           </div>
         </div>
         <div class="form-group full">
@@ -633,7 +673,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'moja_kniznica_complete_v2';
+const STORAGE_KEY = 'moja_kniznica_complete_v3';
 
 function makeTitlePageSvg(author, title, subtitle) {
   const esc = s => String(s || '')
@@ -678,6 +718,7 @@ const DEFAULT_BOOKS = [
     title: 'Velké oživení',
     orig: 'The Great Reflation (2010)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 288,
     price: '11,90 €',
@@ -688,11 +729,28 @@ const DEFAULT_BOOKS = [
     notes: 'Analýza dlhových cyklov, inflačných tlakov, menovej politiky centrálnych bánk a ochrany majetku počas ekonomických kríz.'
   },
   {
+    id: 'bogle-little-book-common-sense',
+    author: 'John C. Bogle',
+    title: 'The Little Book of Common Sense Investing',
+    orig: 'The Little Book of Common Sense Investing (2007)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 240,
+    price: '14,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Little+Book+of+Common+Sense+Investing+Bogle',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780470102107-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Sprievodca nízkonákladovým indexovým investovaním, vplyvom poplatkov na dlhodobý výnos a jednoduchou stratégiou držania celého trhu.'
+  },
+  {
     id: 'buffett-clark-nova-buffetologie',
     author: 'Mary Buffett, David Clark',
     title: 'Nová Buffetologie',
     orig: 'The New Buffettology (2002)',
     status: 'done',
+    starred: false,
     currentPage: 272,
     totalPages: 272,
     price: '14,90 €',
@@ -708,6 +766,7 @@ const DEFAULT_BOOKS = [
     title: 'Warren Buffett and the Interpretation of Financial Statements',
     orig: 'The Search for the Company with a Durable Competitive Advantage (2008)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 224,
     price: '15,90 €',
@@ -723,6 +782,7 @@ const DEFAULT_BOOKS = [
     title: 'Slnečný štát',
     orig: 'Civitas Solis (1602 / 1623)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 128,
     price: '6,50 €',
@@ -738,6 +798,7 @@ const DEFAULT_BOOKS = [
     title: 'Investice do akcií',
     orig: 'České vydanie (2020)',
     status: 'done',
+    starred: false,
     currentPage: 240,
     totalPages: 240,
     price: '13,90 €',
@@ -748,11 +809,28 @@ const DEFAULT_BOOKS = [
     notes: 'Praktický prehľad fungovania akciových trhov, dividend, burzových indexov, psychológie investorov a dlhodobého budovania majetku.'
   },
   {
+    id: 'chamberlain-principles-bond',
+    author: 'Lawrence Chamberlain',
+    title: 'The Principles of Bond Investment',
+    orig: 'The Principles of Bond Investment (1911)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 551,
+    price: '19,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Principles+of+Bond+Investment+Chamberlain',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/The%20Principles%20of%20Bond%20Investment-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Klasické dielo o investovaní do dlhopisov, štruktúre úverových nástrojov, výnosnosti, bezpečnosti a úlohe dlhopisového trhu.'
+  },
+  {
     id: 'cimpel-rentierske-minimum',
     author: 'Jiří Cimpel',
     title: 'Rentierske minimum',
     orig: 'České vydanie (2021)',
     status: 'done',
+    starred: false,
     currentPage: 220,
     totalPages: 220,
     price: '12,90 €',
@@ -763,11 +841,28 @@ const DEFAULT_BOOKS = [
     notes: 'Sprievodca finančnou nezávislosťou, výpočtom potrebného majetku na rentu, čerpaním z portfólia a dlhodobou udržateľnosťou.'
   },
   {
+    id: 'cunningham-essays-buffett',
+    author: 'Lawrence A. Cunningham',
+    title: 'The Essays of Warren Buffett',
+    orig: 'The Essays of Warren Buffett: Lessons for Corporate America (1997)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 336,
+    price: '17,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Essays+of+Warren+Buffett+Cunningham',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781611637517-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Tematicky usporiadaný výber z listov akcionárom Berkshire Hathaway o správe firiem, účtovníctve, fúziách, akvizíciách a hodnotovom investovaní.'
+  },
+  {
     id: 'damodaran-investment-valuation',
     author: 'Aswath Damodaran',
     title: 'Investment Valuation (3rd edition)',
     orig: 'Investment Valuation: Tools and Techniques for Determining the Value of Any Asset (3rd ed., 2012)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 992,
     price: '39,00 €',
@@ -778,11 +873,44 @@ const DEFAULT_BOOKS = [
     notes: 'Komplexná príručka oceňovania podnikov a aktív (DCF modely, relatívne oceňovanie, reálne opcie, rizikové prirážky a špecifické sektory).'
   },
   {
+    id: 'douglas-trading-in-the-zone',
+    author: 'Mark Douglas',
+    title: 'Trading in the Zone',
+    orig: 'Trading in the Zone: Master the Market with Confidence, Discipline and a Winning Attitude (2000)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 240,
+    price: '16,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Trading+in+the+Zone+Mark+Douglas',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780735201446-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Psychológia obchodovania na trhoch: pravdepodobnostné myslenie, disciplína, zvládanie strachu a emócií pri exekúcii obchodov.'
+  },
+  {
+    id: 'fcic-financial-crisis-report',
+    author: 'Financial Crisis Inquiry Commission (OFG)',
+    title: 'The Financial Crisis Inquiry Report',
+    orig: 'Final Report of the National Commission on the Causes of the Financial and Economic Crisis in the United States (2011)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 633,
+    price: '24,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Financial+Crisis+Inquiry+Report',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781611631096-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Oficiálna vyšetrovacia správa o príčinách globálnej finančnej krízy z roku 2008 – hypotekárny trh, deriváty, regulácia, ratingové agentúry a systémové riziká.'
+  },
+  {
     id: 'ferguson-vzostup-penazi',
     author: 'Niall Ferguson',
     title: 'Vzostup peňazí',
     orig: 'The Ascent of Money (2008)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 416,
     price: '14,90 €',
@@ -798,6 +926,7 @@ const DEFAULT_BOOKS = [
     title: 'Common Stocks and Uncommon Profits',
     orig: 'Common Stocks and Uncommon Profits (1958)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 292,
     price: '15,90 €',
@@ -813,6 +942,7 @@ const DEFAULT_BOOKS = [
     title: 'Akciové investice',
     orig: 'České vydanie (Grada, 2015)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 256,
     price: '14,50 €',
@@ -828,6 +958,7 @@ const DEFAULT_BOOKS = [
     title: 'Naučte se investovat',
     orig: 'České vydanie (Grada, 2018)',
     status: 'done',
+    starred: false,
     currentPage: 248,
     totalPages: 248,
     price: '14,90 €',
@@ -843,6 +974,7 @@ const DEFAULT_BOOKS = [
     title: 'Security Analysis',
     orig: 'Security Analysis (1934)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 725,
     price: '34,00 €',
@@ -853,11 +985,28 @@ const DEFAULT_BOOKS = [
     notes: 'Základné dielo fundamentálnej a hodnotovej analýzy cenných papierov, účtovných výkazov, dlhopisov a akcií.'
   },
   {
+    id: 'greenblatt-stock-market-genius',
+    author: 'Joel Greenblatt',
+    title: 'You Can Be A Stock Market Genius',
+    orig: 'You Can Be a Stock Market Genius: Even If You\'re Not Too Smart! (1997)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 256,
+    price: '16,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=You+Can+Be+A+Stock+Market+Genius+Greenblatt',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780684840079-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Zameranie na špeciálne situácie na burze – spin-offs (odčlenenia firiem), reštrukturalizácie, likvidácie a prehliadané akcie mimo hlavného záujmu trhu.'
+  },
+  {
     id: 'hajzler-penize-nebo-zivot',
     author: 'Tomáš Hajzler',
     title: 'Peníze, nebo život?',
     orig: 'České vydanie (PeopleComm, 2012)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 280,
     price: '13,90 €',
@@ -873,6 +1022,7 @@ const DEFAULT_BOOKS = [
     title: 'Risk, Uncertainty and Profit',
     orig: 'Risk, Uncertainty and Profit (1921)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 381,
     price: '16,90 €',
@@ -883,11 +1033,60 @@ const DEFAULT_BOOKS = [
     notes: 'Kľúčové ekonomické rozlíšenie medzi merateľným rizikom (s známym rozdelením pravdepodobnosti) a pravou neistotou (uncertainty), ktorá je zdrojom podnikateľského zisku.'
   },
   {
+    id: 'klarman-margin-of-safety',
+    author: 'Seth A. Klarman',
+    title: 'Margin of Safety',
+    orig: 'Margin of Safety: Risk-Averse Value Investing Strategies for the Thoughtful Investor (1991)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 248,
+    price: '29,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Margin+of+Safety+Seth+Klarman',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780887305108-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Kultová kniha o hodnotovom investovaní s dôrazom na ochranu kapitálu, bezpečnostný vankúš, trpezlivosť a vyhľadávanie podhodnotených aktív.'
+  },
+  {
+    id: 'kostolany-penize-a-burza',
+    author: 'André Kostolany',
+    title: 'Peníze a burza',
+    orig: 'Die Kunst über Geld nachzudenken (1982)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 256,
+    price: '13,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Penize+a+burza+Andre+Kostolany',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/Penize%20a%20burza-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Aforizmy, burzová múdrosť a úvahy André Kostolanyho o psychológii davu, likvidite, úrokových sadzbách a dlhodobom prístupe k peniazom.'
+  },
+  {
+    id: 'krewson-intelligent-reit-investor',
+    author: 'Stephanie Krewson',
+    title: 'The Intelligent REIT Investor',
+    orig: 'The Intelligent REIT Investor: How to Build Wealth with Real Estate Investment Trusts (2010)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 256,
+    price: '16,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Intelligent+REIT+Investor+Stephanie+Krewson',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780470596326-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Analýza realitných investičných fondov (REIT), ukazovateľov FFO/AFFO, dividendových výnosov a investovania do nehnuteľností cez burzu.'
+  },
+  {
     id: 'huerta-peniaze-banky',
     author: 'Jesús Huerta de Soto',
     title: 'Peníze, banky a hospodářské krize',
     orig: 'Dinero, Crédito Bancario y Ciclos Económicos (1998)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 864,
     price: '24,90 €',
@@ -903,6 +1102,7 @@ const DEFAULT_BOOKS = [
     title: 'Almanach Navala Ravikanta',
     orig: 'The Almanack of Naval Ravikant (2020)',
     status: 'done',
+    starred: false,
     currentPage: 242,
     totalPages: 242,
     price: '15,50 €',
@@ -913,11 +1113,28 @@ const DEFAULT_BOOKS = [
     notes: 'Zostavené myšlienky Navala Ravikanta o budovaní bohatstva, pákovom efekte (kapital, kód, médiá), šťastí, rozhodovaní a duševnej slobode.'
   },
   {
+    id: 'kahneman-myslenie-rychle-a-pomale',
+    author: 'Daniel Kahneman',
+    title: 'Myslenie rýchle a pomalé',
+    orig: 'Thinking, Fast and Slow (2011)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 504,
+    price: '18,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Myslenie+rychle+a+pomale+Kahneman',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780374275631-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Dva systémy myslenia (Systém 1 a Systém 2), kognitívne skreslenia, heuristiky, averzia voči strate a ich vplyv na rozhodovanie a financie.'
+  },
+  {
     id: 'keynes-vseobecna-teoria',
     author: 'John Maynard Keynes',
     title: 'Všeobecná teória zamestnanosti, úroku a peňazí',
     orig: 'The General Theory of Employment, Interest and Money (1936)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 448,
     price: '16,50 €',
@@ -933,6 +1150,7 @@ const DEFAULT_BOOKS = [
     title: 'Z nuly legendou Wall Street',
     orig: 'How to Trade in Stocks (1940)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 224,
     price: '12,90 €',
@@ -948,6 +1166,7 @@ const DEFAULT_BOOKS = [
     title: 'Warren Buffett hovorí',
     orig: 'Warren Buffett Speaks (1997)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 208,
     price: '9,90 €',
@@ -963,6 +1182,7 @@ const DEFAULT_BOOKS = [
     title: 'Learn to Earn',
     orig: 'Learn to Earn: A Beginner\'s Guide to the Basics of Investing and Business (1995)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 288,
     price: '14,50 €',
@@ -978,6 +1198,7 @@ const DEFAULT_BOOKS = [
     title: 'One Up on Wall Street',
     orig: 'One Up on Wall Street: How to Use What You Already Know to Make Money in the Market (1989)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 304,
     price: '15,90 €',
@@ -993,6 +1214,7 @@ const DEFAULT_BOOKS = [
     title: 'A Random Walk Down Wall Street',
     orig: 'A Random Walk Down Wall Street (1973)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 496,
     price: '17,90 €',
@@ -1008,6 +1230,7 @@ const DEFAULT_BOOKS = [
     title: 'Investujte do zlata a stříbra',
     orig: 'Guide to Investing in Gold and Silver (2008)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 288,
     price: '13,50 €',
@@ -1023,6 +1246,7 @@ const DEFAULT_BOOKS = [
     title: 'The Most Important Thing Illuminated: Uncommon Sense for the Thoughtful Investor',
     orig: 'The Most Important Thing Illuminated (2013)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 288,
     price: '18,90 €',
@@ -1038,6 +1262,7 @@ const DEFAULT_BOOKS = [
     title: 'Kapitál – I. diel',
     orig: 'Das Kapital. Kritik der politischen Ökonomie, Band I (1867)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 840,
     price: '18,00 €',
@@ -1053,6 +1278,7 @@ const DEFAULT_BOOKS = [
     title: 'Kapitál – II. diel',
     orig: 'Das Kapital, Band II (1885)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 560,
     price: '16,00 €',
@@ -1068,6 +1294,7 @@ const DEFAULT_BOOKS = [
     title: 'Kapitál – III. diel',
     orig: 'Das Kapital, Band III (1894)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 920,
     price: '19,00 €',
@@ -1078,11 +1305,28 @@ const DEFAULT_BOOKS = [
     notes: 'Celkový proces kapitalistickej výroby: premena nadhodnoty na zisk, priemerná miera zisku, úrok, úver a pozemková renta.'
   },
   {
+    id: 'miller-single-best-investment',
+    author: 'Lowell Miller',
+    title: 'The Single Best Investment',
+    orig: 'The Single Best Investment: Creating Wealth with Dividend Growth (1999)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 224,
+    price: '15,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Single+Best+Investment+Lowell+Miller',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780965175013-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Stratégia budovania majetku cez kvalitné dividendové akcie s rastúcou dividendou, silnou súvahou a spoľahlivým cash flow.'
+  },
+  {
     id: 'mises-lidske-jednani',
     author: 'Ludwig von Mises',
     title: 'Lidské jednání',
     orig: 'Human Action: A Treatise on Economics (1949)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 960,
     price: '29,90 €',
@@ -1098,6 +1342,7 @@ const DEFAULT_BOOKS = [
     title: 'Perzské listy',
     orig: 'Lettres persanes (1721)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 320,
     price: '4,89 €',
@@ -1113,6 +1358,7 @@ const DEFAULT_BOOKS = [
     title: 'O duchu zákonov',
     orig: "De l'esprit des lois (1748)",
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 680,
     price: '25,11 €',
@@ -1128,6 +1374,7 @@ const DEFAULT_BOOKS = [
     title: 'O veľkosti a úpadku Rimanov',
     orig: 'Considérations sur les causes de la grandeur des Romains et de leur décadence (1734)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 172,
     price: '7,17 €',
@@ -1143,6 +1390,7 @@ const DEFAULT_BOOKS = [
     title: 'Utópia',
     orig: 'Utopia (1516)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 160,
     price: '7,90 €',
@@ -1158,6 +1406,7 @@ const DEFAULT_BOOKS = [
     title: 'Zákonník prírody',
     orig: 'Code de la nature (1755 / české vydanie 1958)',
     status: 'reading',
+    starred: false,
     currentPage: 0,
     totalPages: 210,
     price: '8,50 €',
@@ -1173,6 +1422,7 @@ const DEFAULT_BOOKS = [
     title: 'Krotitelé trhů',
     orig: 'The Sages: Warren Buffett, George Soros, Paul Volcker, and the Maelstrom of Markets (2009)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 176,
     price: '6,49 €',
@@ -1183,11 +1433,60 @@ const DEFAULT_BOOKS = [
     notes: 'Portréty troch kľúčových osobností moderných financií – Warrena Buffetta, Georgea Sorosa a Paula Volckera – a ich prístup k riziku a trhovým bublinám.'
   },
   {
+    id: 'motley-fool-money-guide',
+    author: 'Tom Gardner, David Gardner (The Motley Fool)',
+    title: 'The Motley Fool Money Guide',
+    orig: 'The Motley Fool Money Guide: Answers to Your Questions About Saving, Spending and Investing (2002)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 336,
+    price: '12,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Motley+Fool+Money+Guide',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780743225038-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Praktické odpovede na otázky zo sveta osobných financií, sporenia, dlhov, poistenia a dlhodobého investovania na akciových trhoch.'
+  },
+  {
+    id: 'munger-poor-charlies-almanack',
+    author: 'Charlie Munger (ed. Peter D. Kaufman)',
+    title: "Poor Charlie's Almanack",
+    orig: "Poor Charlie's Almanack: The Wit and Wisdom of Charles T. Munger (2005)",
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 548,
+    price: '35,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Poor+Charlies+Almanack+Munger',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781578645015-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Prednášky, eseje a mentálne modely Charlieho Mungera – multidisciplinárny prístup, inverzia, psychológia ľudského úsudku a rozhodovanie v biznise.'
+  },
+  {
+    id: 'munger-complete-investor',
+    author: 'Tren Griffin',
+    title: 'Charlie Munger – The Complete Investor',
+    orig: 'Charlie Munger: The Complete Investor (2015)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 240,
+    price: '16,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Charlie+Munger+The+Complete+Investor',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780231170987-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Systematický prehľad investičnej filozofie Charlieho Mungera: konkurenčné výhody, kapitalizačná alokácia, trpezlivosť a vyhýbanie sa hlúpostiam.'
+  },
+  {
     id: 'odor-rychlokurz-geniality',
     author: 'Ľudovít Ódor',
     title: 'Rýchlokurz geniality',
     orig: 'Slovenské vydanie (2022)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 384,
     price: '15,90 €',
@@ -1203,6 +1502,7 @@ const DEFAULT_BOOKS = [
     title: '12 pravidiel pre život',
     orig: '12 Rules for Life: An Antidote to Chaos (2018)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 416,
     price: '14,50 €',
@@ -1218,6 +1518,7 @@ const DEFAULT_BOOKS = [
     title: 'Tentokrát je to jinak',
     orig: 'This Time Is Different: Eight Centuries of Financial Folly (2009)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 464,
     price: '17,50 €',
@@ -1233,6 +1534,7 @@ const DEFAULT_BOOKS = [
     title: 'Zásady politickej ekonómie a zdaňovania',
     orig: 'On the Principles of Political Economy and Taxation (1817)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 392,
     price: '12,00 €',
@@ -1248,6 +1550,7 @@ const DEFAULT_BOOKS = [
     title: 'Etika svobody',
     orig: 'The Ethics of Liberty (1982)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 336,
     price: '16,90 €',
@@ -1263,6 +1566,7 @@ const DEFAULT_BOOKS = [
     title: 'Finanční analýza (7. aktualizované vydání)',
     orig: 'České vydanie (Grada, 7. vyd., 2019)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 384,
     price: '18,90 €',
@@ -1278,6 +1582,7 @@ const DEFAULT_BOOKS = [
     title: 'Ekonómia',
     orig: 'Economics (1948 / neskoršie vydania)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 780,
     price: '29,90 €',
@@ -1293,6 +1598,7 @@ const DEFAULT_BOOKS = [
     title: 'I Will Teach You to Be Rich',
     orig: 'I Will Teach You to Be Rich (2009 / 2nd ed. 2019)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 352,
     price: '15,90 €',
@@ -1303,11 +1609,28 @@ const DEFAULT_BOOKS = [
     notes: 'Šesťtýždňový program osobných financií: automatizácia bankových účtov, kreditné karty, investovanie, úspory a „rich life“ bez zbytočných obmedzení.'
   },
   {
+    id: 'shen-leung-quit-like-millionaire',
+    author: 'Kristy Shen, Bryce Leung',
+    title: 'Quit Like a Millionaire',
+    orig: 'Quit Like a Millionaire: No Gimmicks, Luck, or "Get Rich Quick" Schemes—Just Smart Investing (2019)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 304,
+    price: '15,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Quit+Like+a+Millionaire+Kristy+Shen',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780525538691-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Prístup k finančnej nezávislosti a predčasnému odchodu do dôchodku cez nízke náklady, pasívne indexové portfólio a výber hotovosti (yield shield).'
+  },
+  {
     id: 'shiller-investicni-horecka',
     author: 'Robert J. Shiller',
     title: 'Investiční horečka',
     orig: 'Irrational Exuberance (2000)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 344,
     price: '13,90 €',
@@ -1323,6 +1646,7 @@ const DEFAULT_BOOKS = [
     title: 'History of Economic Analysis',
     orig: 'History of Economic Analysis (1954)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 1260,
     price: '38,00 €',
@@ -1338,6 +1662,7 @@ const DEFAULT_BOOKS = [
     title: 'Investice do akcií',
     orig: 'Stocks for the Long Run (1994)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 432,
     price: '16,90 €',
@@ -1353,6 +1678,7 @@ const DEFAULT_BOOKS = [
     title: 'Bohatstvo národov',
     orig: 'An Inquiry into the Nature and Causes of the Wealth of Nations (1776)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 960,
     price: '22,50 €',
@@ -1368,6 +1694,7 @@ const DEFAULT_BOOKS = [
     title: 'Teorie mravních citů',
     orig: 'The Theory of Moral Sentiments (1759)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 464,
     price: '16,90 €',
@@ -1383,6 +1710,7 @@ const DEFAULT_BOOKS = [
     title: 'Stát se investorem',
     orig: 'České vydanie (2020)',
     status: 'done',
+    starred: false,
     currentPage: 256,
     totalPages: 256,
     price: '14,90 €',
@@ -1398,6 +1726,7 @@ const DEFAULT_BOOKS = [
     title: 'Slovník investora',
     orig: 'České vydanie (Grada, 2021)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 240,
     price: '13,50 €',
@@ -1413,6 +1742,7 @@ const DEFAULT_BOOKS = [
     title: 'Černá labuť',
     orig: 'The Black Swan (2007)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 480,
     price: '15,50 €',
@@ -1428,6 +1758,7 @@ const DEFAULT_BOOKS = [
     title: 'Zrádná nahodilost',
     orig: 'Fooled by Randomness (2001)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 368,
     price: '14,20 €',
@@ -1443,6 +1774,7 @@ const DEFAULT_BOOKS = [
     title: 'Antifragilita',
     orig: 'Antifragile: Things That Gain from Disorder (2012)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 560,
     price: '17,90 €',
@@ -1458,6 +1790,7 @@ const DEFAULT_BOOKS = [
     title: 'Od nuly k jednotke',
     orig: 'Zero to One (2014)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 224,
     price: '11,90 €',
@@ -1473,6 +1806,7 @@ const DEFAULT_BOOKS = [
     title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství',
     orig: 'Český výber spisov (SNPL, 1957)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 599,
     price: '4,89 €',
@@ -1488,6 +1822,7 @@ const DEFAULT_BOOKS = [
     title: 'Voltaire: Myslitel a bojovník II. – Církev, stát a právo',
     orig: 'Český výber spisov (SNPL, 1957)',
     status: 'want',
+    starred: false,
     currentPage: 0,
     totalPages: 513,
     price: '7,99 €',
@@ -1501,6 +1836,7 @@ const DEFAULT_BOOKS = [
 
 let books = [];
 let currentView = 'grid';
+let onlyStarred = false;
 
 function loadBooks() {
   try {
@@ -1537,13 +1873,22 @@ function saveToStorage() {
   }
 }
 
+function hasAnyOwnedFormatOrLink(b) {
+  const f = b.formats || {};
+  return Boolean(f.hardcover || f.epub || f.pdf || f.web || b.webUrl);
+}
+
 function getSurname(author) {
   if (!author) return '';
   if (author.includes('Montesquieu')) return 'Montesquieu';
   if (author.includes('Samuelson')) return 'Samuelson';
   if (author.includes('Reinhart')) return 'Reinhartová';
   if (author.includes('Buffett')) return 'Buffett';
-  const parts = author.trim().split(/\s+/);
+  if (author.includes('Financial Crisis')) return 'Financial Crisis';
+  if (author.includes('Motley Fool')) return 'Motley Fool';
+  if (author.includes('Munger')) return 'Munger';
+  const cleaned = author.replace(/\s*\(.*?\)/g, '').split(',')[0].trim();
+  const parts = cleaned.split(/\s+/);
   return parts[parts.length - 1];
 }
 
@@ -1567,17 +1912,75 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function quickFilter(type) {
+  const stEl = document.getElementById('statusFilter');
+  const fmtEl = document.getElementById('formatFilter');
+  if (type === 'all') {
+    stEl.value = 'all';
+    fmtEl.value = 'all';
+    onlyStarred = false;
+  } else if (type === 'want' || type === 'reading' || type === 'done') {
+    stEl.value = type;
+    if (fmtEl.value === 'owned_any') fmtEl.value = 'all';
+  } else if (type === 'owned_any') {
+    fmtEl.value = fmtEl.value === 'owned_any' ? 'all' : 'owned_any';
+  } else if (type === 'starred') {
+    onlyStarred = !onlyStarred;
+  }
+  document.getElementById('starFilterBtn').classList.toggle('active', onlyStarred);
+  render();
+}
+
+function toggleStarFilter() {
+  onlyStarred = !onlyStarred;
+  document.getElementById('starFilterBtn').classList.toggle('active', onlyStarred);
+  render();
+}
+
+function toggleStar(id) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  b.starred = !b.starred;
+  saveToStorage();
+  render();
+}
+
 function renderStats() {
   const total = books.length;
   const want = books.filter(b => b.status === 'want').length;
   const reading = books.filter(b => b.status === 'reading').length;
   const done = books.filter(b => b.status === 'done').length;
+  const owned = books.filter(b => hasAnyOwnedFormatOrLink(b)).length;
+  const starredCount = books.filter(b => Boolean(b.starred)).length;
+
+  const stVal = document.getElementById('statusFilter').value;
+  const fmtVal = document.getElementById('formatFilter').value;
 
   document.getElementById('statsBar').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Spolu kníh</div><div class="stat-value">${total}</div></div>
-    <div class="stat-card"><div class="stat-label">Chcem zohnať</div><div class="stat-value">${want}</div></div>
-    <div class="stat-card"><div class="stat-label">Práve čítam</div><div class="stat-value">${reading}</div></div>
-    <div class="stat-card"><div class="stat-label">Prečítané</div><div class="stat-value">${done}</div></div>
+    <div class="stat-card ${stVal === 'all' && fmtVal === 'all' && !onlyStarred ? 'active-filter' : ''}" onclick="quickFilter('all')">
+      <div class="stat-label">Spolu kníh</div>
+      <div class="stat-value">${total}</div>
+    </div>
+    <div class="stat-card ${stVal === 'want' ? 'active-filter' : ''}" onclick="quickFilter('want')">
+      <div class="stat-label">Chcem zohnať</div>
+      <div class="stat-value">${want}</div>
+    </div>
+    <div class="stat-card ${stVal === 'reading' ? 'active-filter' : ''}" onclick="quickFilter('reading')">
+      <div class="stat-label">Práve čítam</div>
+      <div class="stat-value">${reading}</div>
+    </div>
+    <div class="stat-card ${stVal === 'done' ? 'active-filter' : ''}" onclick="quickFilter('done')">
+      <div class="stat-label">Prečítané</div>
+      <div class="stat-value">${done}</div>
+    </div>
+    <div class="stat-card ${fmtVal === 'owned_any' ? 'active-filter' : ''}" onclick="quickFilter('owned_any')">
+      <div class="stat-label">Mám (PV/EPUB/PDF/Web)</div>
+      <div class="stat-value">${owned}</div>
+    </div>
+    <div class="stat-card ${onlyStarred ? 'active-filter' : ''}" onclick="quickFilter('starred')">
+      <div class="stat-label">★ Zaujímavé</div>
+      <div class="stat-value">${starredCount}</div>
+    </div>
   `;
 }
 
@@ -1588,8 +1991,10 @@ function getFilteredBooks() {
   const sort = document.getElementById('sortSelect').value;
 
   let list = books.filter(b => {
+    if (onlyStarred && !b.starred) return false;
     if (st !== 'all' && b.status !== st) return false;
-    if (fmt !== 'all' && !(b.formats && b.formats[fmt])) return false;
+    if (fmt === 'owned_any' && !hasAnyOwnedFormatOrLink(b)) return false;
+    if (fmt !== 'all' && fmt !== 'owned_any' && !(b.formats && b.formats[fmt])) return false;
     if (q) {
       const hay = `${b.author} ${b.title} ${b.orig} ${b.notes}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1598,6 +2003,11 @@ function getFilteredBooks() {
   });
 
   list.sort((a, b) => {
+    if (sort === 'starred') {
+      const sDiff = (b.starred ? 1 : 0) - (a.starred ? 1 : 0);
+      if (sDiff !== 0) return sDiff;
+      return getSurname(a.author).localeCompare(getSurname(b.author), 'sk');
+    }
     if (sort === 'title') return a.title.localeCompare(b.title, 'sk');
     if (sort === 'progress') return getPercent(b) - getPercent(a);
     return getSurname(a.author).localeCompare(getSurname(b.author), 'sk');
@@ -1612,7 +2022,7 @@ function render() {
   const container = document.getElementById('booksContainer');
 
   if (list.length === 0) {
-    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:32px;">Žiadna kniha nezodpovedá zvolenému filtru.</div>`;
+    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:32px; cursor:default;">Žiadna kniha nezodpovedá zvolenému filtru.</div>`;
     return;
   }
 
@@ -1622,6 +2032,7 @@ function render() {
         <table>
           <thead>
             <tr>
+              <th>★</th>
               <th>Autor</th>
               <th>Názov knihy</th>
               <th>Stav</th>
@@ -1636,6 +2047,9 @@ function render() {
               const pct = getPercent(b);
               return `
                 <tr>
+                  <td>
+                    <button type="button" class="star-btn ${b.starred ? 'active' : ''}" onclick="toggleStar('${b.id}')" title="Označiť ako zaujímavú">★</button>
+                  </td>
                   <td><strong>${escapeHtml(b.author)}</strong></td>
                   <td>${escapeHtml(b.title)}</td>
                   <td><span class="status-badge ${st.cls}">${st.text}</span></td>
@@ -1666,7 +2080,7 @@ function render() {
     const googleImgUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(b.title + ' ' + b.author + ' kniha')}`;
 
     return `
-      <article class="book-card">
+      <article class="book-card ${b.starred ? 'starred' : ''}">
         <div class="card-top">
           <div class="cover-wrap">
             <div class="book-cover">
@@ -1681,6 +2095,7 @@ function render() {
           <div class="card-meta">
             <div class="badge-row">
               <span class="status-badge ${st.cls}">${st.text}</span>
+              <button type="button" class="star-btn ${b.starred ? 'active' : ''}" onclick="toggleStar('${b.id}')" title="Označiť ako zaujímavú (prečítať skôr)">★</button>
             </div>
             <div class="book-author">${escapeHtml(b.author)}</div>
             <h3 class="book-title">${escapeHtml(b.title)}</h3>
@@ -1821,6 +2236,7 @@ function openFormModal(id) {
     document.getElementById('fFmtEpub').checked = !!(b.formats && b.formats.epub);
     document.getElementById('fFmtPdf').checked = !!(b.formats && b.formats.pdf);
     document.getElementById('fFmtWeb').checked = !!(b.formats && b.formats.web);
+    document.getElementById('fStarred').checked = Boolean(b.starred);
     document.getElementById('fNotes').value = b.notes || '';
     document.getElementById('btnDeleteBook').style.display = 'inline-flex';
   } else {
@@ -1845,6 +2261,7 @@ function saveBook(e) {
     title: document.getElementById('fTitle').value.trim(),
     orig: document.getElementById('fOrig').value.trim(),
     status: document.getElementById('fStatus').value,
+    starred: document.getElementById('fStarred').checked,
     currentPage: Number(document.getElementById('fCurrentPage').value) || 0,
     totalPages: Math.max(1, Number(document.getElementById('fTotalPages').value) || 250),
     price: document.getElementById('fPrice').value.trim(),
@@ -1882,7 +2299,7 @@ function deleteCurrentBook() {
 }
 
 function resetLibrary() {
-  if (!confirm('Obnoviť všetkých 55 kníh zo základného katalógu?')) return;
+  if (!confirm('Obnoviť všetkých 70 kníh zo základného katalógu?')) return;
   books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
   saveToStorage();
   render();
