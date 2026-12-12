@@ -4,2543 +4,1529 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Moja knižnica – Zoznam kníh</title>
-  <!-- Google Fonts: Lora & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            parchment: '#FAF7F2',
-            ivory: '#FFFDF9',
-            ink: '#1E1B18',
-            muted: '#5C544B',
-            burgundy: '#7A2E3A',
-            burgundyDark: '#5E212B',
-            gold: '#B08D57',
-            goldLight: '#F3EAD8',
-            warmBorder: '#E6DFD3'
-          },
-          fontFamily: {
-            serif: ['Lora', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-parchment: #FAF7F2;
+      --bg-card: #FFFDF9;
+      --bg-subtle: #F3EDE2;
+      --border-warm: #E2D8C8;
+      --text-ink: #1F1C18;
+      --text-muted: #665E54;
+      --accent-burgundy: #7A232E;
+      --accent-burgundy-hover: #5E1A23;
+      --accent-gold: #B08938;
+      --accent-gold-bg: #F8F1E1;
+      --status-want: #8A5A00;
+      --status-want-bg: #FDF3DC;
+      --status-read-now: #1D5B79;
+      --status-read-now-bg: #E3F1F8;
+      --status-done: #266041;
+      --status-done-bg: #E3F3EA;
+      --shadow-soft: 0 4px 16px rgba(31, 28, 24, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background-color: #FAF7F2;
-      color: #1E1B18;
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-parchment);
+      color: var(--text-ink);
+      line-height: 1.55;
+      padding-bottom: 60px;
     }
-    h1, h2, h3, .font-literary {
-      font-family: 'Lora', Georgia, serif;
+
+    h1, h2, h3, .serif { font-family: 'Lora', Georgia, serif; }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 20px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(31, 28, 24, 0.04);
     }
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
     }
-    ::-webkit-scrollbar-track {
-      background: #F3EDE2;
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: var(--accent-burgundy);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Lora', serif; font-weight: 700; font-size: 20px;
+      flex-shrink: 0;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #CFC3AC;
-      border-radius: 9999px;
+
+    .brand h1 { font-size: 1.45rem; font-weight: 700; color: var(--text-ink); }
+    .brand p { font-size: 0.84rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-card);
+      color: var(--text-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      text-decoration: none;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #B08D57;
+
+    button:hover, .btn:hover { background: var(--bg-subtle); }
+
+    .btn-primary {
+      background: var(--accent-burgundy);
+      color: #fff;
+      border-color: var(--accent-burgundy);
+    }
+
+    .btn-primary:hover { background: var(--accent-burgundy-hover); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    /* Štatistiky (len počty kníh) */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 22px 0 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-family: 'Lora', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Ovládací panel */
+    .controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box { flex: 1 1 240px; position: relative; }
+
+    .search-box input, select {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-parchment);
+      color: var(--text-ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-group select { width: auto; }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-warm);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .view-toggle button { border: none; border-radius: 0; background: var(--bg-parchment); }
+    .view-toggle button.active { background: var(--accent-burgundy); color: #fff; }
+
+    /* Mriežka dlaždíc */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .books-grid.compact {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .book-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+
+    .book-card:hover { transform: translateY(-2px); }
+
+    .card-top {
+      display: flex;
+      gap: 14px;
+      padding: 15px;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    .cover-wrap {
+      width: 84px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .book-cover {
+      width: 84px;
+      height: 122px;
+      border-radius: 6px;
+      border: 1px solid var(--border-warm);
+      background: linear-gradient(145deg, #efe7d8, #dfd2bc);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-fallback {
+      padding: 6px;
+      font-family: 'Lora', serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-burgundy);
+      line-height: 1.25;
+    }
+
+    .cover-links {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .cover-links button, .cover-links a {
+      flex: 1;
+      justify-content: center;
+      padding: 3px 4px;
+      font-size: 0.68rem;
+    }
+
+    .card-meta { flex: 1; min-width: 0; }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .status-want { background: var(--status-want-bg); color: var(--status-want); }
+    .status-reading { background: var(--status-read-now-bg); color: var(--status-read-now); }
+    .status-done { background: var(--status-done-bg); color: var(--status-done); }
+
+    .book-author {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-burgundy);
+      margin-bottom: 3px;
+    }
+
+    .book-title {
+      font-family: 'Lora', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .book-orig {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Formáty v kruhu (bez nadpisu navyše) */
+    .format-circles {
+      display: flex;
+      gap: 7px;
+      margin-top: 9px;
+      align-items: center;
+    }
+
+    .fmt-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-warm);
+      background: var(--bg-parchment);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .fmt-btn.active {
+      background: var(--accent-burgundy);
+      border-color: var(--accent-burgundy);
+      color: #fff;
+    }
+
+    .fmt-btn.web-active {
+      background: #1D5B79;
+      border-color: #1D5B79;
+      color: #fff;
+    }
+
+    /* Pokrok čítania */
+    .card-body {
+      padding: 13px 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .progress-pct {
+      color: var(--accent-burgundy);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 5px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-burgundy);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .page-inputs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .page-inputs input {
+      width: 56px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-parchment);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .book-summary {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      padding: 11px 15px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-warm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-tag {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-ink);
+    }
+
+    .footer-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Tabuľka */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-soft);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border-warm); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-ink); }
+
+    /* Modálne okná */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(31, 28, 24, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-warm);
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group textarea, .form-group select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-parchment);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .notes-content { font-size: 0.92rem; line-height: 1.65; white-space: pre-line; }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      header { position: static; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-goldLight selection:text-ink">
+<body>
 
-  <!-- Horná lišta (Header) -->
-  <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur border-b border-warmBorder shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <!-- Názov a podtitul -->
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-burgundy text-ivory flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              <path d="M9 7h6"></path>
-              <path d="M9 11h4"></path>
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-ink tracking-tight">Moja knižnica – Zoznam kníh</h1>
-            <p class="text-xs sm:text-sm text-muted">Osobný literárny katalóg • Predvolene zoradené podľa autora (A–Z)</p>
-          </div>
-        </div>
-
-        <!-- Akčné tlačidlá v hlavičke -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-sm font-medium shadow-sm transition cursor-pointer">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>Pridať knihu</span>
-          </button>
-
-          <button onclick="refreshAllLibraryCovers(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-parchment hover:bg-goldLight/60 text-burgundy border border-warmBorder text-sm font-medium transition cursor-pointer" title="Vyhľadá titulné obálky z Open Library, Google Books a Wikimedia Commons pre všetky knihy">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-            <span>Načítať všetky obálky</span>
-          </button>
-
-          <button onclick="downloadStandaloneHtml()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold hover:bg-[#9A7846] text-ivory text-sm font-medium shadow-sm transition cursor-pointer" title="Stiahne kompletný súbor index.html so všetkými vašimi obálkami a odkazmi pre GitHub">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            <span>Stiahnuť index.html</span>
-          </button>
-
-          <button onclick="exportJsonBackup()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-parchment hover:bg-goldLight/60 text-ink border border-warmBorder text-xs font-medium transition cursor-pointer" title="Uložiť zálohu (.json)">
-            <span>Export JSON</span>
-          </button>
-
-          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-parchment hover:bg-goldLight/60 text-ink border border-warmBorder text-xs font-medium transition cursor-pointer" title="Obnoviť zálohu (.json)">
-            <span>Import JSON</span>
-            <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <!-- Horný prehľad: IBA počty kníh (bez celkovej ceny a bez celkového pokroku) -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3.5 border-t border-warmBorder/80">
-        <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
-          <span class="text-xs font-medium text-muted">Spolu kníh</span>
-          <span id="stat-total" class="text-lg font-bold text-ink font-literary">31</span>
-        </div>
-        <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
-          <span class="text-xs font-medium text-muted">Chcem zohnať</span>
-          <span id="stat-wishlist" class="text-lg font-bold text-burgundy font-literary">30</span>
-        </div>
-        <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
-          <span class="text-xs font-medium text-muted">Práve čítam</span>
-          <span id="stat-reading" class="text-lg font-bold text-gold font-literary">1</span>
-        </div>
-        <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
-          <span class="text-xs font-medium text-muted">Prečítané</span>
-          <span id="stat-read" class="text-lg font-bold text-emerald-800 font-literary">0</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Hlavný obsah -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-    <!-- Ovládací panel: Vyhľadávanie, Zoradenie podľa priezviska autora, Filtre formátov a Prepínač zobrazenia -->
-    <section class="bg-ivory border border-warmBorder rounded-2xl p-4 mb-6 shadow-sm">
-      <div class="flex flex-col xl:flex-row gap-3.5 items-stretch xl:items-center justify-between">
-        <!-- Vyhľadávacie pole -->
-        <div class="relative flex-1 min-w-[220px]">
-          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input id="search-input" type="text" oninput="renderBooks()" placeholder="Hľadať podľa autora, názvu diela alebo poznámok..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-burgundy transition" />
-        </div>
-
-        <!-- Zoradenie, Filtre a prepínače zobrazenia -->
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="sort-select" onchange="renderBooks()" class="px-3 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm font-medium text-ink focus:outline-none focus:border-burgundy cursor-pointer" title="Zoradenie kníh">
-            <option value="author-surname-asc" selected>Priezvisko autora (A–Z)</option>
-            <option value="author-asc">Meno autora (A–Z)</option>
-            <option value="title-asc">Názov knihy (A–Z)</option>
-            <option value="progress-desc">Pokrok čítania (%)</option>
-          </select>
-
-          <select id="status-filter" onchange="renderBooks()" class="px-3 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer">
-            <option value="all">Všetky stavy</option>
-            <option value="Chcem zohnať">Chcem zohnať</option>
-            <option value="Práve čítam">Práve čítam</option>
-            <option value="Prečítané">Prečítané</option>
-          </select>
-
-          <select id="format-filter" onchange="renderBooks()" class="px-3 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer">
-            <option value="all">Všetky formáty</option>
-            <option value="kniha">Pevná verzia</option>
-            <option value="epub">EPUB</option>
-            <option value="pdf">PDF</option>
-            <option value="web">Internet (online)</option>
-          </select>
-
-          <!-- Prepínač zobrazenia: Dlaždice / Kompaktné dlaždice / Tabuľka -->
-          <div class="inline-flex rounded-xl bg-parchment p-1 border border-warmBorder" role="group">
-            <button id="view-tiles" onclick="setViewMode('tiles')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-burgundy text-ivory shadow-sm">
-              Dlaždice
-            </button>
-            <button id="view-compact" onclick="setViewMode('compact')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-muted hover:text-ink">
-              Kompaktné dlaždice
-            </button>
-            <button id="view-table" onclick="setViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-muted hover:text-ink">
-              Tabuľka
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Legenda malých okrúhlych ikon (32px) vrátane Internetu / Online čítania -->
-      <div class="mt-3.5 pt-3 border-t border-warmBorder/70 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-        <div class="flex flex-wrap items-center gap-4">
-          <span class="font-semibold text-ink">Okrúhle ikony formátov:</span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-8 h-8 rounded-full bg-burgundy text-ivory inline-flex items-center justify-center shadow-xs">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-            </span>
-            <span>Pevná verzia</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-8 h-8 rounded-full bg-emerald-700 text-white inline-flex items-center justify-center shadow-xs">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="9" y1="7" x2="15" y2="7"></line><line x1="9" y1="11" x2="15" y2="11"></line><line x1="9" y1="15" x2="12" y2="15"></line></svg>
-            </span>
-            <span>EPUB</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-8 h-8 rounded-full bg-amber-700 text-white inline-flex items-center justify-center shadow-xs">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="14" x2="15" y2="14"></line></svg>
-            </span>
-            <span>PDF</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-8 h-8 rounded-full bg-sky-700 text-white ring-2 ring-gold inline-flex items-center justify-center shadow-xs">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-            </span>
-            <span>Internet (klik otvorí web na čítanie)</span>
-          </span>
-        </div>
-        <span id="cover-sync-status" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-burgundy bg-parchment px-2.5 py-1 rounded-full border border-warmBorder"></span>
-      </div>
-    </section>
-
-    <!-- Kontajner pre zoznam kníh -->
-    <div id="books-container"></div>
-
-    <!-- Prázdny stav pri filtrovaní -->
-    <div id="empty-state" class="hidden text-center py-16 bg-ivory border border-warmBorder rounded-2xl">
-      <p class="font-literary text-lg text-ink font-semibold">Nenašli sa žiadne zodpovedajúce knihy</p>
-      <p class="text-sm text-muted mt-1">Skúste upraviť hľadaný výraz alebo zrušiť nastavený filter.</p>
-      <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundyDark transition cursor-pointer">Zobraziť všetky knihy</button>
-    </div>
-  </main>
-
-  <!-- Pätička -->
-  <footer class="border-t border-warmBorder bg-ivory/80 mt-12 py-5 text-center text-xs text-muted">
-    <div class="max-w-7xl mx-auto px-4">
-      Moja knižnica – Zoznam kníh • Všetkých 31 diel zoradených podľa priezviska autora • Vaše ručne pridané obálky, strany a webové odkazy sú chránené pred premazaním • Pre nahratie na GitHub použite <strong class="text-ink">Stiahnuť index.html</strong>
-    </div>
-  </footer>
-
-  <!-- MODAL 1: Detail knihy a študijné poznámky -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-ivory border border-warmBorder rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-warmBorder bg-parchment flex items-start justify-between gap-4">
-        <div>
-          <span id="detail-genre" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-goldLight text-ink border border-gold/30 mb-1.5"></span>
-          <h2 id="detail-title" class="text-xl sm:text-2xl font-bold text-ink"></h2>
-          <p id="detail-author" class="text-sm text-muted mt-0.5"></p>
-        </div>
-        <button onclick="closeDetailModal()" class="p-2 rounded-xl hover:bg-warmBorder/50 text-muted hover:text-ink transition cursor-pointer" aria-label="Zavrieť">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-
-      <div id="detail-body" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm leading-relaxed text-ink"></div>
-
-      <div class="px-5 py-3.5 border-t border-warmBorder bg-parchment flex flex-wrap items-center justify-between gap-2">
-        <button id="detail-edit-btn" class="px-4 py-2 rounded-xl bg-burgundy text-ivory text-sm font-medium hover:bg-burgundyDark transition cursor-pointer">
-          Upraviť knihu, odkaz a poznámky
-        </button>
-        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-ivory border border-warmBorder text-ink text-sm font-medium hover:bg-warmBorder/40 transition cursor-pointer">
-          Zavrieť
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Pridať / Upraviť knihu -->
-  <div id="edit-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-ivory border border-warmBorder rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-warmBorder bg-parchment flex items-center justify-between">
-        <h2 id="edit-modal-heading" class="text-xl font-bold text-ink">Upraviť knihu</h2>
-        <button onclick="closeEditModal()" class="p-2 rounded-xl hover:bg-warmBorder/50 text-muted hover:text-ink transition cursor-pointer">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-
-      <form id="book-form" onsubmit="saveBookForm(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
-        <input type="hidden" id="form-id" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-muted mb-1">Názov knihy *</label>
-            <input id="form-title" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Autor (pre zoradenie A–Z) *</label>
-            <input id="form-author" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Pôvodný / Medzinárodný názov (pomáha nájsť obálku)</label>
-            <input id="form-original" type="text" placeholder="napr. Code de la nature (1755)" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Žáner / Oblasť</label>
-            <input id="form-genre" type="text" placeholder="napr. Politická filozofia" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Jazyk vydania</label>
-            <select id="form-lang" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy">
-              <option value="sk">Slovenský (SK)</option>
-              <option value="cs">Český (CZ)</option>
-              <option value="en">Anglický (EN)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Výber vlastnených formátov vrátane Internetového prehliadača -->
-        <div class="bg-parchment border border-warmBorder rounded-xl p-3.5 space-y-3">
-          <span class="block text-xs font-semibold text-ink">Ktorý formát knihy mám (okrúhle ikony na karte):</span>
-          <div class="flex flex-wrap gap-2.5">
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-ivory border border-warmBorder cursor-pointer hover:border-burgundy transition">
-              <input type="checkbox" id="fmt-kniha" value="kniha" class="accent-burgundy w-4 h-4" />
-              <span class="w-7 h-7 rounded-full bg-burgundy text-ivory inline-flex items-center justify-center">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-              </span>
-              <span class="font-medium text-ink text-xs">Pevná verzia</span>
-            </label>
-
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-ivory border border-warmBorder cursor-pointer hover:border-emerald-700 transition">
-              <input type="checkbox" id="fmt-epub" value="epub" class="accent-emerald-700 w-4 h-4" />
-              <span class="w-7 h-7 rounded-full bg-emerald-700 text-white inline-flex items-center justify-center">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="9" y1="7" x2="15" y2="7"></line><line x1="9" y1="11" x2="15" y2="11"></line></svg>
-              </span>
-              <span class="font-medium text-ink text-xs">EPUB</span>
-            </label>
-
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-ivory border border-warmBorder cursor-pointer hover:border-amber-700 transition">
-              <input type="checkbox" id="fmt-pdf" value="pdf" class="accent-amber-700 w-4 h-4" />
-              <span class="w-7 h-7 rounded-full bg-amber-700 text-white inline-flex items-center justify-center">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-              </span>
-              <span class="font-medium text-ink text-xs">PDF</span>
-            </label>
-
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-ivory border border-warmBorder cursor-pointer hover:border-sky-700 transition">
-              <input type="checkbox" id="fmt-web" value="web" class="accent-sky-700 w-4 h-4" />
-              <span class="w-7 h-7 rounded-full bg-sky-700 text-white ring-2 ring-gold inline-flex items-center justify-center">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-              </span>
-              <span class="font-medium text-ink text-xs">Internet (online)</span>
-            </label>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-sky-900 mb-1">Webová stránka na čítanie v prehliadači (webUrl)</label>
-            <input id="form-web-url" type="url" placeholder="https://www.scribd.com/... alebo iný odkaz na online knihu" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-warmBorder text-xs text-ink focus:outline-none focus:border-sky-700" />
-            <p class="text-[11px] text-muted mt-1">Ak zadáte webovú adresu, okrúhla ikona glóbusu na karte bude svietiť ako aktívna a kliknutím na ňu sa stránka rovno otvorí v novom okne.</p>
-          </div>
-        </div>
-
-        <!-- Stav, strany, cena a obchod -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Stav čítania</label>
-            <select id="form-status" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy">
-              <option value="Chcem zohnať">Chcem zohnať</option>
-              <option value="Práve čítam">Práve čítam</option>
-              <option value="Prečítané">Prečítané</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Prečítané strany</label>
-            <input id="form-current-page" type="number" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Celkový počet strán *</label>
-            <input id="form-total-pages" type="number" min="1" required value="200" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Cena (napr. 14.90 €)</label>
-            <input id="form-price" type="text" placeholder="14.90 €" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Kníhkupectvo / Obchod</label>
-            <input id="form-store" type="text" placeholder="Martinus.sk / Bookbot.sk" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Odkaz na obchod (URL)</label>
-            <input id="form-store-url" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
-          </div>
-        </div>
-
-        <!-- Titulná obálka z knižníc/kníhkupectiev alebo vlastný obrázok -->
-        <div class="bg-parchment border border-warmBorder rounded-xl p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="text-xs font-semibold text-ink">Titulná strana knihy (URL obrázka alebo súbor z PC)</label>
-            <div class="flex items-center gap-2.5 text-xs">
-              <a id="form-martinus-link" href="https://www.martinus.sk" target="_blank" rel="noopener noreferrer" class="text-burgundy font-medium hover:underline">Martinus ↗</a>
-              <a id="form-databaze-link" href="https://www.databazeknih.cz" target="_blank" rel="noopener noreferrer" class="text-burgundy font-medium hover:underline">Databáze knih ↗</a>
-              <a id="form-google-link" href="https://www.google.com/search?tbm=isch" target="_blank" rel="noopener noreferrer" class="text-burgundy font-medium hover:underline">Google ↗</a>
-            </div>
-          </div>
-          <input id="form-cover-url" type="text" placeholder="Vložte priamu URL adresu obálky (.jpg, .png, .webp) alebo nechajte prázdne pre automatické načítanie" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-warmBorder text-ink text-xs focus:outline-none focus:border-burgundy" />
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="px-3 py-1.5 rounded-lg bg-ivory border border-warmBorder hover:border-burgundy text-xs font-medium text-ink cursor-pointer transition">
-              Nahrať fotku obálky z PC
-              <input type="file" accept="image/*" onchange="handleCoverFileUpload(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="clearCustomCover()" class="px-3 py-1.5 rounded-lg text-xs text-muted hover:text-burgundy cursor-pointer">
-              Načítať automaticky z knižníc
-            </button>
-          </div>
-        </div>
-
-        <!-- Stručná charakteristika a poznámky -->
-        <div>
-          <label class="block text-xs font-semibold text-muted mb-1">Stručná charakteristika diela</label>
-          <textarea id="form-summary" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-muted mb-1">Podrobné študijné poznámky</label>
-          <textarea id="form-notes" rows="4" placeholder="Kľúčové myšlienky, kapitoly, citáty, vlastné poznámky..." class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy"></textarea>
-        </div>
-
-        <div class="pt-3 border-t border-warmBorder flex items-center justify-between gap-3">
-          <button type="button" id="form-delete-btn" onclick="deleteCurrentBook()" class="hidden px-3.5 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 text-xs font-semibold cursor-pointer">
-            Odstrániť knihu
-          </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-parchment border border-warmBorder text-ink text-sm font-medium hover:bg-warmBorder/40 cursor-pointer">
-              Zrušiť
-            </button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-sm font-semibold shadow-sm cursor-pointer">
-              Uložiť zmeny
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 3: Rýchle nastavenie webovej stránky na online čítanie -->
-  <div id="web-read-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-ivory border border-warmBorder rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-full bg-sky-700 text-white ring-2 ring-gold inline-flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-          </span>
-          <h3 class="text-lg font-bold text-ink">Online čítanie v prehliadači</h3>
-        </div>
-        <button onclick="closeWebReadModal()" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-muted cursor-pointer">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-      <p id="web-modal-book-title" class="text-xs text-muted font-medium"></p>
-
+<header>
+  <div class="container header-top">
+    <div class="brand">
+      <div class="brand-icon">K</div>
       <div>
-        <label class="block text-xs font-semibold text-ink mb-1">Webová adresa (URL), kde sa kniha dá čítať online:</label>
-        <input id="quick-web-url" type="url" placeholder="https://www.scribd.com/... alebo https://zlatyfond.sme.sk/..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-sky-700" />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-warmBorder">
-        <button type="button" onclick="removeWebReadFormat()" class="px-3 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-medium cursor-pointer">
-          Zmazať webový odkaz
-        </button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="closeWebReadModal()" class="px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs font-medium text-ink cursor-pointer">Zrušiť</button>
-          <button type="button" onclick="saveQuickWebUrl(true)" class="px-4 py-2 rounded-xl bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 cursor-pointer">Uložiť a otvoriť ↗</button>
-        </div>
+        <h1>Moja knižnica – Zoznam kníh</h1>
+        <p>Osobný katalóg diel, študijné poznámky a sledovanie čítania</p>
       </div>
     </div>
-  </div>
-
-  <!-- MODAL 4: Rýchla úprava obálky priamo z karty -->
-  <div id="cover-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-ivory border border-warmBorder rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-ink">Titulná obálka knihy</h3>
-        <button onclick="closeCoverModal()" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-muted cursor-pointer">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-      <p id="cover-modal-book-title" class="text-xs text-muted font-medium"></p>
-
-      <div class="space-y-2">
-        <span class="block text-xs font-semibold text-ink">1. Vyhľadať obálku v knižniciach a obchodoch:</span>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <a id="cover-modal-martinus" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-xl bg-parchment border border-warmBorder hover:border-burgundy text-xs font-semibold text-burgundy transition">
-            Martinus ↗
-          </a>
-          <a id="cover-modal-databaze" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-xl bg-parchment border border-warmBorder hover:border-burgundy text-xs font-semibold text-burgundy transition">
-            Databáze knih ↗
-          </a>
-          <a id="cover-modal-google" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-xl bg-parchment border border-warmBorder hover:border-burgundy text-xs font-semibold text-burgundy transition">
-            Google ↗
-          </a>
-        </div>
-        <p class="text-[11px] text-muted leading-snug">
-          Na obrázku obálky kliknite pravým tlačidlom a zvoľte <strong>Kopírovať adresu obrázka</strong>, potom ju vložte nižšie. Vaša vlastná obálka zostane chránená aj pri budúcich aktualizáciách.
-        </p>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-muted mb-1">2. Priama URL adresa obrázka</label>
-        <input id="quick-cover-url" type="text" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-burgundy" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-muted mb-1">Alebo nahrajte obrázok z PC</label>
-        <input type="file" accept="image/*" onchange="handleQuickCoverFile(event)" class="w-full text-xs text-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-goldLight file:text-ink hover:file:bg-gold/30 cursor-pointer" />
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-warmBorder">
-        <button onclick="closeCoverModal()" class="px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-xs font-medium text-ink cursor-pointer">Zrušiť</button>
-        <button onclick="saveQuickCover()" class="px-4 py-2 rounded-xl bg-burgundy text-ivory text-xs font-semibold hover:bg-burgundyDark cursor-pointer">Uložiť obálku</button>
-      </div>
+    <div class="header-actions">
+      <button class="btn-primary" onclick="openFormModal()">+ Pridať knihu</button>
+      <button onclick="downloadHtml()">Stiahnuť index.html</button>
+      <button onclick="resetLibrary()" title="Obnoviť predvolený zoznam kníh">Obnoviť zoznam</button>
     </div>
   </div>
+</header>
 
-  <!-- Notifikačný toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-ink text-ivory px-4 py-3 rounded-xl shadow-lg text-sm font-medium border border-gold/40 transition-opacity"></div>
+<main class="container">
+  <section class="stats-bar" id="statsBar"></section>
 
-  <script>
-    // Všetkých 31 kníh pevne v základnom katalógu
-    const DEFAULT_BOOKS = [
-      {
-        id: 'book-1',
-        title: 'Perzské listy',
-        author: 'Charles de Secondat, barón de Montesquieu',
-        sortAuthor: 'Montesquieu, Charles de Secondat',
-        originalTitle: 'Lettres persanes (1721)',
-        searchQueries: ['Perzske listy Montesquieu', 'Lettres persanes Montesquieu', 'Persian Letters Montesquieu'],
-        genre: 'Satirický filozofický román',
-        lang: 'sk',
-        isbn: '9788055148779',
-        publisher: 'Tatran / Slovart',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 280,
-        price: '4.89 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8231854-M.jpg',
-        summary: 'Pohľad dvoch perzských šľachticov (Usbeka a Ricu) na Európu; kritika absolutizmu, cirkvi a despocie; paralelný príbeh vzbury v háreme.',
-        notes: `Základná charakteristika (161 listov, 1711 – 1720):
-• Cesta do Paríža a pohľad „cudzinca“: Perzskí šľachtici Usbek a mladší Rica opúšťajú Isfahán a s iróniou i filozofickým nadhľadom komentujú parížsku politiku, módu a cirkev.
-• Dráma v perzskom háreme: Kým Usbek v Európe obhajuje rozum a slobodu, doma vládne ako tyran. Vzbura v háreme vrcholí tragickou smrťou jeho najobľúbenejšej manželky Roxane, ktorá si zachováva vnútornú slobodu ducha.`
-      },
-      {
-        id: 'book-2',
-        title: 'O duchu zákonov',
-        author: 'Charles de Secondat, barón de Montesquieu',
-        sortAuthor: 'Montesquieu, Charles de Secondat',
-        originalTitle: "De l'esprit des lois (1748)",
-        searchQueries: ['O duchu zakonov Montesquieu', "De l'esprit des lois Montesquieu", 'The Spirit of the Laws Montesquieu'],
-        genre: 'Politicko-filozofický spis',
-        lang: 'sk',
-        isbn: '9788089628650',
-        publisher: 'Kalligram',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 640,
-        price: '25.11 €',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8235121-M.jpg',
-        summary: 'Teória trojdelenia štátnej moci (zákonodarná, výkonná, súdna), systém bŕzd a protiváh, analýza foriem vlády a vplyvu prostredia na zákony.',
-        notes: `Hlavné piliere diela (1748):
-1. Trojdelenie štátnej moci a systém bŕzd a protiváh: Zákonodarná, výkonná a súdna moc musia byť oddelené a navzájom sa kontrolovať, aby sa predišlo tyranii.
-2. Tri typy vlády: Republika (hybný princíp: občianska cnosť), Monarchia (česť), Despocie (strach).
-3. Duch zákonov: Vplyv podnebia, geografie, obchodu a mravov na podobu zákonov.`
-      },
-      {
-        id: 'book-3',
-        title: 'O veľkosti a úpadku Rimanov',
-        author: 'Charles de Secondat, barón de Montesquieu',
-        sortAuthor: 'Montesquieu, Charles de Secondat',
-        originalTitle: 'Considérations sur les causes de la grandeur des Romains et de leur décadence (1734)',
-        searchQueries: ['O velkosti a upadku Rimanov Montesquieu', 'Considerations on the Causes of the Greatness of the Romans Montesquieu'],
-        genre: 'Historicko-filozofická esej',
-        lang: 'sk',
-        isbn: '9788089718191',
-        publisher: 'Kalligram',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 172,
-        price: '7.17 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8304591-M.jpg',
-        summary: 'Analýza príčin vzostupu Rímskej republiky (občianska cnosť, vojenská disciplína) a pádu Rímskej ríše v dôsledku nadmernej expanzie.',
-        notes: `Vzostup a pád Rímskej ríše:
-• Príčiny vzostupu Ríma: Vojenská disciplína, vytrvalosť senátu, občianska cnosť a schopnosť preberať najlepšie taktiky od porazených nepriateľov.
-• Príčiny úpadku: Nadmerná expanzia ríše, zánik republikánskej cnosti a premena armád na súkromné vojská vojvodcov.`
-      },
-      {
-        id: 'book-4',
-        title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství',
-        author: 'Voltaire',
-        sortAuthor: 'Voltaire',
-        originalTitle: 'Výber spisov, SNPL Praha (1957)',
-        searchQueries: ['Voltaire Myslitel a bojovnik', 'Voltaire Philosophical Letters'],
-        genre: 'Osvietenská filozofia',
-        lang: 'cs',
-        isbn: '',
-        publisher: 'SNPL Praha',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 599,
-        price: '4.89 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8235521-M.jpg',
-        summary: 'Prvý zväzok českého výberu spisov zameraný na Filozofické listy, empirizmus, vedu Isaaca Newtona a deizmus.',
-        notes: `I. diel: Filosofie, náboženství (599 s.)
-• Filozofické listy (Listy o Angličanoch): Obdiv britskej náboženskej znášanlivosti, parlamentarizmu, vedy Isaaca Newtona a empirizmu Johna Locka.
-• Deizmus: Odmietnutie cirkevného dogmatizmu a viera v racionálne usporiadaný vesmír.`
-      },
-      {
-        id: 'book-5',
-        title: 'Voltaire: Myslitel a bojovník II. – Církev, stát a právo',
-        author: 'Voltaire',
-        sortAuthor: 'Voltaire',
-        originalTitle: 'Výber spisov, SNPL Praha (1957)',
-        searchQueries: ['Voltaire Treatise on Tolerance', 'Voltaire Candide'],
-        genre: 'Publicistika a právo',
-        lang: 'cs',
-        isbn: '',
-        publisher: 'SNPL Praha',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 513,
-        price: '7.99 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8235542-M.jpg',
-        summary: 'Druhý zväzok českého výberu spisov zameraný na Pojednanie o tolerancii, obranu slobody svedomia a boj proti fanatizmu.',
-        notes: `II. diel: Církev, stát a právo (513 s.)
-• Pojednanie o tolerancii (prípad Jeana Calasa): Vášnivá obhajoba slobody svedomia a prejavu proti náboženskému fanatizmu.
-• Reforma trestného práva: Boj proti mučeniu, cenzúre a justičným omylom.`
-      },
-      {
-        id: 'book-6',
-        title: 'Krotitelé trhů',
-        author: 'Charles R. Morris',
-        sortAuthor: 'Morris, Charles R.',
-        originalTitle: 'The Sages: Warren Buffett, George Soros, Paul Volcker, and the Maelstrom of Markets (2010)',
-        searchQueries: ['Krotitele trhu Charles R. Morris', 'The Sages Charles R. Morris'],
-        genre: 'Ekonomická história',
-        lang: 'cs',
-        isbn: '9788073632403',
-        publisher: 'Dokořán',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 176,
-        price: '6.49 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/isbn/9788073632403-M.jpg',
-        summary: 'Prístupný výklad ekonomického myslenia najväčších teoretikov trhu a finančných kríz od Adama Smitha cez Keynesa až po moderné trhy.',
-        notes: `Finančné krízy a trhy:
-• Prehľad kľúčových mysliteľov (Adam Smith, Karl Marx, John Maynard Keynes, Milton Friedman, Hyman Minsky).
-• Vysvetlenie úverových cyklov, špekulatívnych bublín, finančných kríz a úlohy regulácie trhov.`
-      },
-      {
-        id: 'book-7',
-        title: 'Zásady politickej ekonómie a zdaňovania',
-        author: 'David Ricardo',
-        sortAuthor: 'Ricardo, David',
-        originalTitle: 'On the Principles of Political Economy and Taxation (1817)',
-        searchQueries: ['Zasady politickej ekonomie a zdanovania David Ricardo', 'Principles of Political Economy and Taxation David Ricardo'],
-        genre: 'Klasická politická ekonómia',
-        lang: 'sk',
-        isbn: '9780486434612',
-        publisher: 'Pravda',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 384,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['pdf'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8236153-M.jpg',
-        summary: 'Základné dielo klasickej politickej ekonómie o komparatívnych výhodách, pozemkovej rente a pracovnej teórii hodnoty.',
-        notes: `Hlavné prínosy Davida Ricarda (1817):
-• Princíp komparatívnych výhod: Medzinárodný obchod prináša úžitok všetkým zúčastneným krajinám, aj keď jedna krajina vyrába všetky statky efektívnejšie.
-• Teória diferenciálnej pozemkovej renty a pracovná teória hodnoty.
-• Rozdelenie dôchodkov medzi vlastníkov pôdy, kapitalistov a robotníkov a dopady zdaňovania.`
-      },
-      {
-        id: 'book-8',
-        title: 'Ekonómia',
-        author: 'Paul A. Samuelson, William D. Nordhaus',
-        sortAuthor: 'Samuelson, Paul A.',
-        originalTitle: 'Economics (1948 / 2000)',
-        searchQueries: ['Ekonomia Samuelson Nordhaus', 'Economics Paul Samuelson William Nordhaus'],
-        genre: 'Moderná ekonómia',
-        lang: 'sk',
-        isbn: '9788088715801',
-        publisher: 'Elita',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 848,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['pdf'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8235327-M.jpg',
-        summary: 'Najznámejšia svetová učebnica ekonómie spájajúca mikroekonómiu, makroekonómiu a neoklasickú syntézu.',
-        notes: `Mikroekonómia, makroekonómia a neoklasická syntéza:
-• Neoklasická syntéza: Prepojenie mikroekonomickej efektívnosti trhového mechanizmu s keynesiánskou makroekonomickou stabilizáciou.
-• Komplexný výklad ponuky, dopytu, hospodárskeho rastu, inflácie, nezamestnanosti a menovej i fiškálnej politiky.`
-      },
-      {
-        id: 'book-9',
-        title: 'Slnečný štát',
-        author: 'Tommaso Campanella',
-        sortAuthor: 'Campanella, Tommaso',
-        originalTitle: 'Civitas Solis / The City of the Sun (1602)',
-        searchQueries: ['Slnecny stat Tommaso Campanella', 'Civitas Solis Campanella', 'The City of the Sun Tommaso Campanella'],
-        genre: 'Renesančná utópia',
-        lang: 'sk',
-        isbn: '9788080619640',
-        publisher: 'Vydavateľstvo Spolku slovenských spisovateľov',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 112,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['epub'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8304917-M.jpg',
-        summary: 'Renesančná filozofická utópia o ideálnej filozofickej obci bez súkromného vlastníctva, spravovanej učencami.',
-        notes: `Renesančná utópia a filozofická obec:
-• Dialóg medzi janovským moreplavcom a veľmajstrom johanitov o ideálnom meste na ostrove Taprobana.
-• Spoločné vlastníctvo majetku, zrušenie egoizmu, vláda najvzdelanejšieho filozofa-kňaza Slnka (Metafyzika) a štvorhodinový pracovný deň.`
-      },
-      {
-        id: 'book-shiller-1',
-        title: 'Investiční horečka',
-        author: 'Robert J. Shiller',
-        sortAuthor: 'Shiller, Robert J.',
-        originalTitle: 'Irrational Exuberance (2000)',
-        searchQueries: ['Investicni horecka Robert Shiller', 'Irrational Exuberance Robert Shiller'],
-        genre: 'Behaviorálne financie',
-        lang: 'cs',
-        isbn: '9788024734521',
-        publisher: 'Grada Publishing',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 336,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8239842-M.jpg',
-        summary: 'Analýza iracionálnej bujarosti, špekulatívnych bublín na akciových a realitných trhoch a behaviorálnych financií.',
-        notes: `Iracionálna bujarosť a špekulatívne bubliny:
-• Štrukturálne, kultúrne a psychologické faktory nafukovania cien aktív na akciových a realitných trhoch.
-• Behaviorálne financie: Stádovité správanie investorov, úloha médií a cyklicky očistený ukazovateľ CAPE.`
-      },
-      {
-        id: 'book-thiel-1',
-        title: 'Od nuly k jednotke',
-        author: 'Peter Thiel',
-        sortAuthor: 'Thiel, Peter',
-        originalTitle: 'Zero to One (2014)',
-        searchQueries: ['Od nuly k jednotke Peter Thiel', 'Zero to One Peter Thiel'],
-        genre: 'Podnikanie a inovácie',
-        lang: 'sk',
-        isbn: '9788055143576',
-        publisher: 'Slovart / Tatran',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 224,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8315463-M.jpg',
-        summary: 'Poznámky o startupoch, monopoloch, inováciách od 0 k 1 a budovaní budúcnosti.',
-        notes: `Startupy, monopoly a inovácie od 0 k 1:
-• Horizontálny pokrok (kopírovanie osvedčeného od 1 k n) vs. vertikálny pokrok (vytvorenie úplne novej technológie od 0 k 1).
-• Prečo dokonalá konkurencia stláča zisky na nulu a ako vzniká kreatívny monopol založený na unikátnom produkte a budovaní budúcnosti.`
-      },
-      {
-        id: 'book-smith-1',
-        title: 'Bohatstvo národov',
-        author: 'Adam Smith',
-        sortAuthor: 'Smith, Adam',
-        originalTitle: 'An Inquiry into the Nature and Causes of the Wealth of Nations (1776)',
-        searchQueries: ['Bohatstvo narodov Adam Smith', 'The Wealth of Nations Adam Smith'],
-        genre: 'Klasická ekonómia',
-        lang: 'sk',
-        isbn: '9788088717058',
-        publisher: 'Kalligram / Pravda',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 960,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/id/8231996-M.jpg',
-        summary: 'Zakladajúce dielo modernej ekonómie: neviditeľná ruka trhu, deľba práce, voľný obchod a zdroje bohatstva národov.',
-        notes: `Kľúčové témy diela (1776):
-• Deľba práce (slávny príklad špendlíkovej manufaktúry) ako hlavný zdroj rastu produktivity.
-• Neviditeľná ruka trhu: Sledovanie vlastného záujmu jednotlivcov v konkurenčnom prostredí vedie k spoločenskému prospechu.
-• Voľný obchod a kritika merkantilizmu ako základy modernej ekonómie.`
-      },
-      {
-        id: 'book-schumpeter-1',
-        title: 'History of Economic Analysis',
-        author: 'Joseph A. Schumpeter',
-        sortAuthor: 'Schumpeter, Joseph A.',
-        originalTitle: 'History of Economic Analysis (1954)',
-        searchQueries: ['History of Economic Analysis Joseph A. Schumpeter', 'History of Economic Analysis Schumpeter'],
-        genre: 'Dejiny ekonomického myslenia',
-        lang: 'en',
-        isbn: '9780415108881',
-        publisher: 'Routledge',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 1260,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['pdf'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: 'https://covers.openlibrary.org/b/isbn/9780415108881-M.jpg',
-        summary: 'Monumentálne dejiny ekonomického myslenia a analytických metód od antického Grécka až po modernú ekonómiu a teóriu kreatívnej deštrukcie.',
-        notes: `Dejiny ekonomického myslenia a kreatívnej deštrukcie:
-• Encyklopedický rozbor vývoja ekonomickej teórie, štatistiky a sociológie poznania od Aristotela a scholastiky cez klasickú školu po marginalizmus a Keynesa.
-• Koncept kreatívnej deštrukcie a dynamickej úlohy podnikateľa-inovátora v hospodárskom vývoji.`
-      },
-      {
-        id: 'book-morelly-1',
-        title: 'Zákonník prírody',
-        author: 'Étienne-Gabriel Morelly',
-        sortAuthor: 'Morelly, Étienne-Gabriel',
-        originalTitle: 'Code de la nature (1755) / České vydanie (SNPL, 1958)',
-        searchQueries: ['Zakonik prirody Morelly', 'Code de la nature Morelly'],
-        genre: 'Osvietenská sociálna filozofia',
-        lang: 'sk',
-        isbn: '',
-        publisher: 'SNPL Praha (1958)',
-        status: 'Práve čítam',
-        currentPage: 0,
-        totalPages: 216,
-        price: '',
-        store: 'Scribd (online)',
-        storeUrl: 'https://www.scribd.com/document/389307615/Morelly-Etienne-Gabriel-Zakonnik-prirody-1755-%C4%8Deske-vydanie-1958',
-        ownedFormats: ['web'],
-        webUrl: 'https://www.scribd.com/document/389307615/Morelly-Etienne-Gabriel-Zakonnik-prirody-1755-%C4%8Deske-vydanie-1958',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Klasické osvietenské filozofické dielo z roku 1755 (české vydanie 1958) o prirodzených zákonoch ľudskej spoločnosti, kritike súkromného vlastníctva a rovnostárskej obci.',
-        notes: `Étienne-Gabriel Morelly: Zákonník prírody (Code de la nature, 1755; české vydanie SNPL 1958):
-• Základná téza: Človek je od prírody dobrý a spoločenský; zlo, lakomstvo a nerovnosť nevznikajú z ľudskej povahy, ale zo zlých zákonov a súkromného vlastníctva.
-• Tri základné zákony prírody:
-  1. Zrušenie súkromného vlastníctva okrem vecí osobnej dennej potreby.
-  2. Každý občan je verejnou osobou podporovanou a zamestnávanou spoločnosťou.
-  3. Každý prispieva k verejnému prospechu podľa svojich síl, nadania a veku.
-• Historický význam: Dielo (pôvodne pripisované aj Diderotovi) výrazne ovplyvnilo francúzske osvietenstvo, Graccha Babeufa a dejiny sociálneho myslenia.`
-      },
-      // 16 NOVÝCH KNÍH (č. 15 až 31)
-      {
-        id: 'book-keynes-1',
-        title: 'Všeobecná teória zamestnanosti, úroku a peňazí',
-        author: 'John Maynard Keynes',
-        sortAuthor: 'Keynes, John Maynard',
-        originalTitle: 'The General Theory of Employment, Interest and Money (1936)',
-        searchQueries: ['The General Theory of Employment Interest and Money Keynes', 'Vseobecna teoria zamestnanosti uroku a penazi Keynes'],
-        genre: 'Makroekonómia',
-        lang: 'sk',
-        isbn: '9781539445289',
-        publisher: 'Macmillan / Slovenský preklad',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 416,
-        price: '',
-        store: 'Archive.org (online)',
-        storeUrl: 'https://archive.org/details/in.ernet.dli.2015.50092/mode/2up',
-        ownedFormats: ['web'],
-        webUrl: 'https://archive.org/details/in.ernet.dli.2015.50092/mode/2up',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Zlomové dielo modernej makroekonómie vysvetľujúce úlohu agregátneho dopytu, nezamestnanosti, preferencie likvidity a proticyklickej fiškálnej politiky štátu.',
-        notes: `Kľúčové tézy (1936):
-• Agregátny dopyt určuje úroveň zamestnanosti a celkového produktu v ekonomike.
-• Multiplikačný efekt investícií a sklon k spotrebe vs. úsporám.
-• Úloha štátnych investícií a menovej politiky pri prekonávaní hospodárskych depresií a nedobrovoľnej nezamestnanosti.`
-      },
-      {
-        id: 'book-marx-1',
-        title: 'Kapitál – diel I. (Kritika politickej ekonómie)',
-        author: 'Karl Marx',
-        sortAuthor: 'Marx, Karl',
-        originalTitle: 'Das Kapital. Kritik der politischen Ökonomie – Band I (1867)',
-        searchQueries: ['Das Kapital Karl Marx', 'Capital Volume 1 Karl Marx', 'Kapital Karl Marx'],
-        genre: 'Politická ekonómia',
-        lang: 'sk',
-        isbn: '9780140445688',
-        publisher: 'Marxists.org / Pravda',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 864,
-        price: '',
-        store: 'Marxists.org (PDF/online)',
-        storeUrl: 'https://www.marxists.org/cestina/marx-engels/1867/kapital/Kapital1.pdf',
-        ownedFormats: ['web', 'pdf'],
-        webUrl: 'https://www.marxists.org/cestina/marx-engels/1867/kapital/Kapital1.pdf',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Prvý zväzok Marxovho hlavného diela analyzujúci tovar, hodnotu, peniaze, vznik nadhodnoty v procese výroby a pôvodnú akumuláciu kapitálu.',
-        notes: `Kapitál – diel I. (1867):
-• Analýza tovaru (úžitková a výmenná hodnota), fetišizmus tovaru a premena peňazí na kapitál.
-• Teória nadhodnoty (absolútna a relatívna nadhodnota) a rozdelenie kapitálu na konštantný (c) a variabilný (v).
-• Pôvodná akumulácia kapitálu a historické tendencie kapitalistickej akumulácie.`
-      },
-      {
-        id: 'book-marx-2',
-        title: 'Kapitál – diel II. (Proces obehu kapitálu)',
-        author: 'Karl Marx',
-        sortAuthor: 'Marx, Karl',
-        originalTitle: 'Das Kapital – Band II: Der Zirkulationsprozess des Kapitals (1885)',
-        searchQueries: ['Das Kapital Band 2 Karl Marx', 'Capital Volume 2 Karl Marx'],
-        genre: 'Politická ekonómia',
-        lang: 'sk',
-        isbn: '9780140445695',
-        publisher: 'Marxists.org / Pravda',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 560,
-        price: '',
-        store: 'Marxists.org (online)',
-        storeUrl: 'https://www.marxists.org/cestina/marx-engels/1885/kapital2/index.htm',
-        ownedFormats: ['web'],
-        webUrl: 'https://www.marxists.org/cestina/marx-engels/1885/kapital2/index.htm',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Druhý zväzok Kapitálu (vydaný Friedrichom Engelsom) zameraný na kolobeh a obrat kapitálu, fixný a obežný kapitál a schémy jednoduchej i rozšírenej reprodukcie.',
-        notes: `Kapitál – diel II. (1885):
-• Tri formy kolobehu kapitálu: peňažný, výrobný a tovarový kapitál.
-• Rozdiel medzi fixným a obežným kapitálom a vplyv času obratu na mieru nadhodnoty.
-• Schémy spoločenskej reprodukcie (výroba výrobných prostriedkov vs. výroba spotrebných predmetov).`
-      },
-      {
-        id: 'book-marx-3',
-        title: 'Kapitál – diel III. (Celkový proces kapitalistickej výroby)',
-        author: 'Karl Marx',
-        sortAuthor: 'Marx, Karl',
-        originalTitle: 'Das Kapital – Band III: Der Gesamtprozess der kapitalistischen Produktion (1894)',
-        searchQueries: ['Das Kapital Band 3 Karl Marx', 'Capital Volume 3 Karl Marx'],
-        genre: 'Politická ekonómia',
-        lang: 'sk',
-        isbn: '9780140445701',
-        publisher: 'Marxists.org / Pravda',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 944,
-        price: '',
-        store: 'Marxists.org (online)',
-        storeUrl: 'https://www.marxists.org/cestina/marx-engels/1894/kapital3/index.htm',
-        ownedFormats: ['web'],
-        webUrl: 'https://www.marxists.org/cestina/marx-engels/1894/kapital3/index.htm',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Tretí zväzok Kapitálu skúmajúci premenu nadhodnoty na zisk, priemernú mieru zisku, tendenciu miery zisku k poklesu, úver, obchodný kapitál a pozemkovú rentu.',
-        notes: `Kapitál – diel III. (1894):
-• Premena hodnoty na výrobnú cenu a vyrovnávanie všeobecnej miery zisku.
-• Zákon tendencie miery zisku k poklesu a protichodné faktory.
-• Rozdelenie zisku na podnikateľský zisk a úrok, fiktívny kapitál a formy pozemkovej renty.`
-      },
-      {
-        id: 'book-more-1',
-        title: 'Utópia',
-        author: 'Thomas More',
-        sortAuthor: 'More, Thomas',
-        originalTitle: 'Utopia (1516)',
-        searchQueries: ['Utopia Thomas More', 'Utopia Tomas Morus'],
-        genre: 'Renesančná politická filozofia',
-        lang: 'sk',
-        isbn: '9780140449105',
-        publisher: 'Slovenský spisovateľ / Tatran',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 160,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['epub'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Zakladajúce dielo utopickej literatúry opisujúce spravodlivý ostrovný štát bez súkromného majetku, s náboženskou toleranciou a dôrazom na vzdelanie.',
-        notes: `Thomas More: Utópia (1516):
-• I. kniha: Kritika sociálnych pomerov v Anglicku (ohradzovanie pôdy, chudoba, tvrdé tresty smrti za drobné krádeže).
-• II. kniha: Rozprávanie Rafaela Hythlodaya o ostrove Utópia – spoločné hospodárenie, šesťhodinový pracovný deň, volení úradníci a náboženská znášanlivosť.`
-      },
-      {
-        id: 'book-peterson-1',
-        title: '12 pravidiel pre život',
-        author: 'Jordan B. Peterson',
-        sortAuthor: 'Peterson, Jordan B.',
-        originalTitle: '12 Rules for Life: An Antidote to Chaos (2018)',
-        searchQueries: ['12 Rules for Life Jordan B. Peterson', '12 pravidiel pre zivot Jordan Peterson'],
-        genre: 'Psychológia a osobný rozvoj',
-        lang: 'sk',
-        isbn: '9780345816023',
-        publisher: 'Tatran / Scribd',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 448,
-        price: '',
-        store: 'Scribd (online)',
-        storeUrl: 'https://www.scribd.com/document/999280938/Jordan-B-Peterson-12-Pravidel-Pro-Zivot',
-        ownedFormats: ['web'],
-        webUrl: 'https://www.scribd.com/document/999280938/Jordan-B-Peterson-12-Pravidel-Pro-Zivot',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Dvanásť praktických i filozofických zásad o osobnej zodpovednosti, rovnováhe medzi poriadkom a chaosom, hľadaní zmyslu a pravdovravnosti.',
-        notes: `12 pravidiel pre život (2018):
-• Spojenie evolučnej biológie, klinickej psychológie, mytológie a filozofie.
-• Dôraz na prijatie osobnej zodpovednosti (Uprac si najskôr svoj vlastný dom, kým začneš kritizovať svet), postoj tela, výber priateľov a hovorenie pravdy.`
-      },
-      {
-        id: 'book-lowe-1',
-        title: 'Warren Buffett hovorí',
-        author: 'Janet Lowe',
-        sortAuthor: 'Lowe, Janet',
-        originalTitle: 'Warren Buffett Speaks: Wit and Wisdom from the World\'s Greatest Investor (1997)',
-        searchQueries: ['Warren Buffett Speaks Janet Lowe', 'Warren Buffett hovori Janet Lowe'],
-        genre: 'Investovanie a financie',
-        lang: 'sk',
-        isbn: '9780471169963',
-        publisher: 'Eastone Books',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 240,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Výber najvýstižnejších výrokov, investičných zásad a životnej múdrosti Warrena Buffetta o hodnotovom investovaní, podnikaní a charaktere.',
-        notes: `Investičná filozofia Warrena Buffetta:
-• Kúp skvelú firmu za férovú cenu radšej než priemernú firmu za skvelú cenu.
-• Bezpečnostný vankúš (margin of safety), kruh kompetencií a dlhodobé držanie kvalitných podnikov.`
-      },
-      {
-        id: 'book-siegel-1',
-        title: 'Investice do akcií',
-        author: 'Jeremy J. Siegel',
-        sortAuthor: 'Siegel, Jeremy J.',
-        originalTitle: 'Stocks for the Long Run (1994)',
-        searchQueries: ['Stocks for the Long Run Jeremy Siegel', 'Investice do akcii Jeremy Siegel'],
-        genre: 'Dlhodobé investovanie',
-        lang: 'cs',
-        isbn: '9780071800518',
-        publisher: 'Grada Publishing',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 432,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Empirická analýza viac ako dvoch storočí výnosov akcií, dlhopisov, zlata a hotovosti dokazujúca dlhodobú prevahu diverzifikovaných akciových portfólií.',
-        notes: `Hlavné zistenia Jeremyho Siegela:
-• V dlhodobom horizonte akcie prekonávajú dlhopisy i infláciu a reálny výnos má nižšiu volatilitu, než sa zdá z krátkodobých výkyvov.
-• Význam dividend, indexového investovania, valuácie P/E a behaviorálnych chýb investorov.`
-      },
-      {
-        id: 'book-lefevre-1',
-        title: 'Z nuly legendou Wall Street',
-        author: 'Edwin Lefèvre (Jesse Livermore)',
-        sortAuthor: 'Lefèvre, Edwin',
-        originalTitle: 'Reminiscences of a Stock Operator (1923)',
-        searchQueries: ['Reminiscences of a Stock Operator Edwin Lefevre', 'Z nuly legendou Wall Street'],
-        genre: 'Finančná klasika a trading',
-        lang: 'sk',
-        isbn: '9780471770886',
-        publisher: 'Tatran / Wiley',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 320,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Klasický príbeh legendárneho burzového špekulanta Jesseho Livermora o psychológii trhov, riadení rizika, trpezlivosti a čítaní cenových trendov.',
-        notes: `Lekcie Jesseho Livermora (1923):
-• Trhy sa nikdy nemenia, pretože ľudská povaha (strach a chamtivosť) zostáva rovnaká.
-• Veľké peniaze sa nezarábajú neustálym obchodovaním, ale sedením v správnom trende.
-• Prísne riadenie strát a nikdy nepriemerovať stratovú pozíciu.`
-      },
-      {
-        id: 'book-desoto-1',
-        title: 'Peniaze, banky a hospodárske krízy',
-        author: 'Jesús Huerta de Soto',
-        sortAuthor: 'Huerta de Soto, Jesús',
-        originalTitle: 'Money, Bank Credit, and Economic Cycles (1998)',
-        searchQueries: ['Money Bank Credit and Economic Cycles Jesus Huerta de Soto', 'Peniaze banky a hospodarske krizy Huerta de Soto'],
-        genre: 'Rakúska ekonomická škola',
-        lang: 'sk',
-        isbn: '9781933550398',
-        publisher: 'INRS / Ludwig von Mises Institute',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 880,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Rozsiahle dielo rakúskej ekonomickej školy o právnej podstate bankových vkladov, bankovníctve čiastočných rezerv a príčinách úverových hospodárskych cyklov.',
-        notes: `Peniaze, banky a hospodárske krízy (1998):
-• Právny rozdiel medzi zmluvou o úschove (100 % rezervy) a zmluvou o pôžičke.
-• Ako úverová expanzia bez krytia reálnymi úsporami umelo znižuje úrokovú mieru, deformuje kapitálovú štruktúru výroby a nevyhnutne vedie k hospodárskej kríze.`
-      },
-      {
-        id: 'book-boeckh-1',
-        title: 'Velké oživení',
-        author: 'John Anthony Boeckh',
-        sortAuthor: 'Boeckh, John Anthony',
-        originalTitle: 'The Great Reflation: How Investors Can Profit From the New World of Money (2010)',
-        searchQueries: ['The Great Reflation John Anthony Boeckh', 'Velke oziveni John Anthony Boeckh'],
-        genre: 'Makroekonómia a investície',
-        lang: 'cs',
-        isbn: '9780470615010',
-        publisher: 'Grada / Wiley',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 288,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Analýza menovej expanzie, zadlženia štátov a finančných kríz s praktickými stratégiami ochrany majetku v období reflácie a inflačných tlakov.',
-        notes: `Velké oživení / The Great Reflation (2010):
-• Dôsledky masívneho tlačenia peňazí a fiškálnych stimulov po finančnej kríze.
-• Ako alokovať kapitál medzi akcie, komodity, drahé kovy a dlhopisy v prostredí vysokých dlhov.`
-      },
-      {
-        id: 'book-odor-1',
-        title: 'Rýchlokurz geniality',
-        author: 'Ľudovít Ódor',
-        sortAuthor: 'Ódor, Ľudovít',
-        originalTitle: 'Rýchlokurz geniality (2022)',
-        searchQueries: ['Rychlokurz geniality Ludovit Odor', 'Ludovit Odor Rychlokurz geniality'],
-        genre: 'Populárna veda, ekonómia a kritické myslenie',
-        lang: 'sk',
-        isbn: '9788082011640',
-        publisher: 'N Press',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 544,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: '42 pútavo spracovaných kapitol spájajúcich ekonómiu, matematiku, psychológiu, filozofiu a prírodné vedy do uceleného obrazu o fungovaní sveta.',
-        notes: `Ľudovít Ódor: Rýchlokurz geniality (2022):
-• Prepojenie poznatkov z ekonómie, štatistiky, evolučnej biológie, fyziky a behaviorálnej psychológie.
-• Praktické mentálne modely pre lepšie rozhodovanie, chápanie pravdepodobnosti a odolnosť voči kognitívnym skresleniam.`
-      },
-      {
-        id: 'book-maloney-1',
-        title: 'Investujte do zlata a stříbra',
-        author: 'Michael Maloney',
-        sortAuthor: 'Maloney, Michael',
-        originalTitle: "Rich Dad's Advisors: Guide to Investing in Gold and Silver (2008)",
-        searchQueries: ['Guide to Investing in Gold and Silver Michael Maloney', 'Investujte do zlata a stribra Michael Maloney'],
-        genre: 'Drahé kovy a menová história',
-        lang: 'cs',
-        isbn: '9781937832742',
-        publisher: 'Pragma / Plata Publishing',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 304,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'História peňazí, rozdiel medzi skutočnými peniazmi a nekrytou menou (fiat) a sprievodca investovaním do fyzického zlata a striebra počas menových cyklov.',
-        notes: `Investujte do zlata a stříbra (2008):
-• Historické cykly znehodnocovania nekrytých mien a návrat k reálnym aktívam.
-• Úloha zlata a striebra ako poistky kúpnej sily a pomer ceny zlata a striebra (gold-to-silver ratio).`
-      },
-      {
-        id: 'book-ferguson-1',
-        title: 'Vzostup peňazí',
-        author: 'Niall Ferguson',
-        sortAuthor: 'Ferguson, Niall',
-        originalTitle: 'The Ascent of Money: A Financial History of the World (2008)',
-        searchQueries: ['The Ascent of Money Niall Ferguson', 'Vzostup penazi Niall Ferguson'],
-        genre: 'Finančná história',
-        lang: 'sk',
-        isbn: '9780143116172',
-        publisher: 'Slovart / Penguin',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 448,
-        price: '',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Pútavé dejiny svetových financií od hlinených tabuliek v Mezopotámii a rodu Mediciovcov cez vznik dlhopisov, akciových spoločností a poistenia až po moderné krízy.',
-        notes: `Niall Ferguson: Vzostup peňazí (2008):
-• Vývoj úveru a bankovníctva (Mediciovci v renesančnej Florencii).
-• Vznik trhu s dlhopismi, akciových bublín (John Law a Mississippská bublina), poisťovníctva a realitných trhov.`
-      },
-      {
-        id: 'book-taleb-1',
-        title: 'Černá labuť',
-        author: 'Nassim Nicholas Taleb',
-        sortAuthor: 'Taleb, Nassim Nicholas',
-        originalTitle: 'The Black Swan: The Impact of the Highly Improbable (2007)',
-        searchQueries: ['The Black Swan Nassim Nicholas Taleb', 'Cerna labut Nassim Nicholas Taleb'],
-        genre: 'Pravdepodobnosť, filozofia a riziko',
-        lang: 'cs',
-        isbn: '9780812973815',
-        publisher: 'Paseka / Random House',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 480,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Skúmanie zriedkavých, nepredvídateľných udalostí s obrovským dopadom („čiernych labutí“), slepoty voči riziku a ilúzie spätného vysvetľovania sveta.',
-        notes: `Černá labuť (2007):
-• Tri vlastnosti čiernej labute: extrémna zriedkavosť, obrovský dopad a spätná racionalizácia (presvedčenie, že sa dala predvídať).
-• Rozdiel medzi „Mediocristanom“ (normálne rozdelenie) a „Extremistanom“ (mocninné rozdelenie a extrémy).
-• Stratégia činky (barbell strategy): maximálna bezpečnosť + malá expozícia voči pozitívnym čiernym labutiam.`
-      },
-      {
-        id: 'book-taleb-2',
-        title: 'Zrádná nahodilost',
-        author: 'Nassim Nicholas Taleb',
-        sortAuthor: 'Taleb, Nassim Nicholas',
-        originalTitle: 'Fooled by Randomness: The Hidden Role of Chance in Life and in the Markets (2001)',
-        searchQueries: ['Fooled by Randomness Nassim Nicholas Taleb', 'Zradna nahodilost Nassim Nicholas Taleb'],
-        genre: 'Pravdepodobnosť a finančné trhy',
-        lang: 'cs',
-        isbn: '9780812975215',
-        publisher: 'Paseka / Random House',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 328,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Ako ľudia systematicky podceňujú úlohu náhody a šťastia pri úspechu na finančných trhoch i v živote a zamieňajú náhodný šum za zručnosť.',
-        notes: `Zrádná nahodilost (2001):
-• Skreslenie preživších (survivorship bias): Vidíme len víťazov, nie tisíce neúspešných pokusov.
-• Asymetria pravdepodobnosti: Krátkodobý zisk môže zakrývať skryté riziko katastrofickej straty.`
-      },
-      {
-        id: 'book-taleb-3',
-        title: 'Antifragilita',
-        author: 'Nassim Nicholas Taleb',
-        sortAuthor: 'Taleb, Nassim Nicholas',
-        originalTitle: 'Antifragile: Things That Gain from Disorder (2012)',
-        searchQueries: ['Antifragile Nassim Nicholas Taleb', 'Antifragilita Nassim Nicholas Taleb'],
-        genre: 'Filozofia rizika a komplexné systémy',
-        lang: 'cs',
-        isbn: '9780812979688',
-        publisher: 'Paseka / Random House',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 560,
-        price: '',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Koncept antifragility – vlastností systémov, ktoré sa otrasmi, volatilitou a neistotou nielen neničia, ale naopak z nich ťažia a posilňujú sa.',
-        notes: `Antifragilita (2012):
-• Triáda: Krehké (stráca pri volatilite) – Robustné (odoláva) – Antifragilné (získava a rastie vďaka otrasom).
-• Via negativa (odstraňovanie škodlivého namiesto pridávania zložitosti), „skin in the game“ (vlastná koža v hre) a nelinearita.`
-      }
-    ];
+  <section class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Hľadať podľa autora, názvu diela alebo poznámky..." oninput="render()" />
+    </div>
+    <div class="filter-group">
+      <select id="statusFilter" onchange="render()">
+        <option value="all">Všetky stavy</option>
+        <option value="want">Chcem zohnať</option>
+        <option value="reading">Práve čítam</option>
+        <option value="done">Prečítané</option>
+      </select>
+      <select id="formatFilter" onchange="render()">
+        <option value="all">Všetky formáty</option>
+        <option value="hardcover">Pevná verzia</option>
+        <option value="epub">EPUB</option>
+        <option value="pdf">PDF</option>
+        <option value="web">Web / Prehliadač</option>
+      </select>
+      <select id="sortSelect" onchange="render()">
+        <option value="author">Zoradiť: Autor (A–Z)</option>
+        <option value="title">Zoradiť: Názov knihy (A–Z)</option>
+        <option value="progress">Zoradiť: Pokrok (%)</option>
+      </select>
+      <div class="view-toggle">
+        <button id="btnGrid" class="active" onclick="setView('grid')">Dlaždice</button>
+        <button id="btnCompact" onclick="setView('compact')">Kompaktné</button>
+        <button id="btnTable" onclick="setView('table')">Tabuľka</button>
+      </div>
+    </div>
+  </section>
 
-    const STORAGE_KEY = 'moja_kniznica_v6';
-    let books = [];
-    let currentView = 'tiles';
-    let activeCoverBookId = null;
-    let activeWebBookId = null;
+  <section id="booksContainer"></section>
+</main>
 
-    // 4 malé okrúhle ikony formátov (32px / w-8 h-8)
-    const FORMAT_META = {
-      kniha: {
-        key: 'kniha',
-        label: 'Pevná verzia',
-        activeClass: 'bg-burgundy text-ivory border-burgundy shadow-xs',
-        inactiveClass: 'bg-parchment/80 text-muted/55 border-warmBorder hover:border-burgundy/50 hover:text-burgundy',
-        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`
-      },
-      epub: {
-        key: 'epub',
-        label: 'EPUB',
-        activeClass: 'bg-emerald-700 text-white border-emerald-700 shadow-xs',
-        inactiveClass: 'bg-parchment/80 text-muted/55 border-warmBorder hover:border-emerald-700/50 hover:text-emerald-700',
-        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="9" y1="7" x2="15" y2="7"></line><line x1="9" y1="11" x2="15" y2="11"></line><line x1="9" y1="15" x2="12" y2="15"></line></svg>`
-      },
-      pdf: {
-        key: 'pdf',
-        label: 'PDF',
-        activeClass: 'bg-amber-700 text-white border-amber-700 shadow-xs',
-        inactiveClass: 'bg-parchment/80 text-muted/55 border-warmBorder hover:border-amber-700/50 hover:text-amber-700',
-        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="14" x2="15" y2="14"></line></svg>`
-      },
-      web: {
-        key: 'web',
-        label: 'Internet (online)',
-        activeClass: 'bg-sky-700 text-white border-sky-700 ring-2 ring-gold shadow-xs',
-        inactiveClass: 'bg-parchment/80 text-muted/55 border-warmBorder hover:border-sky-700/50 hover:text-sky-700',
-        svg: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
-      }
-    };
+<!-- Detail / Poznámky -->
+<div class="modal-backdrop" id="notesModal" onclick="if(event.target===this) closeModal('notesModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="book-author" id="nmAuthor"></div>
+        <h2 id="nmTitle"></h2>
+        <div class="book-orig" id="nmOrig"></div>
+      </div>
+      <button onclick="closeModal('notesModal')">Zavrieť</button>
+    </div>
+    <div class="notes-content" id="nmBody"></div>
+  </div>
+</div>
 
-    function normalizeFormats(arr) {
-      if (!Array.isArray(arr)) return [];
-      return arr.map(f => (f === 'hardcover' ? 'kniha' : f));
-    }
-
-    // Získanie kľúča pre zoradenie podľa priezviska autora (A–Z)
-    function getAuthorSurnameSortKey(book) {
-      if (book.sortAuthor && typeof book.sortAuthor === 'string') {
-        return book.sortAuthor.trim();
-      }
-      const raw = (book.author || '').trim();
-      if (!raw) return '';
-      // Ak je autor vo formáte "Meno Priezvisko", extrahuje priezvisko
-      const mainAuthor = raw.split(',')[0].replace(/\(.*?\)/g, '').trim();
-      const parts = mainAuthor.split(/\s+/);
-      if (parts.length <= 1) return mainAuthor;
-      const surname = parts[parts.length - 1];
-      const given = parts.slice(0, -1).join(' ');
-      return `${surname}, ${given}`;
-    }
-
-    // Bezpečné zlúčenie v localStorage, aby sa nikdy nestratili manuálne úpravy ani obálky
-    function initApp() {
-      let savedList = [];
-      try {
-        const raw =
-          localStorage.getItem(STORAGE_KEY) ||
-          localStorage.getItem('moja_kniznica_v5') ||
-          localStorage.getItem('moja_kniznica_catalog_v13');
-        if (raw) {
-          savedList = JSON.parse(raw);
-        }
-      } catch (e) {
-        savedList = [];
-      }
-
-      const savedMap = new Map();
-      if (Array.isArray(savedList)) {
-        savedList.forEach(item => {
-          if (item && item.id) savedMap.set(item.id, item);
-        });
-      }
-
-      const merged = DEFAULT_BOOKS.map(defBook => {
-        const existing = savedMap.get(defBook.id);
-        if (!existing) {
-          return JSON.parse(JSON.stringify(defBook));
-        }
-        savedMap.delete(defBook.id);
-        const restoredWebUrl = existing.webUrl || existing.webReadUrl || defBook.webUrl || '';
-        const restoredFormats = normalizeFormats(Array.isArray(existing.ownedFormats) ? existing.ownedFormats : defBook.ownedFormats);
-        if (restoredWebUrl && !restoredFormats.includes('web')) {
-          restoredFormats.push('web');
-        }
-        return {
-          ...defBook,
-          ...existing,
-          sortAuthor: existing.sortAuthor || defBook.sortAuthor || '',
-          ownedFormats: restoredFormats,
-          webUrl: restoredWebUrl,
-          customCover: existing.customCover || defBook.customCover || '',
-          fetchedCover: existing.fetchedCover || defBook.fetchedCover || ''
-        };
-      });
-
-      savedMap.forEach(customBook => {
-        const restoredWebUrl = customBook.webUrl || customBook.webReadUrl || '';
-        const restoredFormats = normalizeFormats(customBook.ownedFormats);
-        if (restoredWebUrl && !restoredFormats.includes('web')) {
-          restoredFormats.push('web');
-        }
-        merged.push({
-          ...customBook,
-          ownedFormats: restoredFormats,
-          webUrl: restoredWebUrl
-        });
-      });
-
-      books = merged;
-      saveBooks();
-      renderBooks();
-      refreshAllLibraryCovers(false);
-    }
-
-    function saveBooks() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-      } catch (e) {
-        console.warn('Ukladanie do localStorage zlyhalo:', e);
-      }
-      updateStats();
-    }
-
-    function updateStats() {
-      const total = books.length;
-      const wishlist = books.filter(b => b.status === 'Chcem zohnať').length;
-      const reading = books.filter(b => b.status === 'Práve čítam').length;
-      const read = books.filter(b => b.status === 'Prečítané').length;
-
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-wishlist').textContent = wishlist;
-      document.getElementById('stat-reading').textContent = reading;
-      document.getElementById('stat-read').textContent = read;
-    // Viaczdrojové vyhľadávanie obálok: Open Library (ISBN -> Search) -> Google Books API -> Wikimedia Commons API
-    async function fetchLibraryCoverForBook(book, forceRefresh = false) {
-      if (book.customCover) return true;
-      if (!forceRefresh && book.fetchedCover) return true;
-
-      // 0. Open Library priamo podľa ISBN (najpresnejšia zhoda)
-      if (book.isbn) {
-        try {
-          const cleanIsbn = String(book.isbn).replace(/[^0-9Xx]/g, '');
-          if (cleanIsbn) {
-            const olIsbnMeta = `https://openlibrary.org/api/books?bibkeys=ISBN:${cleanIsbn}&format=json&jscmd=data`;
-            const res = await fetch(olIsbnMeta);
-            if (res.ok) {
-              const data = await res.json();
-              const entry = data[`ISBN:${cleanIsbn}`];
-              if (entry && entry.cover && (entry.cover.medium || entry.cover.large)) {
-                book.fetchedCover = entry.cover.medium || entry.cover.large;
-                saveBooks();
-                renderBooks();
-                return true;
-              }
-            }
-          }
-        } catch (e) {
-          // Pokračujeme na vyhľadávanie podľa názvu a autora
-        }
-      }
-
-      // 1. Open Library Search API (skúša viacero jazykových variantov názvu + autora)
-      const variants = buildSearchVariants(book);
-      for (const qText of variants) {
-        try {
-          const olUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(qText)}&limit=5`;
-          const res = await fetch(olUrl);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.docs)) {
-              const docWithCover = data.docs.find(d => d.cover_i);
-              if (docWithCover && docWithCover.cover_i) {
-                book.fetchedCover = `https://covers.openlibrary.org/b/id/${docWithCover.cover_i}-M.jpg`;
-                saveBooks();
-                renderBooks();
-                return true;
-              }
-            }
-          }
-        } catch (e) {
-          // Pokračujeme na ďalší variant
-        }
-      }
-
-      // 2. Google Books API (skúša lokálny aj pôvodný/anglický názov + autora + jazyk knihy)
-      for (let i = 0; i < variants.length; i++) {
-        const qText = variants[i];
-        try {
-          const langParam = (i === 0 && book.lang) ? `&langRestrict=${encodeURIComponent(book.lang)}` : '';
-          const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qText)}${langParam}&maxResults=5`;
-          const res = await fetch(gbUrl);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.items)) {
-              for (const item of data.items) {
-                const links = item.volumeInfo && item.volumeInfo.imageLinks;
-                if (links) {
-                  const imgUrl = links.thumbnail || links.smallThumbnail || '';
-                  if (imgUrl) {
-                    book.fetchedCover = imgUrl.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
-                    saveBooks();
-                    renderBooks();
-                    return true;
-                  }
-                }
-              }
-            }
-          }
-        } catch (e) {
-          // Pokračujeme na Wikimedia Commons
-        }
-      }
-
-      // 3. Wikimedia Commons API (dobové a archívne titulné strany diel)
-      for (const qText of variants) {
-        try {
-          const wmUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(qText + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*`;
-          const res = await fetch(wmUrl);
-          if (res.ok) {
-            const data = await res.json();
-            const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
-            for (const p of pages) {
-              const info = p.imageinfo && p.imageinfo[0];
-              const thumb = info && (info.thumburl || info.url);
-              if (thumb && /\.(jpg|jpeg|png|webp)/i.test(thumb)) {
-                book.fetchedCover = thumb;
-                saveBooks();
-                renderBooks();
-                return true;
-              }
-            }
-          }
-        } catch (e) {
-          // Zostane dobová archívna obálka
-        }
-      }
-
-      return false;
-    }
-
-    async function refreshAllLibraryCovers(manualTrigger = false) {
-      const statusEl = document.getElementById('cover-sync-status');
-      if (manualTrigger) {
-        showToast('Sťahujem titulné obálky z Open Library, Google Books a Wikimedia Commons...');
-      }
-      let loadedCount = 0;
-      for (let i = 0; i < books.length; i++) {
-        const book = books[i];
-        if (statusEl) {
-          statusEl.textContent = `Načítavam obálky (${i + 1}/${books.length})...`;
-        }
-        const ok = await fetchLibraryCoverForBook(book, manualTrigger);
-        if (ok || book.customCover || book.fetchedCover) loadedCount++;
-      }
-      if (statusEl) {
-        statusEl.textContent = `Obálky načítané (${loadedCount}/${books.length})`;
-      }
-      if (manualTrigger) {
-        showToast(`Hotovo! Obálky skontrolované pre všetkých ${books.length} kníh.`);
-      }
-    }
-
-    // Priame vyhľadávacie odkazy do knižníc a kníhkupectiev ("Martinus", "Databáze knih", "Google")
-    function getLibrarySearchLinks(book) {
-      const q = encodeURIComponent(`${book.title} ${book.author}`);
-      return {
-        martinus: `https://www.martinus.sk/vyhladavanie?q=${q}`,
-        databaze: `https://www.databazeknih.cz/search?q=${q}`,
-        google: `https://www.google.com/search?tbm=isch&q=${q}+kniha+obal`
-      };
-    }
-
-    // Vykreslenie titulnej obálky knihy so štylizovanou archívnou náhradou pri zlyhaní obrázka
-    function renderCoverArtwork(book, heightClass = 'h-40') {
-      const activeUrl = book.customCover || book.fetchedCover;
-      const langBadge = (book.lang || 'sk').toUpperCase();
-
-      const fallbackHtml = `
-        <div class="w-full h-full bg-gradient-to-br from-[#F4EDE0] via-[#EAE0CC] to-[#DFD1B5] p-2.5 flex flex-col justify-between border border-gold/40 relative overflow-hidden select-none">
-          <div class="border border-burgundy/30 h-full w-full p-2 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-[9px] uppercase tracking-widest text-burgundy/85 font-bold">
-              <span>${langBadge}</span>
-              <span>✦</span>
-            </div>
-            <div class="my-auto text-center px-0.5">
-              <p class="font-literary font-bold text-ink text-xs leading-snug line-clamp-4">${escapeHtml(book.title)}</p>
-              <div class="w-7 h-px bg-gold mx-auto my-1.5"></div>
-              <p class="text-[10px] text-muted line-clamp-2">${escapeHtml(book.author)}</p>
-            </div>
-            <div class="text-[8px] text-center text-muted/80 uppercase tracking-wider truncate">${escapeHtml(book.publisher || '')}</div>
+<!-- Pridať / Upraviť knihu -->
+<div class="modal-backdrop" id="formModal" onclick="if(event.target===this) closeModal('formModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="fmHeading">Pridať novú knihu</h2>
+      <button onclick="closeModal('formModal')">Zavrieť</button>
+    </div>
+    <form id="bookForm" onsubmit="saveBook(event)">
+      <input type="hidden" id="fId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Autor *</label>
+          <input type="text" id="fAuthor" required placeholder="napr. Adam Smith" />
+        </div>
+        <div class="form-group">
+          <label>Názov knihy *</label>
+          <input type="text" id="fTitle" required placeholder="napr. Bohatstvo národov" />
+        </div>
+        <div class="form-group">
+          <label>Pôvodný názov / Rok vydania</label>
+          <input type="text" id="fOrig" placeholder="napr. The Wealth of Nations (1776)" />
+        </div>
+        <div class="form-group">
+          <label>Stav čítania</label>
+          <select id="fStatus">
+            <option value="want">Chcem zohnať</option>
+            <option value="reading">Práve čítam</option>
+            <option value="done">Prečítané</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Prečítané strany</label>
+          <input type="number" id="fCurrentPage" min="0" value="0" />
+        </div>
+        <div class="form-group">
+          <label>Celkový počet strán</label>
+          <input type="number" id="fTotalPages" min="1" value="250" />
+        </div>
+        <div class="form-group">
+          <label>Cena (napr. 12,50 €)</label>
+          <input type="text" id="fPrice" placeholder="7,90 €" />
+        </div>
+        <div class="form-group">
+          <label>Odkaz na obchod</label>
+          <input type="url" id="fBuyUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group full">
+          <label>Webový odkaz na čítanie online</label>
+          <input type="url" id="fWebUrl" placeholder="https://www.scribd.com/... alebo https://archive.org/..." />
+        </div>
+        <div class="form-group full">
+          <label>Priamy odkaz na obrázok obálky (.jpg, .png)</label>
+          <input type="url" id="fCover" placeholder="https://..." />
+        </div>
+        <div class="form-group full">
+          <label>Vlastním vo formáte:</label>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:4px;">
+            <label><input type="checkbox" id="fFmtHard" /> Pevná verzia</label>
+            <label><input type="checkbox" id="fFmtEpub" /> EPUB</label>
+            <label><input type="checkbox" id="fFmtPdf" /> PDF</label>
+            <label><input type="checkbox" id="fFmtWeb" /> Web / Prehliadač</label>
           </div>
         </div>
-      `;
-
-      if (activeUrl) {
-        return `
-          <div class="relative w-full ${heightClass} rounded-xl overflow-hidden bg-parchment border border-warmBorder group">
-            <img
-              src="${escapeHtml(activeUrl)}"
-              alt="Titulná strana: ${escapeHtml(book.title)}"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              class="w-full h-full object-contain bg-[#F3ECE0] p-1 transition-transform duration-300 group-hover:scale-[1.03]"
-              onerror="handleCoverImgError(this, '${book.id}')"
-            />
-            <div style="display:none;" class="w-full h-full">${fallbackHtml}</div>
-            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-ivory/90 text-ink border border-warmBorder shadow-xs">
-              ${langBadge}
-            </span>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="relative w-full ${heightClass} rounded-xl overflow-hidden bg-parchment border border-warmBorder">
-          ${fallbackHtml}
+        <div class="form-group full">
+          <label>Stručný popis a študijné poznámky</label>
+          <textarea id="fNotes" rows="4" placeholder="Hlavné témy, myšlienky a poznámky ku knihe..."></textarea>
         </div>
-      `;
-    }
-
-    // Ak niektorý externý obrázok zlyhá, zobrazí archívnu obálku a skúsi načítať náhradný z API
-    function handleCoverImgError(imgEl, bookId) {
-      imgEl.style.display = 'none';
-      if (imgEl.nextElementSibling) {
-        imgEl.nextElementSibling.style.display = 'block';
-      }
-      const book = books.find(b => b.id === bookId);
-      if (book && !book.customCover && !book._retriedCover) {
-        book._retriedCover = true;
-        book.fetchedCover = '';
-        fetchLibraryCoverForBook(book, true);
-      }
-    }
-
-    // 4 malé okrúhle ikony vlastníctva formátu (32px / w-8 h-8)
-    function renderCircularFormatBadges(book) {
-      const owned = Array.isArray(book.ownedFormats) ? book.ownedFormats : [];
-      const keys = ['kniha', 'epub', 'pdf', 'web'];
-
-      return `
-        <div class="flex items-center gap-1.5">
-          ${keys.map(k => {
-            const meta = FORMAT_META[k];
-            const isWebActive = k === 'web' && Boolean(book.webUrl);
-            const isOwned = k === 'web' ? (isWebActive || owned.includes('web')) : owned.includes(k);
-            let tooltip = `${meta.label}: ${isOwned ? 'Vlastním (kliknutím zrušíte)' : 'Nemám (kliknutím označíte)'}`;
-            if (k === 'web') {
-              tooltip = book.webUrl
-                ? `Online čítanie: ${book.webUrl} (kliknutím otvoríte webovú stránku v novom okne)`
-                : 'Internet (online): kliknutím vložíte webovú adresu na čítanie';
-            }
-            return `
-              <button
-                type="button"
-                onclick="handleFormatIconClick('${book.id}', '${k}', event)"
-                title="${escapeHtml(tooltip)}"
-                class="w-8 h-8 rounded-full border inline-flex items-center justify-center transition-all cursor-pointer shrink-0 ${isOwned ? meta.activeClass : meta.inactiveClass}"
-                aria-label="${meta.label}"
-              >
-                ${meta.svg}
-              </button>
-            `;
-          }).join('')}
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:16px;">
+        <button type="button" id="btnDeleteBook" style="color:#a11d2b; display:none;" onclick="deleteCurrentBook()">Vymazať knihu</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" onclick="closeModal('formModal')">Zrušiť</button>
+          <button type="submit" class="btn-primary">Uložiť knihu</button>
         </div>
-      `;
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'moja_kniznica_v5_stable';
+
+const DEFAULT_BOOKS = [
+  {
+    id: 'boeckh-oziveni',
+    author: 'John Anthony Boeckh',
+    title: 'Velké oživení',
+    orig: 'The Great Reflation (2010)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 288,
+    price: '11,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Velke+oziveni+Boeckh',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780470607701-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Analýza dlhových cyklov, inflačných tlakov, menovej politiky centrálnych bánk a ochrany majetku počas ekonomických kríz.'
+  },
+  {
+    id: 'campanella-slnecny-stat',
+    author: 'Tommaso Campanella',
+    title: 'Slnečný štát',
+    orig: 'Civitas Solis (1602 / 1623)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 128,
+    price: '6,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Slnecny+stat+Campanella',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/Civitas%20solis-L.jpg?default=false',
+    formats: { hardcover: false, epub: true, pdf: false, web: false },
+    notes: 'Renesančná filozofická utópia o ideálnej obci riadenej múdrosťou, spoločným vlastníctvom, vedou a harmóniou práce.'
+  },
+  {
+    id: 'ferguson-vzostup-penazi',
+    author: 'Niall Ferguson',
+    title: 'Vzostup peňazí',
+    orig: 'The Ascent of Money (2008)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 416,
+    price: '14,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Vzostup+penazi+Niall+Ferguson',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781594201929-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Finančné dejiny sveta od starovekej Mezopotámie cez vznik bánk, dlhopisov, akciových trhov až po moderné finančné krízy.'
+  },
+  {
+    id: 'huerta-peniaze-banky',
+    author: 'Jesús Huerta de Soto',
+    title: 'Peníze, banky a hospodářské krize',
+    orig: 'Dinero, Crédito Bancario y Ciclos Económicos (1998)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 864,
+    price: '24,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Penize+banky+a+hospodarske+krize',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781933550398-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Zásadné dielo rakúskej ekonomickej školy o bankovníctve čiastočných rezerv, úverovej expanzii a príčinách hospodárskych cyklov.'
+  },
+  {
+    id: 'keynes-vseobecna-teoria',
+    author: 'John Maynard Keynes',
+    title: 'Všeobecná teória zamestnanosti, úroku a peňazí',
+    orig: 'The General Theory of Employment, Interest and Money (1936)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 448,
+    price: '16,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Vseobecna+teoria+zamestnanosti+Keynes',
+    webUrl: 'https://archive.org/details/in.ernet.dli.2015.50092/mode/2up',
+    cover: 'https://covers.openlibrary.org/b/title/The%20General%20Theory%20of%20Employment%20Interest%20and%20Money-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: true },
+    notes: 'Zakladajúce dielo modernej makroekonómie vysvetľujúce úlohu agregátneho dopytu, investícií, úrokovej miery a štátnych zásahov.'
+  },
+  {
+    id: 'livermore-z-nuly-legendou',
+    author: 'Jesse Livermore',
+    title: 'Z nuly legendou Wall Street',
+    orig: 'How to Trade in Stocks (1940)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 224,
+    price: '12,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Z+nuly+legendou+Wall+Street',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780071469791-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Pravidlá obchodovania na burze, psychológia trhu, riadenie rizika a čítanie cenových trendov od slávneho burzového špekulanta.'
+  },
+  {
+    id: 'lowe-warren-buffett',
+    author: 'Janet Lowe',
+    title: 'Warren Buffett hovorí',
+    orig: 'Warren Buffett Speaks (1997)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 208,
+    price: '9,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Warren+Buffett+hovori+Janet+Lowe',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780471169963-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Výber najlepších myšlienok, citátov a investičných zásad Warrena Buffetta o hodnotovom investovaní, podnikaní a trpezlivosti.'
+  },
+  {
+    id: 'maloney-zlato-striebro',
+    author: 'Michael Maloney',
+    title: 'Investujte do zlata a stříbra',
+    orig: 'Guide to Investing in Gold and Silver (2008)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 288,
+    price: '13,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Investujte+do+zlata+a+stribra+Maloney',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780446510998-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'História peňazí, rozdiel medzi skutočnými peniazmi a nekrytou menou a úloha drahých kovov v investičnom portfóliu.'
+  },
+  {
+    id: 'marx-kapital-1',
+    author: 'Karl Marx',
+    title: 'Kapitál – I. diel',
+    orig: 'Das Kapital. Kritik der politischen Ökonomie, Band I (1867)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 840,
+    price: '18,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Karl+Marx+Kapital',
+    webUrl: 'https://www.marxists.org/cestina/marx-engels/1867/kapital/Kapital1.pdf',
+    cover: 'https://covers.openlibrary.org/b/title/Das%20Kapital-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: true },
+    notes: 'Výrobný proces kapitálu: analýza tovaru, hodnoty, peňazí, nadhodnoty, mzdy a prvotnej akumulácie kapitálu.'
+  },
+  {
+    id: 'marx-kapital-2',
+    author: 'Karl Marx',
+    title: 'Kapitál – II. diel',
+    orig: 'Das Kapital, Band II (1885)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 560,
+    price: '16,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Karl+Marx+Kapital+2',
+    webUrl: 'https://www.marxists.org/cestina/marx-engels/1885/kapital2/index.htm',
+    cover: 'https://covers.openlibrary.org/b/title/Das%20Kapital-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: true },
+    notes: 'Proces obehu kapitálu: kolobeh a obrat kapitálu, fixný a obežný kapitál a reprodukcia spoločenského kapitálu.'
+  },
+  {
+    id: 'marx-kapital-3',
+    author: 'Karl Marx',
+    title: 'Kapitál – III. diel',
+    orig: 'Das Kapital, Band III (1894)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 920,
+    price: '19,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Karl+Marx+Kapital+3',
+    webUrl: 'https://www.marxists.org/cestina/marx-engels/1894/kapital3/index.htm',
+    cover: 'https://covers.openlibrary.org/b/title/Das%20Kapital-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: true },
+    notes: 'Celkový proces kapitalistickej výroby: premena nadhodnoty na zisk, priemerná miera zisku, úrok, úver a pozemková renta.'
+  },
+  {
+    id: 'montesquieu-perzske-listy',
+    author: 'Charles de Secondat, barón de Montesquieu',
+    title: 'Perzské listy',
+    orig: 'Lettres persanes (1721)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 320,
+    price: '4,89 €',
+    buyUrl: 'https://bookbot.sk/g/155175',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/Perzske%20listy-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Satirický filozofický román v 161 listoch (1711 – 1720). Perzskí šľachtici Usbek a Rica pozorujú Paríž na sklonku vlády Ľudovíta XIV., zatiaľ čo doma v perzskom háreme vrcholí vzbura zakončená tragédiou Roxane.'
+  },
+  {
+    id: 'montesquieu-duch-zakonov',
+    author: 'Charles de Secondat, barón de Montesquieu',
+    title: 'O duchu zákonov',
+    orig: "De l'esprit des lois (1748)",
+    status: 'want',
+    currentPage: 0,
+    totalPages: 680,
+    price: '25,11 €',
+    buyUrl: 'https://www.martinus.sk/346431-o-duchu-zakonov/kniha',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/O%20duchu%20zakonov-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Prelomové dielo politickej filozofie a právneho štátu: teória trojdelenia štátnej moci (zákonodarná, výkonná, súdna), systém bŕzd a protiváh a rozbor troch foriem vlády (republika, monarchia, despocia).'
+  },
+  {
+    id: 'montesquieu-rimania',
+    author: 'Charles de Secondat, barón de Montesquieu',
+    title: 'O veľkosti a úpadku Rimanov',
+    orig: 'Considérations sur les causes de la grandeur des Romains et de leur décadence (1734)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 172,
+    price: '7,17 €',
+    buyUrl: 'https://bookbot.sk/g/1039402',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/O%20velkosti%20a%20upadku%20Rimanov-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Historicko-filozofická analýza vzostupu Rímskej republiky vďaka občianskej cnosti a disciplíne a príčin jej úpadku po strate slobody a prehnanom rozširovaní ríše.'
+  },
+  {
+    id: 'more-utopia',
+    author: 'Thomas More',
+    title: 'Utópia',
+    orig: 'Utopia (1516)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 160,
+    price: '7,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Utopia+Thomas+More',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/Utopia-L.jpg?default=false',
+    formats: { hardcover: false, epub: true, pdf: false, web: false },
+    notes: 'Klasické renesančné dielo opisujúce fiktívny ostrovný štát bez súkromného vlastníctva, s náboženskou toleranciou a dôrazom na vzdelanie a spoločné dobro.'
+  },
+  {
+    id: 'morelly-zakonnik-prirody',
+    author: 'Étienne-Gabriel Morelly',
+    title: 'Zákonník prírody',
+    orig: 'Code de la nature (1755 / české vydanie 1958)',
+    status: 'reading',
+    currentPage: 0,
+    totalPages: 210,
+    price: '8,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Zakonnik+prirody+Morelly',
+    webUrl: 'https://www.scribd.com/document/389307615/Morelly-Etienne-Gabriel-Zakonnik-prirody-1755-%C4%8Deske-vydanie-1958',
+    cover: 'https://covers.openlibrary.org/b/title/Code%20de%20la%20nature-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: true },
+    notes: 'Osvietenský filozofický spis o prirodzených zákonoch ľudskej spoločnosti, kritike chamtivosti a rovnostárskom spoločenskom usporiadaní.'
+  },
+  {
+    id: 'morris-krotitele-trhu',
+    author: 'Charles R. Morris',
+    title: 'Krotitelé trhů',
+    orig: 'The Sages: Warren Buffett, George Soros, Paul Volcker, and the Maelstrom of Markets (2009)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 176,
+    price: '6,49 €',
+    buyUrl: 'https://bookbot.sk/g/584781',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781586487522-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Portréty troch kľúčových osobností moderných financií – Warrena Buffetta, Georgea Sorosa a Paula Volckera – a ich prístup k riziku a trhovým bublinám.'
+  },
+  {
+    id: 'odor-rychlokurz-geniality',
+    author: 'Ľudovít Ódor',
+    title: 'Rýchlokurz geniality',
+    orig: 'Slovenské vydanie (2022)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 384,
+    price: '15,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Rychlokurz+geniality+Odor',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/Rychlokurz%20geniality-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Zrozumiteľný sprievodca 42 kľúčovými myšlienkami z ekonómie, matematiky, psychológie, evolúcie a kritického myslenia.'
+  },
+  {
+    id: 'peterson-12-pravidiel',
+    author: 'Jordan B. Peterson',
+    title: '12 pravidiel pre život',
+    orig: '12 Rules for Life: An Antidote to Chaos (2018)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 416,
+    price: '14,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=12+pravidiel+pre+zivot+Peterson',
+    webUrl: 'https://www.scribd.com/document/999280938/Jordan-B-Peterson-12-Pravidel-Pro-Zivot',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780345816023-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: true },
+    notes: 'Dvanásť praktických životných zásad spájajúcich klinickú psychológiu, filozofiu, mytológiu a osobnú zodpovednosť ako protiliek proti chaosu.'
+  },
+  {
+    id: 'ricardo-zasady-ekonomie',
+    author: 'David Ricardo',
+    title: 'Zásady politickej ekonómie a zdaňovania',
+    orig: 'On the Principles of Political Economy and Taxation (1817)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 392,
+    price: '12,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Zasady+politickej+ekonomie+a+zdanovania+Ricardo',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/On%20the%20Principles%20of%20Political%20Economy%20and%20Taxation-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Základné dielo klasickej ekonómie formulujúce teóriu komparatívnych výhod v medzinárodnom obchode, teóriu pozemkovej renty a rozdeľovania dôchodkov.'
+  },
+  {
+    id: 'samuelson-ekonomia',
+    author: 'Paul A. Samuelson, William D. Nordhaus',
+    title: 'Ekonómia',
+    orig: 'Economics (1948 / neskoršie vydania)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 780,
+    price: '29,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Samuelson+Nordhaus+Ekonomia',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780073511290-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Najvplyvnejšia svetová učebnica modernej ekonómie spájajúca mikroekonómiu a makroekonómiu (neoklasická syntéza).'
+  },
+  {
+    id: 'shiller-investicni-horecka',
+    author: 'Robert J. Shiller',
+    title: 'Investiční horečka',
+    orig: 'Irrational Exuberance (2000)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 344,
+    price: '13,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Investicni+horecka+Shiller',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780691050621-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Behaviorálna analýza špekulatívnych bublín na akciových a realitných trhoch a psychologických faktorov ovplyvňujúcich investorov.'
+  },
+  {
+    id: 'schumpeter-history-economic',
+    author: 'Joseph A. Schumpeter',
+    title: 'History of Economic Analysis',
+    orig: 'History of Economic Analysis (1954)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 1260,
+    price: '38,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=History+of+Economic+Analysis+Schumpeter',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780195105599-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Monumentálne dejiny ekonomického myslenia od antického Grécka a scholastiky až po Keynesa a modernú ekonómiu.'
+  },
+  {
+    id: 'siegel-investice-do-akcii',
+    author: 'Jeremy J. Siegel',
+    title: 'Investice do akcií',
+    orig: 'Stocks for the Long Run (1994)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 432,
+    price: '16,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Investice+do+akcii+Jeremy+Siegel',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780071800518-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Empirická analýza dlhodobej výnosnosti akcií v porovnaní s dlhopismi, zlatom a hotovosťou za viac než dve storočia.'
+  },
+  {
+    id: 'smith-bohatstvo-narodov',
+    author: 'Adam Smith',
+    title: 'Bohatstvo národov',
+    orig: 'An Inquiry into the Nature and Causes of the Wealth of Nations (1776)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 960,
+    price: '22,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Bohatstvo+narodov+Adam+Smith',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/The%20Wealth%20of%20Nations-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Zakladajúce dielo modernej ekonómie o deľbe práce, voľnom trhu, neviditeľnej ruke trhu a úlohe štátu v hospodárstve.'
+  },
+  {
+    id: 'taleb-cerna-labut',
+    author: 'Nassim Nicholas Taleb',
+    title: 'Černá labuť',
+    orig: 'The Black Swan (2007)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 480,
+    price: '15,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Cerna+labut+Nassim+Taleb',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781400063512-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Úvaha o mimoriadne vzácnych, nepredvídateľných udalostiach s obrovským dopadom a o tom, prečo ich ľudská myseľ spätne racionalizuje.'
+  },
+  {
+    id: 'taleb-zradna-nahodilost',
+    author: 'Nassim Nicholas Taleb',
+    title: 'Zrádná nahodilost',
+    orig: 'Fooled by Randomness (2001)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 368,
+    price: '14,20 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Zradna+nahodilost+Taleb',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780812975215-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'O skrytej úlohe náhody a šťastia na finančných trhoch a v živote, kde si ľudia často zamieňajú náhodný úspech so schopnosťami.'
+  },
+  {
+    id: 'taleb-antifragilita',
+    author: 'Nassim Nicholas Taleb',
+    title: 'Antifragilita',
+    orig: 'Antifragile: Things That Gain from Disorder (2012)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 560,
+    price: '17,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Antifragilita+Nassim+Taleb',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781400067824-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Koncept systémov, ktoré sa otrasmi, neistotou a stresom nielen neničia, ale naopak posilňujú a rastú.'
+  },
+  {
+    id: 'thiel-od-nuly-k-jednotke',
+    author: 'Peter Thiel',
+    title: 'Od nuly k jednotke',
+    orig: 'Zero to One (2014)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 224,
+    price: '11,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Od+nuly+k+jednotke+Peter+Thiel',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780804139298-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Poznámky o startupoch a budovaní budúcnosti: rozdiel medzi kopírovaním existujúceho (1→n) a tvorbou niečoho úplne nového (0→1).'
+  },
+  {
+    id: 'voltaire-myslitel-1',
+    author: 'Voltaire',
+    title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství',
+    orig: 'Český výber spisov (SNPL, 1957)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 599,
+    price: '4,89 €',
+    buyUrl: 'https://bookbot.sk/g/465378',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/Voltaire%20Myslitel%20a%20bojovnik-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Prvý diel výberu z Voltairových spisov zameraný na osvietenský rozum, empirizmus Johna Locka, vedu Isaaca Newtona a deistickú kritiku náboženských dogiem.'
+  },
+  {
+    id: 'voltaire-myslitel-2',
+    author: 'Voltaire',
+    title: 'Voltaire: Myslitel a bojovník II. – Církev, stát a právo',
+    orig: 'Český výber spisov (SNPL, 1957)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 513,
+    price: '7,99 €',
+    buyUrl: 'https://bookbot.sk/g/465379',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/Voltaire%20Myslitel%20a%20bojovnik-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Druhý diel predstavujúci Voltaira ako bojovníka za slobodu svedomia a reformu trestného práva vrátane slávneho Pojednania o tolerancii (prípad Jeana Calasa).'
+  }
+];
+
+let books = [];
+let currentView = 'grid';
+
+function loadBooks() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      saveToStorage();
+      return;
     }
-
-    function handleFormatIconClick(bookId, formatKey, event) {
-      if (event) event.stopPropagation();
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
-
-      if (formatKey === 'web') {
-        if (book.webUrl) {
-          window.open(book.webUrl, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        openWebReadModal(bookId);
-        return;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      saveToStorage();
+      return;
+    }
+    // Bezpečné zlúčenie s predvolenými knihami
+    const map = new Map(parsed.map(b => [b.id, b]));
+    DEFAULT_BOOKS.forEach(def => {
+      if (!map.has(def.id)) {
+        map.set(def.id, JSON.parse(JSON.stringify(def)));
       }
+    });
+    books = Array.from(map.values());
+  } catch (e) {
+    books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+    saveToStorage();
+  }
+}
 
-      if (!Array.isArray(book.ownedFormats)) book.ownedFormats = [];
-      const idx = book.ownedFormats.indexOf(formatKey);
-      if (idx >= 0) {
-        book.ownedFormats.splice(idx, 1);
-      } else {
-        book.ownedFormats.push(formatKey);
-      }
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+  } catch (e) {
+    console.warn('Ukladanie do localStorage zlyhalo:', e);
+  }
+}
 
-      saveBooks();
-      renderBooks();
-      const label = FORMAT_META[formatKey]?.label || formatKey;
-      const active = book.ownedFormats.includes(formatKey);
-      showToast(`${book.title}: ${label} ${active ? 'označené' : 'odstránené'}`);
+function getSurname(author) {
+  if (!author) return '';
+  if (author.includes('Montesquieu')) return 'Montesquieu';
+  if (author.includes('Samuelson')) return 'Samuelson';
+  const parts = author.trim().split(/\s+/);
+  return parts[parts.length - 1];
+}
+
+function getPercent(b) {
+  const tot = Math.max(1, Number(b.totalPages) || 1);
+  const cur = Math.min(tot, Math.max(0, Number(b.currentPage) || 0));
+  return Math.round((cur / tot) * 100);
+}
+
+function statusLabel(st) {
+  if (st === 'reading') return { text: 'Práve čítam', cls: 'status-reading' };
+  if (st === 'done') return { text: 'Prečítané', cls: 'status-done' };
+  return { text: 'Chcem zohnať', cls: 'status-want' };
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderStats() {
+  const total = books.length;
+  const want = books.filter(b => b.status === 'want').length;
+  const reading = books.filter(b => b.status === 'reading').length;
+  const done = books.filter(b => b.status === 'done').length;
+
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Spolu kníh</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Chcem zohnať</div><div class="stat-value">${want}</div></div>
+    <div class="stat-card"><div class="stat-label">Práve čítam</div><div class="stat-value">${reading}</div></div>
+    <div class="stat-card"><div class="stat-label">Prečítané</div><div class="stat-value">${done}</div></div>
+  `;
+}
+
+function getFilteredBooks() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const st = document.getElementById('statusFilter').value;
+  const fmt = document.getElementById('formatFilter').value;
+  const sort = document.getElementById('sortSelect').value;
+
+  let list = books.filter(b => {
+    if (st !== 'all' && b.status !== st) return false;
+    if (fmt !== 'all' && !(b.formats && b.formats[fmt])) return false;
+    if (q) {
+      const hay = `${b.author} ${b.title} ${b.orig} ${b.notes}`.toLowerCase();
+      if (!hay.includes(q)) return false;
     }
+    return true;
+  });
 
-    // Dialóg na vloženie/úpravu webovej adresy pre online čítanie
-    function openWebReadModal(bookId) {
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
-      activeWebBookId = bookId;
-      document.getElementById('web-modal-book-title').textContent = `${book.author} — ${book.title}`;
-      document.getElementById('quick-web-url').value = book.webUrl || '';
-      document.getElementById('web-read-modal').classList.remove('hidden');
-    }
+  list.sort((a, b) => {
+    if (sort === 'title') return a.title.localeCompare(b.title, 'sk');
+    if (sort === 'progress') return getPercent(b) - getPercent(a);
+    return getSurname(a.author).localeCompare(getSurname(b.author), 'sk');
+  });
 
-    function closeWebReadModal() {
-      document.getElementById('web-read-modal').classList.add('hidden');
-      activeWebBookId = null;
-    }
+  return list;
+}
 
-    function saveQuickWebUrl(openAfterSave = false) {
-      if (!activeWebBookId) return;
-      const book = books.find(b => b.id === activeWebBookId);
-      if (!book) return;
+function render() {
+  renderStats();
+  const list = getFilteredBooks();
+  const container = document.getElementById('booksContainer');
 
-      const url = document.getElementById('quick-web-url').value.trim();
-      if (!url) {
-        showToast('Zadajte prosím webovú adresu (URL), kde sa kniha dá čítať.');
-        return;
-      }
+  if (list.length === 0) {
+    container.innerHTML = `<div class="stat-card" style="text-align:center; padding:32px;">Žiadna kniha nezodpovedá zvolenému filtru.</div>`;
+    return;
+  }
 
-      book.webUrl = url;
-      if (!Array.isArray(book.ownedFormats)) book.ownedFormats = [];
-      if (!book.ownedFormats.includes('web')) {
-        book.ownedFormats.push('web');
-      }
-
-      saveBooks();
-      renderBooks();
-      closeWebReadModal();
-      showToast('Webový odkaz na online čítanie bol uložený.');
-
-      if (openAfterSave) {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
-    }
-
-    function removeWebReadFormat() {
-      if (!activeWebBookId) return;
-      const book = books.find(b => b.id === activeWebBookId);
-      if (!book) return;
-
-      book.webUrl = '';
-      if (Array.isArray(book.ownedFormats)) {
-        book.ownedFormats = book.ownedFormats.filter(f => f !== 'web');
-      }
-      saveBooks();
-      renderBooks();
-      closeWebReadModal();
-      showToast('Webový odkaz bol odstránený.');
-    }
-
-    function getReadingPercent(book) {
-      const total = Math.max(1, Number(book.totalPages) || 1);
-      const current = Math.min(total, Math.max(0, Number(book.currentPage) || 0));
-      return Math.round((current / total) * 100);
-    }
-
-    function updateBookPage(bookId, newPageVal) {
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
-
-      const total = Math.max(1, Number(book.totalPages) || 1);
-      let page = parseInt(newPageVal, 10);
-      if (isNaN(page) || page < 0) page = 0;
-      if (page > total) page = total;
-
-      book.currentPage = page;
-      if (page === 0 && book.status === 'Práve čítam') {
-        book.status = 'Chcem zohnať';
-      } else if (page > 0 && page < total && book.status === 'Chcem zohnať') {
-        book.status = 'Práve čítam';
-      } else if (page >= total) {
-        book.status = 'Prečítané';
-      }
-
-      saveBooks();
-      renderBooks();
-    }
-
-    function incrementBookPage(bookId, delta) {
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
-      updateBookPage(bookId, (Number(book.currentPage) || 0) + delta);
-    }
-
-    function updateBookStatus(bookId, newStatus) {
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
-      book.status = newStatus;
-      if (newStatus === 'Prečítané' && book.currentPage < book.totalPages) {
-        book.currentPage = book.totalPages;
-      }
-      saveBooks();
-      renderBooks();
-    }
-
-    function setViewMode(mode) {
-      currentView = mode;
-      ['tiles', 'compact', 'table'].forEach(m => {
-        const btn = document.getElementById(`view-${m}`);
-        if (m === mode) {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-burgundy text-ivory shadow-sm';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-muted hover:text-ink';
-        }
-      });
-      renderBooks();
-    }
-
-    function resetFilters() {
-      document.getElementById('search-input').value = '';
-      document.getElementById('status-filter').value = 'all';
-      document.getElementById('format-filter').value = 'all';
-      document.getElementById('sort-select').value = 'author-surname-asc';
-      renderBooks();
-    }
-
-    // Predvolené abecedné zoradenie podľa priezviska autora (A–Z)
-    function getFilteredAndSortedBooks() {
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      const statusFilter = document.getElementById('status-filter').value;
-      const formatFilter = document.getElementById('format-filter').value;
-      const sortMode = document.getElementById('sort-select').value;
-
-      const filtered = books.filter(book => {
-        const matchesStatus = statusFilter === 'all' || book.status === statusFilter;
-        const owned = Array.isArray(book.ownedFormats) ? book.ownedFormats : [];
-        let matchesFormat = true;
-        if (formatFilter !== 'all') {
-          if (formatFilter === 'web') {
-            matchesFormat = owned.includes('web') || Boolean(book.webUrl);
-          } else {
-            matchesFormat = owned.includes(formatFilter);
-          }
-        }
-
-        const haystack = `${book.author} ${book.sortAuthor || ''} ${book.title} ${book.genre || ''} ${book.summary || ''} ${book.notes || ''}`.toLowerCase();
-        const matchesQuery = !query || haystack.includes(query);
-
-        return matchesStatus && matchesFormat && matchesQuery;
-      });
-
-      return filtered.sort((a, b) => {
-        if (sortMode === 'author-surname-asc') {
-          const cmp = getAuthorSurnameSortKey(a).localeCompare(getAuthorSurnameSortKey(b), 'sk', { sensitivity: 'base' });
-          return cmp !== 0 ? cmp : (a.title || '').localeCompare(b.title || '', 'sk', { sensitivity: 'base' });
-        }
-        if (sortMode === 'author-asc') {
-          const cmp = (a.author || '').localeCompare(b.author || '', 'sk', { sensitivity: 'base' });
-          return cmp !== 0 ? cmp : (a.title || '').localeCompare(b.title || '', 'sk', { sensitivity: 'base' });
-        }
-        if (sortMode === 'title-asc') {
-          return (a.title || '').localeCompare(b.title || '', 'sk', { sensitivity: 'base' });
-        }
-        if (sortMode === 'progress-desc') {
-          return getReadingPercent(b) - getReadingPercent(a);
-        }
-        return 0;
-      });
-    }
-
-    function getStatusBadgeClass(status) {
-      if (status === 'Prečítané') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-      if (status === 'Práve čítam') return 'bg-amber-50 text-amber-800 border-amber-200';
-      return 'bg-rose-50 text-burgundy border-rose-200';
-    }
-
-    function renderBooks() {
-      const container = document.getElementById('books-container');
-      const emptyState = document.getElementById('empty-state');
-      const list = getFilteredAndSortedBooks();
-
-      if (list.length === 0) {
-        container.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
-
-      if (currentView === 'tiles') {
-        container.innerHTML = `
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            ${list.map(book => renderTileCard(book)).join('')}
-          </div>
-        `;
-      } else if (currentView === 'compact') {
-        container.innerHTML = `
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            ${list.map(book => renderCompactCard(book)).join('')}
-          </div>
-        `;
-      } else {
-        container.innerHTML = renderTableView(list);
-      }
-    }
-
-    function renderTileCard(book) {
-      const pct = getReadingPercent(book);
-      const links = getLibrarySearchLinks(book);
-      const owned = Array.isArray(book.ownedFormats) ? book.ownedFormats : [];
-      const ownedLabels = owned.map(k => FORMAT_META[k]?.label).filter(Boolean);
-      const hasWeb = Boolean(book.webUrl);
-
-      return `
-        <article class="bg-ivory border border-warmBorder rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-          <div>
-            <!-- Horný riadok: Stav + 4 malé okrúhle ikony formátov (32px) -->
-            <div class="flex items-center justify-between gap-2 mb-3.5">
-              <select
-                onchange="updateBookStatus('${book.id}', this.value)"
-                class="px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none ${getStatusBadgeClass(book.status)}"
-              >
-                <option value="Chcem zohnať" ${book.status === 'Chcem zohnať' ? 'selected' : ''}>Chcem zohnať</option>
-                <option value="Práve čítam" ${book.status === 'Práve čítam' ? 'selected' : ''}>Práve čítam</option>
-                <option value="Prečítané" ${book.status === 'Prečítané' ? 'selected' : ''}>Prečítané</option>
-              </select>
-
-              ${renderCircularFormatBadges(book)}
-            </div>
-
-            <!-- Obálka + základné informácie -->
-            <div class="grid grid-cols-[118px_1fr] gap-3.5 items-start">
-              <div class="space-y-1.5">
-                ${renderCoverArtwork(book, 'h-40')}
-                <button onclick="openCoverModal('${book.id}')" class="w-full py-1 px-2 rounded-lg bg-parchment hover:bg-goldLight/60 border border-warmBorder text-[11px] font-semibold text-ink transition cursor-pointer">
-                  Obálka
-                </button>
-                <div class="grid grid-cols-3 gap-1 text-center">
-                  <a href="${links.martinus}" target="_blank" rel="noopener noreferrer" title="Hľadať na Martinus.sk" class="py-0.5 px-1 rounded bg-parchment hover:bg-goldLight/60 border border-warmBorder text-[10px] font-medium text-burgundy transition">
-                    Martinus
-                  </a>
-                  <a href="${links.databaze}" target="_blank" rel="noopener noreferrer" title="Hľadať na Databáze knih" class="py-0.5 px-1 rounded bg-parchment hover:bg-goldLight/60 border border-warmBorder text-[10px] font-medium text-burgundy transition">
-                    Databáze
-                  </a>
-                  <a href="${links.google}" target="_blank" rel="noopener noreferrer" title="Hľadať obálku na Google" class="py-0.5 px-1 rounded bg-parchment hover:bg-goldLight/60 border border-warmBorder text-[10px] font-medium text-burgundy transition">
-                    Google ↗
-                  </a>
-                </div>
-              </div>
-
-              <div class="min-w-0">
-                <p class="text-xs font-bold uppercase tracking-wide text-burgundy line-clamp-2">${escapeHtml(book.author)}</p>
-                <h3 onclick="openDetailModal('${book.id}')" class="font-literary font-bold text-base sm:text-lg text-ink leading-snug hover:text-burgundy cursor-pointer transition mt-0.5 line-clamp-3">
-                  ${escapeHtml(book.title)}
-                </h3>
-                ${book.originalTitle ? `<p class="text-[11px] text-muted/80 italic mt-0.5 line-clamp-1">${escapeHtml(book.originalTitle)}</p>` : ''}
-
-                <!-- Odznaky vlastnených formátov -->
-                <div class="mt-2.5 flex flex-wrap gap-1">
-                  ${ownedLabels.length > 0
-                    ? ownedLabels.map(lbl => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-goldLight/80 text-ink border border-gold/30">${lbl}</span>`).join('')
-                    : `<span class="px-2 py-0.5 rounded-full text-[10px] text-muted bg-parchment border border-warmBorder">Bez formátu</span>`
-                  }
-                </div>
-
-                ${hasWeb ? `
-                  <div class="mt-2 flex items-center gap-1.5">
-                    <a href="${escapeHtml(book.webUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-semibold transition">
-                      <span>Čítať na webe ↗</span>
-                    </a>
-                    <button type="button" onclick="openWebReadModal('${book.id}')" title="Upraviť webový odkaz" class="p-1 rounded-lg text-sky-700 hover:bg-sky-50 text-[11px] cursor-pointer">✎</button>
-                  </div>
-                ` : ''}
-              </div>
-            </div>
-
-            <!-- Stručná charakteristika -->
-            <p class="text-xs text-muted leading-relaxed mt-3.5 line-clamp-3">
-              ${escapeHtml(book.summary || '')}
-            </p>
-          </div>
-
-          <!-- Spodná sekcia: Pokrok čítania (%) a cena jednotlivej knihy -->
-          <div class="mt-4 pt-3.5 border-t border-warmBorder/80 space-y-3">
-            <div class="bg-parchment/90 border border-warmBorder rounded-xl p-2.5">
-              <div class="flex items-center justify-between text-xs mb-1.5">
-                <span class="font-medium text-muted">Prečítané strany:</span>
-                <span class="font-bold text-burgundy">${pct} %</span>
-              </div>
-              <div class="w-full h-2 bg-warmBorder/70 rounded-full overflow-hidden mb-2">
-                <div class="h-full bg-burgundy transition-all duration-300 rounded-full" style="width: ${pct}%"></div>
-              </div>
-              <div class="flex items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1 text-xs">
-                  <input
-                    type="number"
-                    min="0"
-                    max="${book.totalPages}"
-                    value="${book.currentPage}"
-                    onchange="updateBookPage('${book.id}', this.value)"
-                    aria-label="Prečítaná strana"
-                    class="w-14 px-2 py-1 rounded-lg bg-ivory border border-warmBorder text-center font-semibold text-ink focus:outline-none focus:border-burgundy"
-                  />
-                  <span class="text-muted">/ ${book.totalPages} s.</span>
-                </div>
-                <div class="flex items-center gap-1">
-                  <button onclick="incrementBookPage('${book.id}', 1)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-goldLight border border-warmBorder text-xs font-semibold text-ink cursor-pointer">+1</button>
-                  <button onclick="incrementBookPage('${book.id}', 10)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-goldLight border border-warmBorder text-xs font-semibold text-ink cursor-pointer">+10</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                ${book.price ? `
-                  <a href="${escapeHtml(book.storeUrl || '#')}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-goldLight/70 hover:bg-goldLight text-ink border border-gold/40 text-xs font-semibold transition">
-                    <span>${escapeHtml(book.price)}</span>
-                    ${book.store ? `<span class="text-muted font-normal">(${escapeHtml(book.store)})</span>` : ''}
-                    <span>↗</span>
-                  </a>
-                ` : (hasWeb ? `
-                  <a href="${escapeHtml(book.webUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">
-                    <span>Online verzia ↗</span>
-                  </a>
-                ` : `<span class="text-xs text-muted">Bez ceny</span>`)}
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <button onclick="openDetailModal('${book.id}')" class="px-3 py-1.5 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold transition cursor-pointer">
-                  Poznámky
-                </button>
-                <button onclick="openEditModal('${book.id}')" title="Upraviť knihu" class="p-1.5 rounded-xl bg-parchment hover:bg-warmBorder/60 border border-warmBorder text-ink transition cursor-pointer">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderCompactCard(book) {
-      const pct = getReadingPercent(book);
-      return `
-        <article class="bg-ivory border border-warmBorder rounded-2xl p-3 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-1 mb-2">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(book.status)}">${pct} %</span>
-              <span class="text-[10px] text-muted font-medium">${book.totalPages} s.</span>
-            </div>
-            <div onclick="openDetailModal('${book.id}')" class="cursor-pointer">
-              ${renderCoverArtwork(book, 'h-44')}
-              <p class="text-[10px] font-bold uppercase tracking-wide text-burgundy line-clamp-1 mt-2">${escapeHtml(book.author)}</p>
-              <h3 class="font-literary font-bold text-xs sm:text-sm text-ink line-clamp-2 hover:text-burgundy">${escapeHtml(book.title)}</h3>
-            </div>
-            <div class="mt-2.5 flex justify-center">
-              ${renderCircularFormatBadges(book)}
-            </div>
-          </div>
-          <div class="mt-2.5 pt-2 border-t border-warmBorder/70 flex items-center justify-between text-xs">
-            <span class="font-semibold text-ink">${escapeHtml(book.price || (book.webUrl ? 'Online' : '—'))}</span>
-            <button onclick="openEditModal('${book.id}')" class="text-burgundy hover:underline font-medium cursor-pointer">Upraviť</button>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderTableView(list) {
-      return `
-        <div class="bg-ivory border border-warmBorder rounded-2xl overflow-hidden shadow-sm">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-parchment border-b border-warmBorder text-xs uppercase tracking-wider text-muted">
-                  <th class="py-3 px-4">Autor / Názov diela</th>
-                  <th class="py-3 px-3">Formáty (Pevná / EPUB / PDF / Internet)</th>
-                  <th class="py-3 px-3">Stav</th>
-                  <th class="py-3 px-3">Pokrok (%)</th>
-                  <th class="py-3 px-3">Cena / Zdroj</th>
-                  <th class="py-3 px-4 text-right">Akcie</th>
+  if (currentView === 'table') {
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Autor</th>
+              <th>Názov knihy</th>
+              <th>Stav</th>
+              <th>Pokrok</th>
+              <th>Cena</th>
+              <th>Akcie</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(b => {
+              const st = statusLabel(b.status);
+              const pct = getPercent(b);
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(b.author)}</strong></td>
+                  <td>${escapeHtml(b.title)}</td>
+                  <td><span class="status-badge ${st.cls}">${st.text}</span></td>
+                  <td>${b.currentPage} / ${b.totalPages} s. (<strong>${pct}%</strong>)</td>
+                  <td>${escapeHtml(b.price || '—')}</td>
+                  <td>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button class="btn-sm" onclick="openNotes('${b.id}')">Poznámky</button>
+                      <button class="btn-sm" onclick="openFormModal('${b.id}')">Upraviť</button>
+                      ${b.webUrl ? `<a class="btn btn-sm" href="${escapeHtml(b.webUrl)}" target="_blank" rel="noopener">Web ↗</a>` : ''}
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody class="divide-y divide-warmBorder/70">
-                ${list.map(book => {
-                  const pct = getReadingPercent(book);
-                  return `
-                    <tr class="hover:bg-parchment/50 transition">
-                      <td class="py-3 px-4">
-                        <div class="text-xs font-bold uppercase tracking-wide text-burgundy">${escapeHtml(book.author)}</div>
-                        <div class="font-literary font-bold text-ink hover:text-burgundy cursor-pointer" onclick="openDetailModal('${book.id}')">${escapeHtml(book.title)}</div>
-                      </td>
-                      <td class="py-3 px-3">
-                        ${renderCircularFormatBadges(book)}
-                      </td>
-                      <td class="py-3 px-3">
-                        <select onchange="updateBookStatus('${book.id}', this.value)" class="px-2 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeClass(book.status)}">
-                          <option value="Chcem zohnať" ${book.status === 'Chcem zohnať' ? 'selected' : ''}>Chcem zohnať</option>
-                          <option value="Práve čítam" ${book.status === 'Práve čítam' ? 'selected' : ''}>Práve čítam</option>
-                          <option value="Prečítané" ${book.status === 'Prečítané' ? 'selected' : ''}>Prečítané</option>
-                        </select>
-                      </td>
-                      <td class="py-3 px-3">
-                        <div class="flex items-center gap-2">
-                          <input type="number" min="0" max="${book.totalPages}" value="${book.currentPage}" onchange="updateBookPage('${book.id}', this.value)" class="w-14 px-1.5 py-1 rounded-lg bg-parchment border border-warmBorder text-xs text-center font-semibold" />
-                          <span class="text-xs text-muted">/ ${book.totalPages} s. (<strong class="text-burgundy">${pct} %</strong>)</span>
-                        </div>
-                      </td>
-                      <td class="py-3 px-3 text-xs font-semibold">
-                        ${book.price
-                          ? `<a href="${escapeHtml(book.storeUrl || '#')}" target="_blank" rel="noopener noreferrer" class="text-ink hover:text-burgundy underline">${escapeHtml(book.price)}</a>`
-                          : (book.webUrl ? `<a href="${escapeHtml(book.webUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:underline">Online ↗</a>` : '—')}
-                      </td>
-                      <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-                        <button onclick="openDetailModal('${book.id}')" class="px-2.5 py-1 rounded-lg bg-burgundy text-ivory text-xs font-medium cursor-pointer">Detail</button>
-                        <button onclick="openEditModal('${book.id}')" class="px-2.5 py-1 rounded-lg bg-parchment border border-warmBorder text-ink text-xs font-medium cursor-pointer">Upraviť</button>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
+
+  const gridClass = currentView === 'compact' ? 'books-grid compact' : 'books-grid';
+  container.innerHTML = `<div class="${gridClass}">` + list.map(b => {
+    const st = statusLabel(b.status);
+    const pct = getPercent(b);
+    const f = b.formats || {};
+    const googleImgUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(b.title + ' ' + b.author + ' kniha')}`;
+
+    return `
+      <article class="book-card">
+        <div class="card-top">
+          <div class="cover-wrap">
+            <div class="book-cover">
+              ${b.cover ? `<img src="${escapeHtml(b.cover)}" alt="${escapeHtml(b.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />` : ''}
+              <div class="cover-fallback" style="${b.cover ? 'display:none;' : ''}">${escapeHtml(b.title)}</div>
+            </div>
+            <div class="cover-links">
+              <button class="btn-sm" onclick="changeCoverPrompt('${b.id}')" title="Vložiť URL obrázka obálky">Obálka</button>
+              <a class="btn btn-sm" href="${googleImgUrl}" target="_blank" rel="noopener" title="Nájsť obálku na Google">Google</a>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="badge-row">
+              <span class="status-badge ${st.cls}">${st.text}</span>
+            </div>
+            <div class="book-author">${escapeHtml(b.author)}</div>
+            <h3 class="book-title">${escapeHtml(b.title)}</h3>
+            <div class="book-orig">${escapeHtml(b.orig)}</div>
+            <div class="format-circles">
+              <button type="button" class="fmt-btn ${f.hardcover ? 'active' : ''}" onclick="toggleFormat('${b.id}','hardcover')" title="Pevná verzia">PV</button>
+              <button type="button" class="fmt-btn ${f.epub ? 'active' : ''}" onclick="toggleFormat('${b.id}','epub')" title="EPUB">EPUB</button>
+              <button type="button" class="fmt-btn ${f.pdf ? 'active' : ''}" onclick="toggleFormat('${b.id}','pdf')" title="PDF">PDF</button>
+              <button type="button" class="fmt-btn ${f.web ? 'web-active' : ''}" onclick="handleWebIcon('${b.id}')" title="Internetový prehliadač">🌐</button>
+            </div>
           </div>
         </div>
-      `;
-    }
 
-    function openDetailModal(bookId) {
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
-
-      const pct = getReadingPercent(book);
-      const links = getLibrarySearchLinks(book);
-      document.getElementById('detail-genre').textContent = book.genre || 'Literatúra';
-      document.getElementById('detail-title').textContent = book.title;
-      document.getElementById('detail-author').textContent = `${book.author}${book.originalTitle ? ' • ' + book.originalTitle : ''}`;
-
-      const owned = Array.isArray(book.ownedFormats) ? book.ownedFormats : [];
-      const ownedLabels = owned.map(k => FORMAT_META[k]?.label).filter(Boolean);
-
-      document.getElementById('detail-body').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-5 items-start">
+        <div class="card-body">
           <div>
-            ${renderCoverArtwork(book, 'h-52')}
-            <div class="mt-2 grid grid-cols-3 gap-1 text-center">
-              <a href="${links.martinus}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-1 rounded-lg bg-parchment border border-warmBorder text-[10px] font-medium text-burgundy hover:bg-goldLight/50 transition">
-                Martinus ↗
-              </a>
-              <a href="${links.databaze}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-1 rounded-lg bg-parchment border border-warmBorder text-[10px] font-medium text-burgundy hover:bg-goldLight/50 transition">
-                Databáze ↗
-              </a>
-              <a href="${links.google}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-1 rounded-lg bg-parchment border border-warmBorder text-[10px] font-medium text-burgundy hover:bg-goldLight/50 transition">
-                Google ↗
-              </a>
+            <div class="progress-header">
+              <span>Prečítané strany</span>
+              <span class="progress-pct">${pct} %</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="page-inputs">
+              <input type="number" min="0" max="${b.totalPages}" value="${b.currentPage}" oninput="updatePage('${b.id}', this.value)" />
+              <span>/ ${b.totalPages} s.</span>
+              <button type="button" class="btn-sm" onclick="stepPage('${b.id}', 1)">+1</button>
+              <button type="button" class="btn-sm" onclick="stepPage('${b.id}', 10)">+10</button>
             </div>
           </div>
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeClass(book.status)}">${book.status}</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-parchment border border-warmBorder">Pokrok: ${book.currentPage} / ${book.totalPages} strán (${pct} %)</span>
-              ${book.price ? `<a href="${escapeHtml(book.storeUrl || '#')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full text-xs font-semibold bg-goldLight text-ink border border-gold/40">Cena: ${escapeHtml(book.price)} ${book.store ? '(' + escapeHtml(book.store) + ')' : ''} ↗</a>` : ''}
-            </div>
+          ${currentView === 'grid' ? `<p class="book-summary">${escapeHtml(b.notes)}</p>` : ''}
+        </div>
 
-            <div class="bg-parchment border border-warmBorder rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-ink">Formáty v knižnici:</span>
-              <div class="flex items-center gap-2">
-                ${renderCircularFormatBadges(book)}
-                <span class="text-xs text-muted ml-1">${ownedLabels.length ? ownedLabels.join(', ') : 'Zatiaľ žiadny'}</span>
-              </div>
-            </div>
-
-            ${book.webUrl ? `
-              <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-sky-900">Dostupné na čítanie v internetovom prehliadači:</span>
-                <a href="${escapeHtml(book.webUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 transition">
-                  Otvoriť knihu online ↗
-                </a>
-              </div>
-            ` : ''}
-
-            <div>
-              <h4 class="text-xs uppercase tracking-wider font-bold text-muted mb-1">Stručná charakteristika</h4>
-              <p class="text-sm text-ink leading-relaxed">${escapeHtml(book.summary || 'Bez popisu.')}</p>
-            </div>
+        <div class="card-footer">
+          <span class="price-tag">${escapeHtml(b.price || '')}</span>
+          <div class="footer-btns">
+            <button class="btn-sm" onclick="openNotes('${b.id}')">Poznámky</button>
+            <button class="btn-sm" onclick="openFormModal('${b.id}')">Upraviť</button>
+            ${b.buyUrl ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(b.buyUrl)}" target="_blank" rel="noopener">Kúpiť ↗</a>` : ''}
           </div>
         </div>
+      </article>
+    `;
+  }).join('') + `</div>`;
+}
 
-        <div class="bg-parchment/80 border border-warmBorder rounded-xl p-4">
-          <h4 class="text-xs uppercase tracking-wider font-bold text-burgundy mb-2">Študijné poznámky a rozbor diela</h4>
-          <div class="whitespace-pre-line text-sm text-ink leading-relaxed">${escapeHtml(book.notes || 'Zatiaľ neboli pridané žiadne podrobné poznámky.')}</div>
-        </div>
-      `;
+function setView(view) {
+  currentView = view;
+  document.getElementById('btnGrid').classList.toggle('active', view === 'grid');
+  document.getElementById('btnCompact').classList.toggle('active', view === 'compact');
+  document.getElementById('btnTable').classList.toggle('active', view === 'table');
+  render();
+}
 
-      document.getElementById('detail-edit-btn').onclick = () => {
-        closeDetailModal();
-        openEditModal(book.id);
-      };
+function updatePage(id, val) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  const num = Math.max(0, Math.min(Number(b.totalPages) || 1, Number(val) || 0));
+  b.currentPage = num;
+  if (num >= b.totalPages) b.status = 'done';
+  else if (num > 0 && b.status === 'want') b.status = 'reading';
+  saveToStorage();
+  render();
+}
 
-      document.getElementById('detail-modal').classList.remove('hidden');
-    }
+function stepPage(id, delta) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  updatePage(id, (Number(b.currentPage) || 0) + delta);
+}
 
-    function closeDetailModal() {
-      document.getElementById('detail-modal').classList.add('hidden');
-    }
+function toggleFormat(id, key) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  b.formats = b.formats || {};
+  b.formats[key] = !b.formats[key];
+  saveToStorage();
+  render();
+}
 
-    function openAddModal() {
-      document.getElementById('edit-modal-heading').textContent = 'Pridať novú knihu';
-      document.getElementById('form-id').value = '';
-      document.getElementById('form-title').value = '';
-      document.getElementById('form-author').value = '';
-      document.getElementById('form-original').value = '';
-      document.getElementById('form-genre').value = '';
-      document.getElementById('form-lang').value = 'sk';
-      document.getElementById('form-status').value = 'Chcem zohnať';
-      document.getElementById('form-current-page').value = 0;
-      document.getElementById('form-total-pages').value = 250;
-      document.getElementById('form-price').value = '';
-      document.getElementById('form-store').value = 'Martinus.sk';
-      document.getElementById('form-store-url').value = 'https://www.martinus.sk';
-      document.getElementById('form-web-url').value = '';
-      document.getElementById('form-cover-url').value = '';
-      document.getElementById('form-summary').value = '';
-      document.getElementById('form-notes').value = '';
+function handleWebIcon(id) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  if (b.webUrl) {
+    window.open(b.webUrl, '_blank', 'noopener');
+    return;
+  }
+  const url = prompt('Zadajte webovú adresu (URL) knihy na čítanie v prehliadači:');
+  if (url && url.trim()) {
+    b.webUrl = url.trim();
+    b.formats = b.formats || {};
+    b.formats.web = true;
+    saveToStorage();
+    render();
+    window.open(b.webUrl, '_blank', 'noopener');
+  }
+}
 
-      document.getElementById('fmt-kniha').checked = false;
-      document.getElementById('fmt-epub').checked = false;
-      document.getElementById('fmt-pdf').checked = false;
-      document.getElementById('fmt-web').checked = false;
+function changeCoverPrompt(id) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  const url = prompt('Vložte priamu adresu obrázka obálky (.jpg, .png, .webp):', b.cover || '');
+  if (url !== null) {
+    b.cover = url.trim();
+    saveToStorage();
+    render();
+  }
+}
 
-      document.getElementById('form-delete-btn').classList.add('hidden');
-      document.getElementById('edit-modal').classList.remove('hidden');
-    }
+function openNotes(id) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('nmAuthor').textContent = b.author;
+  document.getElementById('nmTitle').textContent = b.title;
+  document.getElementById('nmOrig').textContent = b.orig || '';
+  document.getElementById('nmBody').textContent = b.notes || 'Bez poznámok.';
+  document.getElementById('notesModal').classList.add('open');
+}
 
-    function openEditModal(bookId) {
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
+function openFormModal(id) {
+  const form = document.getElementById('bookForm');
+  form.reset();
+  if (id) {
+    const b = books.find(x => x.id === id);
+    if (!b) return;
+    document.getElementById('fmHeading').textContent = 'Upraviť knihu';
+    document.getElementById('fId').value = b.id;
+    document.getElementById('fAuthor').value = b.author;
+    document.getElementById('fTitle').value = b.title;
+    document.getElementById('fOrig').value = b.orig || '';
+    document.getElementById('fStatus').value = b.status || 'want';
+    document.getElementById('fCurrentPage').value = b.currentPage || 0;
+    document.getElementById('fTotalPages').value = b.totalPages || 250;
+    document.getElementById('fPrice').value = b.price || '';
+    document.getElementById('fBuyUrl').value = b.buyUrl || '';
+    document.getElementById('fWebUrl').value = b.webUrl || '';
+    document.getElementById('fCover').value = b.cover || '';
+    document.getElementById('fFmtHard').checked = !!(b.formats && b.formats.hardcover);
+    document.getElementById('fFmtEpub').checked = !!(b.formats && b.formats.epub);
+    document.getElementById('fFmtPdf').checked = !!(b.formats && b.formats.pdf);
+    document.getElementById('fFmtWeb').checked = !!(b.formats && b.formats.web);
+    document.getElementById('fNotes').value = b.notes || '';
+    document.getElementById('btnDeleteBook').style.display = 'inline-flex';
+  } else {
+    document.getElementById('fmHeading').textContent = 'Pridať novú knihu';
+    document.getElementById('fId').value = '';
+    document.getElementById('btnDeleteBook').style.display = 'none';
+  }
+  document.getElementById('formModal').classList.add('open');
+}
 
-      const links = getLibrarySearchLinks(book);
-      document.getElementById('edit-modal-heading').textContent = 'Upraviť knihu';
-      document.getElementById('form-id').value = book.id;
-      document.getElementById('form-title').value = book.title;
-      document.getElementById('form-author').value = book.author;
-      document.getElementById('form-original').value = book.originalTitle || '';
-      document.getElementById('form-genre').value = book.genre || '';
-      document.getElementById('form-lang').value = book.lang || 'sk';
-      document.getElementById('form-status').value = book.status;
-      document.getElementById('form-current-page').value = book.currentPage || 0;
-      document.getElementById('form-total-pages').value = book.totalPages || 200;
-      document.getElementById('form-price').value = book.price || '';
-      document.getElementById('form-store').value = book.store || '';
-      document.getElementById('form-store-url').value = book.storeUrl || '';
-      document.getElementById('form-web-url').value = book.webUrl || '';
-      document.getElementById('form-cover-url').value = book.customCover || '';
-      document.getElementById('form-summary').value = book.summary || '';
-      document.getElementById('form-notes').value = book.notes || '';
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
 
-      const owned = book.ownedFormats || [];
-      document.getElementById('fmt-kniha').checked = owned.includes('kniha');
-      document.getElementById('fmt-epub').checked = owned.includes('epub');
-      document.getElementById('fmt-pdf').checked = owned.includes('pdf');
-      document.getElementById('fmt-web').checked = owned.includes('web') || Boolean(book.webUrl);
+function saveBook(e) {
+  e.preventDefault();
+  const id = document.getElementById('fId').value;
+  const webUrl = document.getElementById('fWebUrl').value.trim();
+  const item = {
+    id: id || 'book-' + Date.now(),
+    author: document.getElementById('fAuthor').value.trim(),
+    title: document.getElementById('fTitle').value.trim(),
+    orig: document.getElementById('fOrig').value.trim(),
+    status: document.getElementById('fStatus').value,
+    currentPage: Number(document.getElementById('fCurrentPage').value) || 0,
+    totalPages: Math.max(1, Number(document.getElementById('fTotalPages').value) || 250),
+    price: document.getElementById('fPrice').value.trim(),
+    buyUrl: document.getElementById('fBuyUrl').value.trim(),
+    webUrl: webUrl,
+    cover: document.getElementById('fCover').value.trim(),
+    formats: {
+      hardcover: document.getElementById('fFmtHard').checked,
+      epub: document.getElementById('fFmtEpub').checked,
+      pdf: document.getElementById('fFmtPdf').checked,
+      web: document.getElementById('fFmtWeb').checked || Boolean(webUrl)
+    },
+    notes: document.getElementById('fNotes').value.trim()
+  };
 
-      document.getElementById('form-martinus-link').href = links.martinus;
-      document.getElementById('form-databaze-link').href = links.databaze;
-      document.getElementById('form-google-link').href = links.google;
+  if (id) {
+    const idx = books.findIndex(x => x.id === id);
+    if (idx !== -1) books[idx] = item;
+  } else {
+    books.push(item);
+  }
+  saveToStorage();
+  closeModal('formModal');
+  render();
+}
 
-      document.getElementById('form-delete-btn').classList.remove('hidden');
-      document.getElementById('edit-modal').classList.remove('hidden');
-    }
+function deleteCurrentBook() {
+  const id = document.getElementById('fId').value;
+  if (!id) return;
+  if (!confirm('Naozaj chcete vymazať túto knihu zo zoznamu?')) return;
+  books = books.filter(x => x.id !== id);
+  saveToStorage();
+  closeModal('formModal');
+  render();
+}
 
-    function closeEditModal() {
-      document.getElementById('edit-modal').classList.add('hidden');
-    }
+function resetLibrary() {
+  if (!confirm('Obnoviť všetkých 31 kníh zo základného katalógu?')) return;
+  books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+  saveToStorage();
+  render();
+}
 
-    function handleCoverFileUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById('form-cover-url').value = e.target.result;
-        showToast('Obrázok obálky bol načítaný a zostane chránený.');
-      };
-      reader.readAsDataURL(file);
-    }
+function downloadHtml() {
+  const docClone = document.documentElement.cloneNode(true);
+  const scripts = docClone.querySelectorAll('script');
+  const mainScript = scripts[scripts.length - 1];
+  if (mainScript) {
+    mainScript.textContent = mainScript.textContent.replace(
+      /const DEFAULT_BOOKS = \[[\s\S]*?\];/,
+      'const DEFAULT_BOOKS = ' + JSON.stringify(books, null, 2) + ';'
+    );
+  }
+  const blob = new Blob(['<!DOCTYPE html>\n' + docClone.outerHTML], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
-    function clearCustomCover() {
-      document.getElementById('form-cover-url').value = '';
-      showToast('Vlastná obálka vymazaná – načíta sa obálka z knižníc.');
-    }
-
-    async function saveBookForm(event) {
-      event.preventDefault();
-      const id = document.getElementById('form-id').value;
-      const title = document.getElementById('form-title').value.trim();
-      const author = document.getElementById('form-author').value.trim();
-      const totalPages = Math.max(1, parseInt(document.getElementById('form-total-pages').value, 10) || 1);
-      const currentPage = Math.min(totalPages, Math.max(0, parseInt(document.getElementById('form-current-page').value, 10) || 0));
-      const webUrl = document.getElementById('form-web-url').value.trim();
-
-      const ownedFormats = [];
-      if (document.getElementById('fmt-kniha').checked) ownedFormats.push('kniha');
-      if (document.getElementById('fmt-epub').checked) ownedFormats.push('epub');
-      if (document.getElementById('fmt-pdf').checked) ownedFormats.push('pdf');
-      if (document.getElementById('fmt-web').checked || webUrl) {
-        if (!ownedFormats.includes('web')) ownedFormats.push('web');
-      }
-
-      const rawCover = document.getElementById('form-cover-url').value.trim();
-      if (rawCover.includes('share.google')) {
-        showToast('Odkaz share.google nie je priamy obrázok. Použite „Kopírovať adresu obrázka“.');
-        return;
-      }
-
-      const bookData = {
-        title,
-        author,
-        originalTitle: document.getElementById('form-original').value.trim(),
-        genre: document.getElementById('form-genre').value.trim(),
-        lang: document.getElementById('form-lang').value,
-        status: document.getElementById('form-status').value,
-        currentPage,
-        totalPages,
-        price: document.getElementById('form-price').value.trim(),
-        store: document.getElementById('form-store').value.trim(),
-        storeUrl: document.getElementById('form-store-url').value.trim(),
-        ownedFormats,
-        webUrl,
-        customCover: rawCover,
-        summary: document.getElementById('form-summary').value.trim(),
-        notes: document.getElementById('form-notes').value.trim()
-      };
-
-      let targetBook;
-      if (id) {
-        const idx = books.findIndex(b => b.id === id);
-        if (idx !== -1) {
-          books[idx] = { ...books[idx], ...bookData };
-          targetBook = books[idx];
-        }
-      } else {
-        targetBook = {
-          id: 'book-' + Date.now(),
-          isbn: '',
-          publisher: '',
-          fetchedCover: '',
-          ...bookData
-        };
-        books.push(targetBook);
-      }
-
-      saveBooks();
-      closeEditModal();
-      renderBooks();
-      showToast('Kniha bola uložená.');
-
-      if (targetBook && !targetBook.customCover) {
-        await fetchLibraryCoverForBook(targetBook, true);
-      }
-    }
-
-    function deleteCurrentBook() {
-      const id = document.getElementById('form-id').value;
-      if (!id) return;
-      books = books.filter(b => b.id !== id);
-      saveBooks();
-      closeEditModal();
-      renderBooks();
-      showToast('Kniha bola odstránená zo zoznamu.');
-    }
-
-    function openCoverModal(bookId) {
-      const book = books.find(b => b.id === bookId);
-      if (!book) return;
-      activeCoverBookId = bookId;
-      const links = getLibrarySearchLinks(book);
-      document.getElementById('cover-modal-book-title').textContent = `${book.author} — ${book.title}`;
-      document.getElementById('cover-modal-martinus').href = links.martinus;
-      document.getElementById('cover-modal-databaze').href = links.databaze;
-      document.getElementById('cover-modal-google').href = links.google;
-      document.getElementById('quick-cover-url').value = book.customCover || '';
-      document.getElementById('cover-modal').classList.remove('hidden');
-    }
-
-    function closeCoverModal() {
-      document.getElementById('cover-modal').classList.add('hidden');
-      activeCoverBookId = null;
-    }
-
-    function handleQuickCoverFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById('quick-cover-url').value = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveQuickCover() {
-      if (!activeCoverBookId) return;
-      const book = books.find(b => b.id === activeCoverBookId);
-      if (!book) return;
-      const url = document.getElementById('quick-cover-url').value.trim();
-      if (url.includes('share.google')) {
-        showToast('Vložte prosím priamu URL obrázka (nie odkaz share.google).');
-        return;
-      }
-      book.customCover = url;
-      saveBooks();
-      renderBooks();
-      closeCoverModal();
-      showToast('Titulná obálka bola uložená.');
-    }
-
-    function exportJsonBackup() {
-      try {
-        const dataStr = JSON.stringify(books, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `moja-kniznica-zaloha-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
-        showToast('Záloha obálok, strán a odkazov (.json) bola stiahnutá.');
-      } catch (e) {
-        showToast('Export zálohy sa nepodaril.');
-      }
-    }
-
-    function importJsonBackup(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported)) throw new Error('Neplatný formát');
-          books = imported.map(b => ({
-            ...b,
-            ownedFormats: normalizeFormats(b.ownedFormats),
-            webUrl: b.webUrl || b.webReadUrl || ''
-          }));
-          saveBooks();
-          renderBooks();
-          showToast('Záloha bola úspešne obnovená.');
-        } catch (err) {
-          showToast('Chyba pri načítaní zálohy – skontrolujte súbor .json.');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function downloadStandaloneHtml() {
-      try {
-        const serializedBooks = JSON.stringify(books, null, 2);
-        let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const regex = /const DEFAULT_BOOKS = \[[\s\S]*?\];/;
-        if (regex.test(htmlSource)) {
-          htmlSource = htmlSource.replace(regex, `const DEFAULT_BOOKS = ${serializedBooks};`);
-        }
-        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'index.html';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
-        showToast(`Súbor index.html bol stiahnutý so všetkými ${books.length} knihami a obálkami.`);
-      } catch (e) {
-        showToast('Nepodarilo sa vygenerovať súbor index.html.');
-      }
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 3400);
-    }
-
-    window.addEventListener('DOMContentLoaded', initApp);
-  </script>
+loadBooks();
+render();
+</script>
 </body>
 </html>
