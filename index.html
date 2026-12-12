@@ -600,7 +600,7 @@
           <input type="url" id="fBuyUrl" placeholder="https://..." />
         </div>
         <div class="form-group full">
-          <label>Webový odkaz na čítanie online</label>
+          <label>Webový odkaz na čítanie online / PDF</label>
           <input type="url" id="fWebUrl" placeholder="https://..." />
         </div>
         <div class="form-group full">
@@ -633,7 +633,43 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'moja_kniznica_complete_v1';
+const STORAGE_KEY = 'moja_kniznica_complete_v2';
+
+function makeTitlePageSvg(author, title, subtitle) {
+  const esc = s => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  const words = String(title || '').split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    if ((cur + ' ' + w).trim().length <= 16) {
+      cur = (cur + ' ' + w).trim();
+    } else {
+      if (cur) lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  const titleTspans = lines.slice(0, 4).map((line, i) =>
+    `<tspan x="120" dy="${i === 0 ? 0 : 24}">${esc(line)}</tspan>`
+  ).join('');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="350" viewBox="0 0 240 350">
+    <rect width="240" height="350" fill="#F8F2E4"/>
+    <rect x="12" y="12" width="216" height="326" fill="none" stroke="#7A232E" stroke-width="2"/>
+    <rect x="17" y="17" width="206" height="316" fill="none" stroke="#C6A972" stroke-width="1"/>
+    <text x="120" y="54" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="2" fill="#665E54">TITULNÁ STRANA</text>
+    <line x1="56" y1="68" x2="184" y2="68" stroke="#C6A972" stroke-width="1.2"/>
+    <text x="120" y="96" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-weight="700" fill="#7A232E">${esc(author)}</text>
+    <text x="120" y="152" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" fill="#1F1C18">${titleTspans}</text>
+    <line x1="70" y1="264" x2="170" y2="264" stroke="#C6A972" stroke-width="1.2"/>
+    <text x="120" y="290" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11.5" fill="#665E54">${esc(subtitle || '')}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
 
 const DEFAULT_BOOKS = [
   {
@@ -647,7 +683,7 @@ const DEFAULT_BOOKS = [
     price: '11,90 €',
     buyUrl: 'https://www.martinus.sk/?uQ=Velke+oziveni+Boeckh',
     webUrl: '',
-    cover: 'https://covers.openlibrary.org/b/isbn/9780470607701-L.jpg?default=false',
+    cover: makeTitlePageSvg('John Anthony Boeckh', 'Velké oživení', 'The Great Reflation'),
     formats: { hardcover: false, epub: false, pdf: false, web: false },
     notes: 'Analýza dlhových cyklov, inflačných tlakov, menovej politiky centrálnych bánk a ochrany majetku počas ekonomických kríz.'
   },
@@ -667,6 +703,21 @@ const DEFAULT_BOOKS = [
     notes: 'Výklad investičných metód Warrena Buffetta zameraný na analýzu finančných výkazov, konkurenčných výhod a oceňovanie firiem podľa výnosnosti.'
   },
   {
+    id: 'buffett-clark-interpretation',
+    author: 'Mary Buffett, David Clark',
+    title: 'Warren Buffett and the Interpretation of Financial Statements',
+    orig: 'The Search for the Company with a Durable Competitive Advantage (2008)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 224,
+    price: '15,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Buffett+Interpretation+of+Financial+Statements',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781847374400-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Praktický sprievodca čítaním súvahy, výkazu ziskov a strát a cash flow z pohľadu dlhodobej konkurenčnej výhody firmy.'
+  },
+  {
     id: 'campanella-slnecny-stat',
     author: 'Tommaso Campanella',
     title: 'Slnečný štát',
@@ -677,7 +728,7 @@ const DEFAULT_BOOKS = [
     price: '6,50 €',
     buyUrl: 'https://www.martinus.sk/?uQ=Slnecny+stat+Campanella',
     webUrl: '',
-    cover: 'https://covers.openlibrary.org/b/title/Civitas%20solis-L.jpg?default=false',
+    cover: makeTitlePageSvg('Tommaso Campanella', 'Slnečný štát', 'Civitas Solis'),
     formats: { hardcover: false, epub: true, pdf: false, web: false },
     notes: 'Renesančná filozofická utópia o ideálnej obci riadenej múdrosťou, spoločným vlastníctvom, vedou a harmóniou práce.'
   },
@@ -692,7 +743,7 @@ const DEFAULT_BOOKS = [
     price: '13,90 €',
     buyUrl: 'https://www.martinus.sk/?uQ=Investice+do+akcii+Petr+Cermak',
     webUrl: '',
-    cover: 'https://covers.openlibrary.org/b/title/Investice%20do%20akcii-L.jpg?default=false',
+    cover: makeTitlePageSvg('Petr Čermák', 'Investice do akcií', 'Akciové trhy a portfolio'),
     formats: { hardcover: false, epub: false, pdf: true, web: false },
     notes: 'Praktický prehľad fungovania akciových trhov, dividend, burzových indexov, psychológie investorov a dlhodobého budovania majetku.'
   },
@@ -707,7 +758,7 @@ const DEFAULT_BOOKS = [
     price: '12,90 €',
     buyUrl: 'https://www.martinus.sk/?uQ=Rentierske+minimum+Jiri+Cimpel',
     webUrl: '',
-    cover: 'https://covers.openlibrary.org/b/title/Rentierske%20minimum-L.jpg?default=false',
+    cover: makeTitlePageSvg('Jiří Cimpel', 'Rentierske minimum', 'Finančná nezávislosť'),
     formats: { hardcover: false, epub: false, pdf: true, web: false },
     notes: 'Sprievodca finančnou nezávislosťou, výpočtom potrebného majetku na rentu, čerpaním z portfólia a dlhodobou udržateľnosťou.'
   },
@@ -740,6 +791,21 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/isbn/9781594201929-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: false, web: false },
     notes: 'Finančné dejiny sveta od starovekej Mezopotámie cez vznik bánk, dlhopisov, akciových trhov až po moderné finančné krízy.'
+  },
+  {
+    id: 'fisher-common-stocks',
+    author: 'Philip A. Fisher',
+    title: 'Common Stocks and Uncommon Profits',
+    orig: 'Common Stocks and Uncommon Profits (1958)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 292,
+    price: '15,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Common+Stocks+and+Uncommon+Profits+Fisher',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780471445500-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Klasika rastového a kvalitného investovania: metóda „scuttlebutt“ (získavanie informácií v teréne), kvalita manažmentu, výskum a vývoj a dlhodobé držanie skvelých firiem.'
   },
   {
     id: 'gladis-akciove-investice',
@@ -800,6 +866,21 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/title/Penize%20nebo%20zivot-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: true, web: false },
     notes: 'Úvaha o slobode v práci, zmysluplnom podnikaní, vzťahu k peniazom a hľadaní rovnováhy medzi zárobkom a slobodným životom.'
+  },
+  {
+    id: 'knight-risk-uncertainty-profit',
+    author: 'Frank H. Knight',
+    title: 'Risk, Uncertainty and Profit',
+    orig: 'Risk, Uncertainty and Profit (1921)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 381,
+    price: '16,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Risk+Uncertainty+and+Profit+Knight',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780486207170-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Kľúčové ekonomické rozlíšenie medzi merateľným rizikom (s známym rozdelením pravdepodobnosti) a pravou neistotou (uncertainty), ktorá je zdrojom podnikateľského zisku.'
   },
   {
     id: 'huerta-peniaze-banky',
@@ -877,6 +958,36 @@ const DEFAULT_BOOKS = [
     notes: 'Výber najlepších myšlienok, citátov a investičných zásad Warrena Buffetta o hodnotovom investovaní, podnikaní a trpezlivosti.'
   },
   {
+    id: 'lynch-learn-to-earn',
+    author: 'Peter Lynch, John Rothchild',
+    title: 'Learn to Earn',
+    orig: 'Learn to Earn: A Beginner\'s Guide to the Basics of Investing and Business (1995)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 288,
+    price: '14,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Learn+to+Earn+Peter+Lynch',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780684811635-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Zrozumiteľný úvod do histórie obchodu, fungovania firiem, účtovníctva a investovania do akcií od Petera Lyncha.'
+  },
+  {
+    id: 'lynch-one-up-on-wall-street',
+    author: 'Peter Lynch, John Rothchild',
+    title: 'One Up on Wall Street',
+    orig: 'One Up on Wall Street: How to Use What You Already Know to Make Money in the Market (1989)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 304,
+    price: '15,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=One+Up+on+Wall+Street+Peter+Lynch',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780743200400-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Ako všímať si zaujímavé spoločnosti v každodennom živote, triediť akcie (slow growers, stalwarts, fast growers, turnarounds, cyclicals, asset plays) a vyhýbať sa bežným chybám.'
+  },
+  {
     id: 'malkiel-random-walk',
     author: 'Burton G. Malkiel',
     title: 'A Random Walk Down Wall Street',
@@ -905,6 +1016,21 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/isbn/9780446510998-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: false, web: false },
     notes: 'História peňazí, rozdiel medzi skutočnými peniazmi a nekrytou menou a úloha drahých kovov v investičnom portfóliu.'
+  },
+  {
+    id: 'marks-most-important-thing',
+    author: 'Howard Marks',
+    title: 'The Most Important Thing Illuminated: Uncommon Sense for the Thoughtful Investor',
+    orig: 'The Most Important Thing Illuminated (2013)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 288,
+    price: '18,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=The+Most+Important+Thing+Illuminated+Howard+Marks',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780231162845-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Rozšírené vydanie s komentármi Howarda Marksa a ďalších investorov o myslení druhého stupňa, trhových cykloch, riziku, psychológii kyvadla a proticyklickom prístupe.'
   },
   {
     id: 'marx-kapital-1',
@@ -1160,6 +1286,21 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/isbn/9780073511290-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: true, web: false },
     notes: 'Najvplyvnejšia svetová učebnica modernej ekonómie spájajúca mikroekonómiu a makroekonómiu (neoklasická syntéza).'
+  },
+  {
+    id: 'sethi-i-will-teach-you-to-be-rich',
+    author: 'Ramit Sethi',
+    title: 'I Will Teach You to Be Rich',
+    orig: 'I Will Teach You to Be Rich (2009 / 2nd ed. 2019)',
+    status: 'want',
+    currentPage: 0,
+    totalPages: 352,
+    price: '15,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=I+Will+Teach+You+to+Be+Rich+Ramit+Sethi',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781523505784-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: true, web: false },
+    notes: 'Šesťtýždňový program osobných financií: automatizácia bankových účtov, kreditné karty, investovanie, úspory a „rich life“ bez zbytočných obmedzení.'
   },
   {
     id: 'shiller-investicni-horecka',
@@ -1741,7 +1882,7 @@ function deleteCurrentBook() {
 }
 
 function resetLibrary() {
-  if (!confirm('Obnoviť všetkých 48 kníh zo základného katalógu?')) return;
+  if (!confirm('Obnoviť všetkých 55 kníh zo základného katalógu?')) return;
   books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
   saveToStorage();
   render();
