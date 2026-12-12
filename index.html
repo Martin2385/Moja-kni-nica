@@ -122,42 +122,26 @@
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Súhrnný štatistický panel -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-      <div class="bg-ivory border border-warmBorder rounded-2xl p-3.5 shadow-xs">
-        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Celkom kníh</div>
+    <!-- Súhrnný štatistický panel (len počty kníh podľa stavu) -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+      <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
+        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Spolu kníh</div>
         <div id="statTotalBooks" class="mt-1 font-serif-title text-2xl font-bold text-ink">6</div>
       </div>
 
-      <div class="bg-ivory border border-warmBorder rounded-2xl p-3.5 shadow-xs">
-        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Prečítané</div>
-        <div id="statReadBooks" class="mt-1 font-serif-title text-2xl font-bold text-emerald-800">0</div>
-      </div>
-
-      <div class="bg-ivory border border-warmBorder rounded-2xl p-3.5 shadow-xs">
-        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Práve čítam</div>
-        <div id="statReadingBooks" class="mt-1 font-serif-title text-2xl font-bold text-amber-800">0</div>
-      </div>
-
-      <div class="bg-ivory border border-warmBorder rounded-2xl p-3.5 shadow-xs">
+      <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
         <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Chcem zohnať</div>
         <div id="statWishlistBooks" class="mt-1 font-serif-title text-2xl font-bold text-burgundy">6</div>
       </div>
 
-      <div class="bg-ivory border border-warmBorder rounded-2xl p-3.5 shadow-xs">
-        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Celkový pokrok</div>
-        <div class="mt-1 flex items-baseline gap-1.5">
-          <span id="statOverallPercent" class="font-serif-title text-2xl font-bold text-ink">0 %</span>
-          <span id="statPagesFraction" class="text-[11px] text-inkMuted">(0 / 2204 s.)</span>
-        </div>
+      <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
+        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Práve čítam</div>
+        <div id="statReadingBooks" class="mt-1 font-serif-title text-2xl font-bold text-amber-800">0</div>
       </div>
 
-      <div class="bg-ivory border border-warmBorder rounded-2xl p-3.5 shadow-xs">
-        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Odhadovaná cena</div>
-        <div class="mt-1 flex items-baseline gap-1.5">
-          <span id="statWishlistPrice" class="font-serif-title text-2xl font-bold text-burgundy">56,54 €</span>
-        </div>
-        <div class="text-[10px] text-inkMuted mt-0.5">tituly „Chcem zohnať“</div>
+      <div class="bg-ivory border border-warmBorder rounded-2xl p-4 shadow-xs">
+        <div class="text-[11px] uppercase tracking-wider text-inkMuted font-semibold">Prečítané</div>
+        <div id="statReadBooks" class="mt-1 font-serif-title text-2xl font-bold text-emerald-800">0</div>
       </div>
     </section>
 
@@ -335,9 +319,14 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button onclick="resetBookCover()" class="px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/60 border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink transition cursor-pointer">
-            Obnoviť edičnú SK/CZ obálku
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="resetBookCover()" class="px-3 py-2 rounded-xl bg-parchment hover:bg-warmBorder/60 border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink transition cursor-pointer">
+              Znova načítať z Google
+            </button>
+            <a id="coverModalGoogleSearchLink" href="https://www.google.com" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-antiqueGoldLight hover:bg-antiqueGold/25 border border-antiqueGold/40 text-xs font-medium text-ink transition">
+              Nájsť na Google ↗
+            </a>
+          </div>
           <div class="flex items-center gap-2">
             <button onclick="closeModal('coverModal')" class="px-3.5 py-2 rounded-xl border border-warmBorder text-xs font-medium text-inkMuted hover:text-ink cursor-pointer">
               Zrušiť
@@ -775,7 +764,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'moja_kniznica_final_v1';
+    const STORAGE_KEY = 'moja_kniznica_final_v2';
     let books = [];
     let currentView = 'cards';
     let activeNotesBookId = null;
@@ -786,7 +775,7 @@
       loadBooks();
       populateAuthorFilter();
       renderAll();
-      fetchLanguageMatchedCovers();
+      fetchGoogleBookCovers();
     });
 
     function loadBooks() {
@@ -933,22 +922,12 @@
       const total = books.length;
       const readCount = books.filter(b => b.status === 'Prečítané').length;
       const readingCount = books.filter(b => b.status === 'Práve čítam').length;
-      const wishlistBooks = books.filter(b => b.status === 'Chcem zohnať');
-      const wishlistCount = wishlistBooks.length;
-
-      const totalPagesAll = books.reduce((sum, b) => sum + (Number(b.totalPages) || 0), 0);
-      const readPagesAll = books.reduce((sum, b) => sum + Math.min(Number(b.totalPages) || 0, Number(b.currentPage) || 0), 0);
-      const overallPct = totalPagesAll > 0 ? Math.round((readPagesAll / totalPagesAll) * 100) : 0;
-
-      const wishlistCost = wishlistBooks.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
+      const wishlistCount = books.filter(b => b.status === 'Chcem zohnať').length;
 
       document.getElementById('statTotalBooks').textContent = total;
-      document.getElementById('statReadBooks').textContent = readCount;
-      document.getElementById('statReadingBooks').textContent = readingCount;
       document.getElementById('statWishlistBooks').textContent = wishlistCount;
-      document.getElementById('statOverallPercent').textContent = `${overallPct} %`;
-      document.getElementById('statPagesFraction').textContent = `(${readPagesAll} / ${totalPagesAll} s.)`;
-      document.getElementById('statWishlistPrice').textContent = formatEur(wishlistCost);
+      document.getElementById('statReadingBooks').textContent = readingCount;
+      document.getElementById('statReadBooks').textContent = readCount;
     }
 
     function getStatusBadgeClasses(status) {
@@ -995,12 +974,13 @@
           : 'bg-burgundy/95 text-ivory border-antiqueGold/60';
         const coverImgSrc = book.customCover || book.verifiedCoverUrl || '';
         const summaryNote = (book.notes && book.notes[0]) ? book.notes[0].text : '';
+        const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(book.title + ' ' + book.author + ' kniha')}`;
 
         return `
           <article class="bg-ivory border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-book flex flex-col justify-between gap-4 transition hover:border-antiqueGold/70">
             <div class="flex flex-col sm:flex-row gap-5">
 
-              <!-- Ľavý stĺpec: Titulná obálka v jazyku názvu knihy (SK / CZ) -->
+              <!-- Ľavý stĺpec: Titulná obálka z Google Books / edičná obálka v jazyku knihy -->
               <div class="flex flex-col items-center sm:items-start shrink-0">
                 <div class="relative w-32 h-48 sm:w-36 sm:h-52 rounded-r-xl rounded-l-xs overflow-hidden shadow-cover border border-warmBorder book-spine bg-parchment select-none">
                   <span class="absolute top-2 right-2 z-20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${langBadgeClass}">
@@ -1022,134 +1002,104 @@
                   ` : ''}
                 </div>
 
-                <button
-                  onclick="openCoverModal('${book.id}')"
-                  class="mt-2.5 w-32 sm:w-36 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-parchment hover:bg-antiqueGoldLight text-inkMuted hover:text-ink border border-warmBorder text-xs font-medium transition cursor-pointer"
-                >
-                  <svg class="w-3.5 h-3.5 text-antiqueGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  Obálka
-                </button>
-              </div>
-
-              <!-- Pravý stĺpec: Údaje o knihe, pokrok čítania %, cena a študijné poznámky -->
-              <div class="flex-1 min-w-0 flex flex-col justify-between space-y-3.5">
-                <div>
-                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <span class="text-[11px] font-medium text-inkMuted">${escapeHtml(book.genre)}</span>
-                    <select
-                      onchange="updateBookStatus('${book.id}', this.value)"
-                      class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer focus:outline-none ${getStatusBadgeClasses(book.status)}"
-                    >
-                      <option value="Chcem zohnať" ${book.status === 'Chcem zohnať' ? 'selected' : ''}>Chcem zohnať</option>
-                      <option value="Práve čítam" ${book.status === 'Práve čítam' ? 'selected' : ''}>Práve čítam</option>
-                      <option value="Prečítané" ${book.status === 'Prečítané' ? 'selected' : ''}>Prečítané</option>
-                    </select>
-                  </div>
-
-                  <h2 class="font-serif-title text-lg sm:text-xl font-bold text-ink leading-snug">
-                    ${escapeHtml(book.title)}
-                  </h2>
-                  <p class="text-xs sm:text-sm font-medium text-burgundy mt-0.5">${escapeHtml(book.author)}</p>
-                  ${book.originalTitle ? `<p class="text-xs text-inkMuted italic mt-0.5">${escapeHtml(book.originalTitle)}</p>` : ''}
-                </div>
-
-                <!-- Stručný úvod zo študijných poznámok -->
-                <p class="text-xs text-inkMuted leading-relaxed line-clamp-3">
-                  ${escapeHtml(summaryNote)}
-                </p>
-
-                <!-- Živý výpočet percent z prečítaných strán -->
-                <div class="bg-parchment border border-warmBorder rounded-xl p-3 space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">Prečítané strany</span>
-                    <span id="card-pct-${book.id}" class="text-xs font-bold text-burgundy bg-antiqueGoldLight px-2 py-0.5 rounded-md border border-antiqueGold/30">
-                      ${pct} %
-                    </span>
-                  </div>
-
-                  <div class="w-full h-2 bg-warmBorder rounded-full overflow-hidden">
-                    <div id="card-bar-${book.id}" class="h-full bg-burgundy transition-all duration-200" style="width: ${pct}%"></div>
-                  </div>
-
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                    <div class="flex items-center gap-1.5 text-xs">
-                      <input
-                        type="number"
-                        min="0"
-                        max="${book.totalPages}"
-                        value="${book.currentPage}"
-                        oninput="updateBookPages('${book.id}', this.value, null)"
-                        aria-label="Aktuálna strana"
-                        class="w-16 px-2 py-1 rounded-lg bg-ivory border border-warmBorder text-xs font-semibold text-ink focus:outline-none focus:border-burgundy"
-                      />
-                      <span class="text-inkMuted">/</span>
-                      <input
-                        type="number"
-                        min="1"
-                        value="${book.totalPages}"
-                        oninput="updateBookPages('${book.id}', null, this.value)"
-                        aria-label="Celkový počet strán"
-                        class="w-16 px-2 py-1 rounded-lg bg-ivory border border-warmBorder text-xs font-semibold text-ink focus:outline-none focus:border-burgundy"
-                      />
-                      <span class="text-inkMuted">str.</span>
-                    </div>
-
-                    <div class="flex items-center gap-1">
-                      <button onclick="stepBookPage('${book.id}', 1)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-antiqueGoldLight border border-warmBorder text-xs font-semibold text-ink transition cursor-pointer" title="Pridať 1 stranu">+1</button>
-                      <button onclick="stepBookPage('${book.id}', 10)" class="px-2 py-1 rounded-lg bg-ivory hover:bg-antiqueGoldLight border border-warmBorder text-xs font-semibold text-ink transition cursor-pointer" title="Pridať 10 strán">+10</button>
-                    </div>
-                  </div>
+                <div class="mt-2.5 w-32 sm:w-36 flex items-center gap-1.5">
+                  <button
+                    onclick="openCoverModal('${book.id}')"
+                    class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-parchment hover:bg-antiqueGoldLight text-inkMuted hover:text-ink border border-warmBorder text-xs font-medium transition cursor-pointer"
+                    title="Nahrať vlastnú obálku alebo vložiť URL"
+                  >
+                    <svg class="w-3.5 h-3.5 text-antiqueGold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    Obálka
+                  </button>
+                  <a
+                    href="${escapeHtml(googleImagesUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl bg-parchment hover:bg-antiqueGoldLight text-inkMuted hover:text-ink border border-warmBorder text-xs font-medium transition"
+                    title="Nájsť obálku na Google Obrázkoch podľa názvu a autora"
+                  >
+                    Google ↗
+                  </a>
                 </div>
               </div>
-            </div>
+    // Automatické vyhľadávanie obálok z Google Books API podľa názvu a autora (s jazykovým filtrom a fallbackom)
+    async function fetchGoogleBookCovers() {
+      let changed = false;
 
-            <!-- Spodný riadok karty: Overená cena, priame odkazy na obchod/Heureku a Študijné poznámky -->
-            <div class="pt-3 border-t border-warmBorder flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <a
-                  href="${escapeHtml(book.storeUrl)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold transition"
-                >
-                  Kúpiť za ${formatEur(book.price)} →
-                </a>
-                <a
-                  href="${escapeHtml(book.heurekaUrl)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center px-2.5 py-1.5 rounded-xl bg-parchment hover:bg-warmBorder/50 text-ink border border-warmBorder text-xs font-medium transition"
-                  title="Porovnať ceny na Heureka.sk"
-                >
-                  Heureka
-                </a>
-                <button
-                  onclick="openPriceModal('${book.id}')"
-                  class="p-1.5 rounded-xl bg-parchment hover:bg-warmBorder/50 text-inkMuted hover:text-ink border border-warmBorder transition cursor-pointer"
-                  title="Upraviť cenu alebo obchod (${escapeHtml(book.storeName)})"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
-                </button>
-                <span class="text-[10px] text-inkMuted ml-1">Overené ${escapeHtml(book.priceDate || '12. 12. 2026')} (${escapeHtml(book.storeName)})</span>
-              </div>
+      for (const book of books) {
+        if (book.customCover || book.verifiedCoverUrl) continue;
 
-              <button
-                onclick="openNotesModal('${book.id}')"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-antiqueGoldLight hover:bg-antiqueGold/25 text-ink border border-antiqueGold/40 text-xs font-semibold transition cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5 text-burgundy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Študijné poznámky (${(book.notes || []).length})
-              </button>
-            </div>
-          </article>
-        `;
-      }).join('');
+        const lang = (book.lang || 'sk').toLowerCase();
+        const olLang = lang === 'cs' ? 'cze' : 'slo';
+        const authorSurname = (book.author || '').split(/[\s,]+/).filter(Boolean).pop() || book.author;
+        const strictQuery = encodeURIComponent(`intitle:${book.title} inauthor:${authorSurname}`);
+        const broadQuery = encodeURIComponent(`${book.title} ${authorSurname}`);
+
+        try {
+          // 1. Pokus: Google Books API s presným názvom, autorom a jazykom vydania (sk / cs)
+          let foundUrl = await queryGoogleBooksImage(strictQuery, lang);
+
+          // 2. Pokus: Voľnejší dopyt na Google Books API v rovnakom jazyku
+          if (!foundUrl) {
+            foundUrl = await queryGoogleBooksImage(broadQuery, lang);
+          }
+
+          // 3. Pokus: Google Books API bez jazykového obmedzenia (ak slovenský/český záznam v Google nemá priradený jazyk)
+          if (!foundUrl) {
+            foundUrl = await queryGoogleBooksImage(broadQuery, '');
+          }
+
+          // 4. Pokus: Open Library podľa názvu, autora a jazyka vydania
+          if (!foundUrl) {
+            const olRes = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(authorSurname)}&language=${olLang}&limit=4`);
+            if (olRes.ok) {
+              const olData = await olRes.json();
+              if (Array.isArray(olData.docs)) {
+                const match = olData.docs.find(d => d.cover_i);
+                if (match) {
+                  foundUrl = `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg`;
+                }
+              }
+            }
+          }
+
+          if (foundUrl) {
+            book.verifiedCoverUrl = foundUrl;
+            changed = true;
+          }
+        } catch (err) {
+          // Pri offline režime alebo nedostupnosti API zostáva vstavaná edičná SVG obálka v SK/CZ jazyku
+        }
+      }
+
+      if (changed) {
+        saveBooks();
+        renderAll();
+      }
+    }
+
+    async function queryGoogleBooksImage(encodedQuery, langCode) {
+      const langParam = langCode ? `&langRestrict=${encodeURIComponent(langCode)}` : '';
+      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodedQuery}${langParam}&maxResults=5`);
+      if (!res.ok) return '';
+
+      const data = await res.json();
+      if (!Array.isArray(data.items)) return '';
+
+      for (const item of data.items) {
+        const info = item.volumeInfo || {};
+        if (info.imageLinks) {
+          const rawThumb = info.imageLinks.medium || info.imageLinks.small || info.imageLinks.thumbnail || info.imageLinks.smallThumbnail;
+          if (rawThumb) {
+            return rawThumb
+              .replace(/^http:\/\//i, 'https://')
+              .replace('&edge=curl', '');
+          }
+        }
+      }
+      return '';
     }
 
     function renderTable(list) {
@@ -1467,6 +1417,10 @@
       document.getElementById('coverUrlInput').value = book.customCover || '';
       document.getElementById('coverFileInput').value = '';
       document.getElementById('coverUrlWarning').classList.add('hidden');
+      const googleLink = document.getElementById('coverModalGoogleSearchLink');
+      if (googleLink) {
+        googleLink.href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(book.title + ' ' + book.author + ' kniha')}`;
+      }
       document.getElementById('coverModal').classList.remove('hidden');
     }
 
@@ -1538,9 +1492,9 @@
       book.verifiedCoverUrl = '';
       saveBooks();
       renderAll();
-      fetchLanguageMatchedCovers();
+      fetchGoogleBookCovers();
       closeModal('coverModal');
-      showToast('Obnovená obálka v jazyku knihy');
+      showToast('Obálka sa znova načítava z Google Books');
     }
 
     // ==================== MODÁLNE OKNO: ÚPRAVA CENY ====================
@@ -1636,7 +1590,7 @@
       saveBooks();
       populateAuthorFilter();
       renderAll();
-      fetchLanguageMatchedCovers();
+      fetchGoogleBookCovers();
       event.target.reset();
       closeModal('addBookModal');
       showToast(`Kniha „${title}“ bola pridaná`);
