@@ -19,13 +19,15 @@
       --accent: #6E1F28;
       --accent-hover: #53151C;
       --accent-soft: #F9ECEE;
-      --gold: #9A7225;
-      --gold-soft: #FCF6E8;
+      --gold: #B78103;
+      --gold-soft: #FEF7E0;
       --danger: #B42318;
       --danger-soft: #FEF3F2;
       --danger-border: #FECDCA;
       --ok: #1E6B46;
       --ok-soft: #ECFDF3;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
       --shadow: 0 2px 10px rgba(30, 27, 24, 0.05);
       --radius: 12px;
     }
@@ -37,39 +39,39 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 20px 24px;
+      padding: 18px 24px;
       position: sticky;
       top: 0;
       z-index: 20;
     }
 
     .header-inner {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     h1 {
       margin: 0;
       font-family: 'Lora', Georgia, serif;
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .subtitle {
       margin: 2px 0 0;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
@@ -81,10 +83,10 @@
 
     button, .btn-link {
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 500;
       border-radius: 8px;
-      padding: 8px 13px;
+      padding: 7px 12px;
       cursor: pointer;
       border: 1px solid var(--border-strong);
       background: var(--surface);
@@ -92,7 +94,8 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       transition: all 0.15s ease;
     }
 
@@ -124,41 +127,42 @@
     }
 
     main {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 22px 24px 56px;
+      padding: 20px 24px 60px;
     }
 
     .stats-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 13px 15px;
+      padding: 12px 14px;
       cursor: pointer;
       box-shadow: var(--shadow);
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
     .stat-card:hover, .stat-card.active {
       border-color: var(--accent);
+      background: var(--accent-soft);
       transform: translateY(-1px);
     }
 
     .stat-label {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .stat-value {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       color: var(--text);
     }
@@ -167,8 +171,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 20px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -179,14 +183,14 @@
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       flex: 1;
     }
 
     input[type="text"], input[type="number"], select, textarea {
       font-family: inherit;
-      font-size: 0.88rem;
-      padding: 8px 11px;
+      font-size: 0.86rem;
+      padding: 7px 10px;
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       background: var(--surface);
@@ -194,13 +198,13 @@
     }
 
     input[type="text"] {
-      min-width: 220px;
+      min-width: 210px;
       flex: 1;
     }
 
     .view-switch {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .view-switch button.active {
@@ -212,39 +216,48 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
     }
 
     .grid.compact {
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 12px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 11px;
+      position: relative;
     }
 
     .card-top {
       display: flex;
-      gap: 14px;
+      gap: 13px;
+    }
+
+    .cover-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 84px;
+      min-width: 84px;
     }
 
     .cover-box {
-      width: 82px;
-      min-width: 82px;
-      height: 118px;
+      width: 84px;
+      height: 120px;
       border-radius: 7px;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: linear-gradient(145deg, #F7F1E5, #EDE4D3);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -253,7 +266,8 @@
       text-align: center;
       padding: 6px;
       font-family: 'Lora', Georgia, serif;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
+      font-weight: 600;
       color: var(--accent);
     }
 
@@ -264,49 +278,127 @@
       border-radius: 5px;
     }
 
+    .cover-mini-btns {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .cover-mini-btns button, .cover-mini-btns a {
+      flex: 1;
+      padding: 3px 4px;
+      font-size: 0.68rem;
+      border-radius: 5px;
+    }
+
     .card-meta {
       flex: 1;
       min-width: 0;
     }
 
+    .card-meta-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
     .badge {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 999px;
-      margin-bottom: 6px;
     }
 
-    .badge-want { background: var(--gold-soft); color: var(--gold); border: 1px solid #EBD7A6; }
+    .badge-unread { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
     .badge-reading { background: var(--accent-soft); color: var(--accent); border: 1px solid #E7C3C8; }
     .badge-done { background: var(--ok-soft); color: var(--ok); border: 1px solid #ABEFC6; }
 
+    .star-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #B8B0A2;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .star-btn.active {
+      background: var(--gold-soft);
+      border-color: #F3D06B;
+      color: #D97706;
+    }
+
     .book-title {
-      margin: 0 0 4px;
+      margin: 0 0 3px;
       font-family: 'Lora', Georgia, serif;
-      font-size: 1.08rem;
+      font-size: 1.03rem;
       font-weight: 700;
+      line-height: 1.3;
     }
 
     .book-author {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
     .book-price {
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .format-circles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .fmt-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--muted);
+      opacity: 0.52;
+    }
+
+    .fmt-circle:hover {
+      opacity: 0.9;
+    }
+
+    .fmt-circle.active {
+      opacity: 1;
+      background: var(--ok-soft);
+      border-color: #6CE9A6;
+      color: var(--ok);
+      box-shadow: 0 1px 4px rgba(30, 107, 70, 0.18);
+    }
+
+    .fmt-circle.web.active {
+      background: var(--blue-soft);
+      border-color: #93C5FD;
+      color: var(--blue);
     }
 
     .progress-wrap {
       background: var(--surface-alt);
       border-radius: 999px;
-      height: 8px;
+      height: 7px;
       overflow: hidden;
-      margin: 6px 0;
+      margin: 6px 0 0;
     }
 
     .progress-bar {
@@ -319,27 +411,32 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
+      gap: 5px;
+      font-size: 0.8rem;
     }
 
     .progress-controls input[type="number"] {
-      width: 72px;
-      padding: 4px 7px;
-      font-size: 0.82rem;
+      width: 66px;
+      padding: 3px 6px;
+      font-size: 0.8rem;
+    }
+
+    .progress-controls button {
+      padding: 3px 7px;
+      font-size: 0.75rem;
     }
 
     .card-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
     }
 
     .card-actions button, .card-actions a {
-      padding: 6px 10px;
-      font-size: 0.8rem;
+      padding: 5px 9px;
+      font-size: 0.78rem;
     }
 
     table {
@@ -353,10 +450,10 @@
     }
 
     th, td {
-      padding: 11px 13px;
+      padding: 10px 12px;
       text-align: left;
       border-bottom: 1px solid var(--border);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
     }
 
     th {
@@ -371,7 +468,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 50;
     }
 
@@ -388,39 +485,59 @@
       max-height: 90vh;
       overflow-y: auto;
       padding: 22px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
     }
 
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal-header h2 {
       margin: 0;
       font-family: 'Lora', Georgia, serif;
-      font-size: 1.3rem;
+      font-size: 1.28rem;
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 11px;
     }
 
     .form-field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      margin-bottom: 12px;
+      gap: 4px;
+      margin-bottom: 10px;
     }
 
     .form-field label {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .format-checkboxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .format-checkboxes label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
     }
 
     .modal-footer {
@@ -439,17 +556,6 @@
       gap: 8px;
       margin-left: auto;
     }
-
-    .notes-content h4 {
-      margin: 14px 0 6px;
-      font-family: 'Lora', Georgia, serif;
-      color: var(--accent);
-    }
-
-    .notes-content ul {
-      margin: 4px 0 10px 18px;
-      padding: 0;
-    }
   </style>
 </head>
 <body>
@@ -457,7 +563,7 @@
     <div class="header-inner">
       <div>
         <h1>Moja knižnica</h1>
-        <p class="subtitle">Osobný prehľad kníh, prečítaných strán, cien a študijných poznámok</p>
+        <p class="subtitle">Osobný katalóg kníh, formátov, prečítaných strán a poznámok</p>
       </div>
       <div class="header-actions">
         <button class="btn-primary" onclick="openAddModal()">+ Pridať knihu</button>
@@ -472,12 +578,20 @@
 
     <section class="toolbar">
       <div class="filters">
-        <input type="text" id="searchInput" placeholder="Hľadať podľa názvu, autora alebo poznámok..." oninput="render()" />
+        <input type="text" id="searchInput" placeholder="Hľadať podľa autora, názvu alebo poznámky..." oninput="render()" />
         <select id="statusFilter" onchange="render()">
-          <option value="all">Všetky stavy</option>
-          <option value="want">Chcem zohnať</option>
+          <option value="all">Všetky knihy</option>
+          <option value="owned_any">Mám (PV / EPUB / PDF / Web)</option>
+          <option value="unowned">Nemám vôbec</option>
           <option value="reading">Práve čítam</option>
           <option value="done">Prečítané</option>
+          <option value="starred">Zaujímavé (★)</option>
+        </select>
+        <select id="sortSelect" onchange="render()">
+          <option value="author_last">Zoradiť: Autor (A–Z)</option>
+          <option value="title">Zoradiť: Názov knihy (A–Z)</option>
+          <option value="percent">Zoradiť: Pokrok (%)</option>
+          <option value="starred">Zoradiť: Zaujímavé (★)</option>
         </select>
       </div>
       <div class="view-switch">
@@ -495,7 +609,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2 id="bookModalTitle">Upraviť knihu</h2>
-        <button onclick="closeModal('bookModal')">✕</button>
+        <button type="button" onclick="closeModal('bookModal')">✕</button>
       </div>
       <form id="bookForm" onsubmit="saveBook(event)">
         <input type="hidden" id="editBookId" />
@@ -509,9 +623,9 @@
             <input type="text" id="fAuthor" required />
           </div>
           <div class="form-field">
-            <label for="fStatus">Stav</label>
+            <label for="fStatus">Stav čítania</label>
             <select id="fStatus">
-              <option value="want">Chcem zohnať</option>
+              <option value="unread">Nečítané</option>
               <option value="reading">Práve čítam</option>
               <option value="done">Prečítané</option>
             </select>
@@ -522,7 +636,7 @@
           </div>
           <div class="form-field">
             <label for="fTotalPages">Celkový počet strán</label>
-            <input type="number" id="fTotalPages" min="1" value="200" />
+            <input type="number" id="fTotalPages" min="1" value="250" />
           </div>
           <div class="form-field">
             <label for="fPrice">Cena (€)</label>
@@ -539,13 +653,32 @@
         </div>
 
         <div class="form-field">
-          <label for="fCoverUrl">Priama URL obálky (voliteľné)</label>
-          <input type="text" id="fCoverUrl" placeholder="https://... (.jpg, .png, .webp)" />
+          <label>Formáty, ktoré mám</label>
+          <div class="format-checkboxes">
+            <label><input type="checkbox" id="fHardcover" /> Pevná verzia (PV)</label>
+            <label><input type="checkbox" id="fEpub" /> EPUB</label>
+            <label><input type="checkbox" id="fPdf" /> PDF</label>
+            <label><input type="checkbox" id="fWeb" /> Internet / Prehliadač (🌐)</label>
+            <label><input type="checkbox" id="fStarred" /> Zaujímavá kniha (★)</label>
+          </div>
         </div>
 
         <div class="form-field">
-          <label for="fSummary">Stručný prehľad / poznámka</label>
-          <textarea id="fSummary" rows="4"></textarea>
+          <label for="fWebUrl">Webový odkaz na online čítanie (pre ikonu 🌐)</label>
+          <input type="text" id="fWebUrl" placeholder="https://..." />
+        </div>
+
+        <div class="form-field">
+          <label for="fCoverUrl">Priama URL obálky alebo nahratie obrázka</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="fCoverUrl" placeholder="https://... (.jpg, .png, .webp)" style="flex:1;" />
+            <input type="file" id="fCoverFile" accept="image/*" onchange="handleModalCoverUpload(event)" style="font-size:0.8rem;" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="fSummary">Poznámky a prehľad</label>
+          <textarea id="fSummary" rows="3"></textarea>
         </div>
 
         <div class="modal-footer">
@@ -565,120 +698,158 @@
   <div class="modal-backdrop" id="notesModal" onclick="handleBackdropClick(event, 'notesModal')">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="notesModalTitle">Študijné poznámky</h2>
-        <button onclick="closeModal('notesModal')">✕</button>
+        <h2 id="notesModalTitle">Poznámky</h2>
+        <button type="button" onclick="closeModal('notesModal')">✕</button>
       </div>
-      <div id="notesModalBody" class="notes-content"></div>
+      <div id="notesModalBody"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'moja_kniznica_books_v1';
+    const STORAGE_KEY = 'moja_kniznica_books_v85';
+    const COVER_CACHE_KEY = 'moja_kniznica_covers_v1';
 
     const DEFAULT_BOOKS = [
-      {
-        id: 'perske-listy',
-        title: 'Perzské listy',
-        author: 'Charles de Secondat, Baron de Montesquieu',
-        status: 'want',
-        pagesRead: 0,
-        totalPages: 264,
-        price: '4,89 €',
-        store: 'Bookbot.sk',
-        url: 'https://bookbot.sk',
-        coverUrl: '',
-        summary: 'Satirický filozofický román v listoch (1721). Pohľad Usbeka a Ricu na Európu, kritika absolutizmu, cirkvi a despocie.'
-      },
-      {
-        id: 'o-duchu-zakonov',
-        title: 'O duchu zákonov',
-        author: 'Charles de Secondat, Baron de Montesquieu',
-        status: 'want',
-        pagesRead: 0,
-        totalPages: 680,
-        price: '25,11 €',
-        store: 'Martinus.sk',
-        url: 'https://www.martinus.sk',
-        coverUrl: '',
-        summary: 'Politicko-filozofické dielo (1748). Deľba moci, systém bŕzd a protiváh, typy vlády a vplyv prostredia na zákony.'
-      },
-      {
-        id: 'o-velkosti-a-upadku-rimanov',
-        title: 'O veľkosti a úpadku Rimanov',
-        author: 'Charles de Secondat, Baron de Montesquieu',
-        status: 'want',
-        pagesRead: 0,
-        totalPages: 172,
-        price: '7,17 €',
-        store: 'Bookbot.sk',
-        url: 'https://bookbot.sk',
-        coverUrl: '',
-        summary: 'Historicko-filozofická úvaha o príčinách vzostupu a rozkladu Rímskej ríše.'
-      },
-      {
-        id: 'voltaire-1',
-        title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství',
-        author: 'Voltaire',
-        status: 'want',
-        pagesRead: 0,
-        totalPages: 599,
-        price: '4,89 €',
-        store: 'Bookbot.sk',
-        url: 'https://bookbot.sk',
-        coverUrl: '',
-        summary: 'I. diel výberu spisov: empirizmus, Newton, deizmus a kritika náboženského dogmatizmu.'
-      },
-      {
-        id: 'voltaire-2',
-        title: 'Voltaire: Myslitel a bojovník II. – Církev, stát a právo',
-        author: 'Voltaire',
-        status: 'want',
-        pagesRead: 0,
-        totalPages: 513,
-        price: '7,99 €',
-        store: 'Bookbot.sk',
-        url: 'https://bookbot.sk',
-        coverUrl: '',
-        summary: 'II. diel výberu spisov: tolerancia, sloboda svedomia a boj proti justičným zločinom.'
-      },
-      {
-        id: 'krotitele-trhu',
-        title: 'Krotitelé trhů',
-        author: 'Charles R. Morris',
-        status: 'want',
-        pagesRead: 0,
-        totalPages: 176,
-        price: '6,49 €',
-        store: 'Bookbot.sk',
-        url: 'https://bookbot.sk',
-        coverUrl: '',
-        summary: 'Pohľad na finančné trhy, reguláciu a správanie aktérov v ekonomike.'
-      }
+      { id: 'perske-listy', title: 'Perzské listy', author: 'Charles de Secondat, Baron de Montesquieu', status: 'unread', pagesRead: 0, totalPages: 264, price: '4,89 €', store: 'Bookbot.sk', url: 'https://bookbot.sk', summary: 'Satirický filozofický román v listoch (1721). Kritika absolutizmu, cirkvi a despocie.' },
+      { id: 'o-duchu-zakonov', title: 'O duchu zákonov', author: 'Charles de Secondat, Baron de Montesquieu', status: 'unread', pagesRead: 0, totalPages: 680, price: '25,11 €', store: 'Martinus.sk', url: 'https://www.martinus.sk', summary: 'Politicko-filozofické dielo (1748). Deľba moci, systém bŕzd a protiváh a typy vlády.' },
+      { id: 'o-velkosti-a-upadku-rimanov', title: 'O veľkosti a úpadku Rimanov', author: 'Charles de Secondat, Baron de Montesquieu', status: 'unread', pagesRead: 0, totalPages: 172, price: '7,17 €', store: 'Bookbot.sk', url: 'https://bookbot.sk', summary: 'Historicko-filozofická úvaha o príčinách vzostupu a rozkladu Rímskej ríše.' },
+      { id: 'voltaire-1', title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství', author: 'Voltaire', status: 'unread', pagesRead: 0, totalPages: 599, price: '4,89 €', store: 'Bookbot.sk', url: 'https://bookbot.sk', summary: 'I. diel výberu spisov: empirizmus, Newton, deizmus a kritika dogmatizmu.' },
+      { id: 'voltaire-2', title: 'Voltaire: Myslitel a bojovník II. – Církev, stát a právo', author: 'Voltaire', status: 'unread', pagesRead: 0, totalPages: 513, price: '7,99 €', store: 'Bookbot.sk', url: 'https://bookbot.sk', summary: 'II. diel výberu spisov: tolerancia, sloboda svedomia a boj proti justičným zločinom.' },
+      { id: 'krotitele-trhu', title: 'Krotitelé trhů', author: 'Charles R. Morris', status: 'unread', pagesRead: 0, totalPages: 176, price: '6,49 €', store: 'Bookbot.sk', url: 'https://bookbot.sk', summary: 'Pohľad na finančné trhy, reguláciu a správanie aktérov v ekonomike.' },
+      { id: 'ricardo-zasady', title: 'Zásady politickej ekonómie a zdaňovania', author: 'David Ricardo', status: 'unread', pagesRead: 0, totalPages: 340, pdf: true, summary: 'Klasické dielo politickej ekonómie (1817) o teórii hodnoty, renty a komparatívnych výhodách.' },
+      { id: 'samuelson-ekonomia', title: 'Ekonómia', author: 'Paul A. Samuelson, William D. Nordhaus', status: 'unread', pagesRead: 0, totalPages: 840, pdf: true, summary: 'Základná učebnica modernej mikroekonómie a makroekonómie.' },
+      { id: 'campanella-slnecny-stat', title: 'Slnečný štát', author: 'Tommaso Campanella', status: 'unread', pagesRead: 0, totalPages: 144, epub: true, summary: 'Renesančná filozofická utópia o spravodlivom usporiadaní spoločnosti.' },
+      { id: 'shiller-investicni-horecka', title: 'Investiční horečka', author: 'Robert J. Shiller', status: 'unread', pagesRead: 0, totalPages: 336, summary: 'Analýza špekulatívnych bublín, iracionálnej eufórie a správania investorov.' },
+      { id: 'thiel-od-nuly-k-jednotke', title: 'Od nuly k jednotke', author: 'Peter Thiel', status: 'unread', pagesRead: 0, totalPages: 224, summary: 'Poznámky o startupoch, inováciách a budovaní budúcnosti.' },
+      { id: 'smith-bohatstvo-narodov', title: 'Bohatstvo národov', author: 'Adam Smith', status: 'unread', pagesRead: 0, totalPages: 920, summary: 'Zakladajúce dielo modernej ekonómie (1776) o deľbe práce, trhu a neviditeľnej ruke.' },
+      { id: 'schumpeter-history', title: 'History of Economic Analysis', author: 'Joseph A. Schumpeter', status: 'unread', pagesRead: 0, totalPages: 1260, summary: 'Monumentálne dejiny ekonomického myslenia od antiky po 20. storočie.' },
+      { id: 'morelly-zakonnik-prirody', title: 'Zákonník prírody', author: 'Étienne-Gabriel Morelly', status: 'reading', pagesRead: 0, totalPages: 210, web: true, webUrl: 'https://www.scribd.com/document/389307615/Morelly-Etienne-Gabriel-Zakonnik-prirody-1755-%C4%8Deske-vydanie-1958', summary: 'Code de la nature (1755 / české vydanie 1958).' },
+      { id: 'keynes-vseobecna-teoria', title: 'Všeobecná teória zamestnanosti, úroku a peňazí', author: 'John Maynard Keynes', status: 'unread', pagesRead: 0, totalPages: 416, web: true, webUrl: 'https://archive.org/details/in.ernet.dli.2015.50092/mode/2up', summary: 'Kľúčové dielo makroekonómie (1936) o agregátnom dopyte a hospodárskych cykloch.' },
+      { id: 'marx-kapital-1', title: 'Kapitál I.', author: 'Karl Marx', status: 'unread', pagesRead: 0, totalPages: 840, pdf: true, web: true, webUrl: 'https://www.marxists.org/cestina/marx-engels/1867/kapital/Kapital1.pdf', summary: 'I. diel: Výrobný proces kapitálu.' },
+      { id: 'marx-kapital-2', title: 'Kapitál II.', author: 'Karl Marx', status: 'unread', pagesRead: 0, totalPages: 560, web: true, webUrl: 'https://www.marxists.org/cestina/marx-engels/1885/kapital2/index.htm', summary: 'II. diel: Proces obehu kapitálu.' },
+      { id: 'marx-kapital-3', title: 'Kapitál III.', author: 'Karl Marx', status: 'unread', pagesRead: 0, totalPages: 920, web: true, webUrl: 'https://www.marxists.org/cestina/marx-engels/1894/kapital3/index.htm', summary: 'III. diel: Celkový proces kapitalistickej výroby.' },
+      { id: 'more-utopia', title: 'Utópia', author: 'Thomas More', status: 'unread', pagesRead: 0, totalPages: 168, epub: true, summary: 'Klasické renesančné dielo (1516) o ideálnom ostrovnom štáte.' },
+      { id: 'peterson-12-pravidiel', title: '12 pravidiel pre život', author: 'Jordan B. Peterson', status: 'unread', pagesRead: 0, totalPages: 448, web: true, webUrl: 'https://www.scribd.com/document/999280938/Jordan-B-Peterson-12-Pravidel-Pro-Zivot', summary: 'Psychológia, etika a praktické zásady pre osobnú zodpovednosť.' },
+      { id: 'lowe-warren-buffett', title: 'Warren Buffett hovorí', author: 'Janet Lowe', status: 'unread', pagesRead: 0, totalPages: 256, summary: 'Výber myšlienok, citátov a investičných zásad Warrena Buffetta.' },
+      { id: 'siegel-investice', title: 'Investice do akcií', author: 'Jeremy Siegel', status: 'unread', pagesRead: 0, totalPages: 416, summary: 'Dlhodobá výkonnosť akciových trhov a investičné stratégie.' },
+      { id: 'livermore-z-nuly', title: 'Z nuly legendou Wall Street', author: 'Jesse Livermore', status: 'unread', pagesRead: 0, totalPages: 288, summary: 'Skúsenosti, psychológia obchodovania a pravidlá slávneho burzového špekulanta.' },
+      { id: 'huerta-de-soto-peniaze', title: 'Peníze, banky a hospodářské krize', author: 'Jesús Huerta de Soto', status: 'unread', pagesRead: 0, totalPages: 840, summary: 'Pohľad rakúskej ekonomickej školy na úverovú expanziu, bankovníctvo a cykly.' },
+      { id: 'boeckh-velke-oziveni', title: 'Velké oživení', author: 'John Anthony Boeckh', status: 'unread', pagesRead: 0, totalPages: 304, summary: 'Analýza dlhového cyklu, menovej politiky a finančných kríz.' },
+      { id: 'odor-rychlokurz', title: 'Rýchlokurz geniality', author: 'Ľudovít Ódor', status: 'unread', pagesRead: 0, totalPages: 584, summary: 'Prehľad kľúčových myšlienok z ekonómie, vedy, filozofie a kritického myslenia.' },
+      { id: 'maloney-zlato-striebro', title: 'Investujte do zlata a stříbra', author: 'Michael Maloney', status: 'unread', pagesRead: 0, totalPages: 320, summary: 'História peňazí, inflácia a úloha drahých kovov v portfóliu.' },
+      { id: 'ferguson-vzostup-penazi', title: 'Vzostup peňazí', author: 'Niall Ferguson', status: 'unread', pagesRead: 0, totalPages: 448, summary: 'Finančná história sveta od úverov a dlhopisov po akcie a nehnuteľnosti.' },
+      { id: 'taleb-cerna-labut', title: 'Černá labuť', author: 'Nassim Nicholas Taleb', status: 'unread', pagesRead: 0, totalPages: 480, summary: 'Následky veľmi nepravdepodobných a nepredvídateľných udalostí.' },
+      { id: 'taleb-zradna-nahodilost', title: 'Zrádná nahodilost', author: 'Nassim Nicholas Taleb', status: 'unread', pagesRead: 0, totalPages: 368, summary: 'Skrytá úloha náhody na finančných trhoch a v každodennom živote.' },
+      { id: 'taleb-antifragilita', title: 'Antifragilita', author: 'Nassim Nicholas Taleb', status: 'unread', pagesRead: 0, totalPages: 560, summary: 'Ako ťažiť z neistoty, chaosu a nepredvídateľných otrasov.' },
+      { id: 'splitek-stat-se-investorem', title: 'Stát se investorem', author: 'Mikuláš Splítek', status: 'done', pagesRead: 256, totalPages: 256, summary: 'Prístup k hodnotovému investovaniu, analýze firiem a investičnej psychológii.' },
+      { id: 'malkiel-random-walk', title: 'A Random Walk Down Wall Street', author: 'Burton G. Malkiel', status: 'unread', pagesRead: 0, totalPages: 464, pdf: true, summary: 'Klasika o efektívnych trhoch a indexovom investovaní.' },
+      { id: 'hajzler-penize-nebo-zivot', title: 'Peníze, nebo život?', author: 'Tomáš Hajzler', status: 'unread', pagesRead: 0, totalPages: 320, pdf: true, summary: 'Úvahy o práci, peniazoch, slobode a zmysluplnom živote.' },
+      { id: 'mises-lidske-jednani', title: 'Lidské jednání', author: 'Ludwig von Mises', status: 'unread', pagesRead: 0, totalPages: 960, pdf: true, summary: 'Hlavné dielo rakúskej školy ekonómie a praxeológie.' },
+      { id: 'gladis-akciove-investice', title: 'Akciové investice', author: 'Daniel Gladiš', status: 'unread', pagesRead: 0, totalPages: 264, pdf: true, summary: 'Praktický sprievodca výberom podhodnotených akcií.' },
+      { id: 'smith-teorie-mravnich-citu', title: 'Teorie mravních citů', author: 'Adam Smith', status: 'unread', pagesRead: 0, totalPages: 440, pdf: true, summary: 'Filozofické dielo o empatii, svedomí a morálnych základoch spoločnosti.' },
+      { id: 'reinhart-rogoff-tentokrat', title: 'Tentokrát je to jinak', author: 'Carmen M. Reinhartová, Kenneth S. Rogoff', status: 'unread', pagesRead: 0, totalPages: 496, pdf: true, summary: 'Osem storočí finančných kríz, štátnych dlhov a bankových pádov.' },
+      { id: 'stupavsky-slovnik-investora', title: 'Slovník investora', author: 'Michal Stupavský', status: 'unread', pagesRead: 0, totalPages: 280, hardcover: true, summary: 'Výklad kľúčových pojmov z financií, ekonomiky a kapitálových trhov.' },
+      { id: 'rothbard-etika-svobody', title: 'Etika svobody', author: 'Murray N. Rothbard', status: 'unread', pagesRead: 0, totalPages: 368, pdf: true, summary: 'Filozofia prirodzených práv, vlastníctva a slobodnej spoločnosti.' },
+      { id: 'damodaran-investment-valuation', title: 'Investment Valuation (3rd edition)', author: 'Aswath Damodaran', status: 'unread', pagesRead: 0, totalPages: 992, pdf: true, summary: 'Komplexná príručka oceňovania podnikov a aktív.' },
+      { id: 'graham-security-analysis', title: 'Security Analysis', author: 'Benjamin Graham', status: 'unread', pagesRead: 0, totalPages: 766, summary: 'Základná biblia fundamentálnej a hodnotovej analýzy cenných papierov.' },
+      { id: 'buffett-clark-nova-buffetologie', title: 'Nová Buffetologie', author: 'Mary Buffett, David Clark', status: 'done', pagesRead: 320, totalPages: 320, pdf: true, summary: 'Metódy výberu spoločností s trvalou konkurenčnou výhodou.' },
+      { id: 'gladis-naucte-se-investovat', title: 'Naučte se investovat', author: 'Daniel Gladiš', status: 'done', pagesRead: 240, totalPages: 240, pdf: true, summary: 'Základy rozumného dlhodobého investovania na akciovom trhu.' },
+      { id: 'cimpel-rentierske-minimum', title: 'Rentierske minimum', author: 'Jiří Cimpel', status: 'done', pagesRead: 180, totalPages: 180, pdf: true, summary: 'Ako si vybudovať investičné portfólio pre dlhodobú finančnú nezávislosť.' },
+      { id: 'cermak-investice-do-akcii', title: 'Investice do akcií', author: 'Petr Čermák', status: 'done', pagesRead: 220, totalPages: 220, pdf: true, summary: 'Praktický úvod do akciového investovania pre drobných investorov.' },
+      { id: 'jorgenson-almanach-navala', title: 'Almanach Navala Ravikanta', author: 'Eric Jorgenson', status: 'done', pagesRead: 242, totalPages: 242, pdf: true, summary: 'Sprievodca budovaním bohatstva, úsudku a vnútorného pokoja.' },
+      { id: 'ruckova-financni-analyza', title: 'Finanční analýza (7. aktualizované vydání)', author: 'Petra Ručková', status: 'unread', pagesRead: 0, totalPages: 368, hardcover: true, pdf: true, summary: 'Metódy hodnotenia finančného zdravia podniku pomocou ukazovateľov.' },
+      { id: 'lynch-learn-to-earn', title: 'Learn to Earn', author: 'Peter Lynch', status: 'unread', pagesRead: 0, totalPages: 272, pdf: true, summary: 'Prístupný úvod do sveta kapitalizmu, firiem a investovania.' },
+      { id: 'lynch-one-up-on-wall-street', title: 'One Up on Wall Street', author: 'Peter Lynch', status: 'unread', pagesRead: 0, totalPages: 304, pdf: true, summary: 'Ako využiť vlastné postrehy na nájdenie rastových spoločností.' },
+      { id: 'knight-risk-uncertainty-profit', title: 'Risk, Uncertainty and Profit', author: 'Frank Knight', status: 'unread', pagesRead: 0, totalPages: 381, pdf: true, summary: 'Rozdiel medzi merateľným rizikom a nemerateľnou neistotou.' },
+      { id: 'sethi-i-will-teach-you', title: 'I Will Teach You to Be Rich', author: 'Ramit Sethi', status: 'unread', pagesRead: 0, totalPages: 352, pdf: true, summary: 'Praktický systém osobných financií, automatizácie a investovania.' },
+      { id: 'buffett-clark-interpretation', title: 'Warren Buffett and the Interpretation of Financial Statements', author: 'Mary Buffett, David Clark', status: 'unread', pagesRead: 0, totalPages: 224, pdf: true, summary: 'Čítanie účtovných výkazov očami hodnotového investora.' },
+      { id: 'fisher-common-stocks', title: 'Common Stocks and Uncommon Profits', author: 'Philip A. Fisher', status: 'unread', pagesRead: 0, totalPages: 320, pdf: true, summary: 'Kvalitatívna analýza rastových spoločností a metóda scuttlebutt.' },
+      { id: 'marks-most-important-thing', title: 'The Most Important Thing Illuminated', author: 'Howard Marks', status: 'unread', pagesRead: 0, totalPages: 248, pdf: true, summary: 'Myslenie druhého rádu, riadenie rizika a trhové cykly.' },
+      { id: 'greenblatt-stock-market-genius', title: 'You Can Be A Stock Market Genius', author: 'Joel Greenblatt', status: 'unread', pagesRead: 0, totalPages: 304, pdf: true, summary: 'Špeciálne situácie na akciovom trhu (spin-offy, reštrukturalizácie).' },
+      { id: 'bogle-little-book', title: 'The Little Book of Common Sense Investing', author: 'John C. Bogle', status: 'unread', pagesRead: 0, totalPages: 304, pdf: true, summary: 'Prečo nízkonákladové indexové fondy porážajú väčšinu aktívnych správcov.' },
+      { id: 'shen-leung-quit-like-millionaire', title: 'Quit Like a Millionaire', author: 'Kristy Shen, Bryce Leung', status: 'unread', pagesRead: 0, totalPages: 336, pdf: true, summary: 'Matematika predčasného dôchodku (FIRE) a riadenie výnosov.' },
+      { id: 'miller-single-best-investment', title: 'The Single Best Investment: Creating Wealth with Dividend Growth', author: 'Lowell Miller', status: 'unread', pagesRead: 0, totalPages: 288, pdf: true, summary: 'Investovanie do kvalitných spoločností s rastúcimi dividendami.' },
+      { id: 'douglas-trading-in-the-zone', title: 'Trading in the Zone', author: 'Mark Douglas', status: 'unread', pagesRead: 0, totalPages: 240, pdf: true, summary: 'Pravdepodobnostné myslenie a disciplína na finančných trhoch.' },
+      { id: 'motley-fool-money-guide', title: 'Money Guide', author: 'Motley Fool', status: 'unread', pagesRead: 0, totalPages: 256, pdf: true, summary: 'Základy správy peňazí a dlhodobého investovania.' },
+      { id: 'krewson-intelligent-reit', title: 'The Intelligent REIT Investor', author: 'Stephanie Krewson', status: 'unread', pagesRead: 0, totalPages: 272, pdf: true, summary: 'Ako budovať bohatstvo prostredníctvom realitných investičných trustov.' },
+      { id: 'fcic-financial-crisis-report', title: 'The Financial Crisis Inquiry Report', author: 'FCIC (OFG)', status: 'unread', pagesRead: 0, totalPages: 662, pdf: true, summary: 'Oficiálna správa o príčinách finančnej a hypotekárnej krízy v USA.' },
+      { id: 'munger-poor-charlies-almanack', title: "Poor Charlie's Almanack", author: 'Charlie Munger', status: 'unread', pagesRead: 0, totalPages: 548, summary: 'Mentálne modely, multidisciplinárne myslenie a prejavy Charlieho Mungera.' },
+      { id: 'munger-complete-investor', title: 'The Complete Investor', author: 'Charlie Munger', status: 'unread', pagesRead: 0, totalPages: 256, summary: 'Investičná filozofia a trpezlivosť podľa Charlieho Mungera.' },
+      { id: 'kahneman-myslenie-rychle-a-pomale', title: 'Myslenie rýchle a pomalé', author: 'Daniel Kahneman', status: 'unread', pagesRead: 0, totalPages: 512, summary: 'Dva systémy myslenia, kognitívne skreslenia a rozhodovanie v neistote.' },
+      { id: 'klarman-margin-of-safety', title: 'Margin of Safety', author: 'Seth A. Klarman', status: 'unread', pagesRead: 0, totalPages: 248, summary: 'Kultová kniha o bezpečnostnom vankúši a hodnotovom investovaní.' },
+      { id: 'cunningham-essays-buffett', title: 'The Essays of Warren Buffett', author: 'Lawrence A. Cunningham', status: 'unread', pagesRead: 0, totalPages: 368, summary: 'Tematicky usporiadané listy Warrena Buffetta akcionárom Berkshire Hathaway.' },
+      { id: 'chamberlain-principles-bond', title: 'The Principles of Bond Investment', author: 'Lawrence Chamberlain', status: 'unread', pagesRead: 0, totalPages: 551, summary: 'Klasické dielo o analýze dlhopisov a bezpečnosti istiny.' },
+      { id: 'kostolany-penize-a-burza', title: 'Peníze a burza', author: 'André Kostolany', status: 'unread', pagesRead: 0, totalPages: 272, summary: 'Úvahy a skúsenosti burzového matadora o psychológii trhov.' },
+      { id: 'allen-farmer-housten', title: 'Farmer Housten, and the Speculator', author: 'Hannah Bowen Allen', status: 'unread', pagesRead: 0, totalPages: 120, web: true, webUrl: 'https://books.google.se/books?id=zzMM4vQYx-oC&printsec=frontcover&redir_esc=y#v=onepage&q&f=false', summary: 'Historický príbeh o špekuláciách a hospodárení.' },
+      { id: 'sorkin-1929', title: '1929: Inside the Greatest Crash in Wall Street History--and How It Shattered a Nation', author: 'Andrew Ross Sorkin', status: 'unread', pagesRead: 0, totalPages: 592, summary: 'Detailný pohľad na krach na Wall Street v roku 1929 a jeho následky.' },
+      { id: 'galbraith-short-history', title: 'A Short History of Financial Euphoria', author: 'John Kenneth Galbraith', status: 'unread', pagesRead: 0, totalPages: 128, summary: 'Stručné dejiny finančných bublín a davovej eufórie.' },
+      { id: 'graham-meredith-price-interpretation', title: 'The Interpretation of Financial Statements', author: 'Benjamin Graham, Spencer B. Meredith, Michael F. Price', status: 'unread', pagesRead: 0, totalPages: 144, summary: 'Klasická príručka na rýchle pochopenie súvahy a výkazu ziskov a strát.' },
+      { id: 'graham-world-commodities', title: 'World Commodities & World Currency', author: 'Benjamin Graham', status: 'unread', pagesRead: 0, totalPages: 182, summary: 'Návrh komoditného krytia meny a cenovej stability.' },
+      { id: 'graham-storage-and-stability', title: 'Storage and Stability: A Modern Ever-Normal Granary', author: 'Benjamin Graham', status: 'unread', pagesRead: 0, totalPages: 298, summary: 'Koncept komoditných rezerv na stabilizáciu ekonomiky.' },
+      { id: 'perkins-die-with-zero', title: 'Die with Zero', author: 'Bill Perkins', status: 'unread', pagesRead: 0, totalPages: 240, summary: 'Optimalizácia peňazí, času a životných zážitkov.' },
+      { id: 'graham-memoirs', title: 'The Memoirs of the Dean of Wall Street', author: 'Benjamin Graham', status: 'unread', pagesRead: 0, totalPages: 368, summary: 'Autobiografia zakladateľa hodnotového investovania.' },
+      { id: 'friedman-capitalism-and-freedom', title: 'Capitalism and Freedom', author: 'Milton Friedman', status: 'unread', pagesRead: 0, totalPages: 230, summary: 'Úloha ekonomickej slobody ako predpokladu politickej slobody.' },
+      { id: 'hill-tajomstvo-prosperity', title: 'Tajomstvo prosperity', author: 'Napoleon Hill', status: 'unread', pagesRead: 0, totalPages: 256, summary: 'Princípy osobného rozvoja, cieľavedomosti a úspechu.' },
+      { id: 'rothbard-americas-great-depression', title: "America's Great Depression", author: 'Murray N. Rothbard', status: 'unread', pagesRead: 0, totalPages: 384, summary: 'Analýza príčin Veľkej hospodárskej krízy z pohľadu rakúskej školy.' },
+      { id: 'pabrai-dhandho-investor', title: 'The Dhandho Investor: The Low-Risk Value Method to High Returns', author: 'Mohnish Pabrai', status: 'unread', pagesRead: 0, totalPages: 224, hardcover: true, summary: 'Nízkorizikový hodnotový prístup s asymetrickým výnosovým potenciálom.' },
+      { id: 'malthus-principle-of-population', title: 'An Essay on the Principle of Population: The 1803 Edition', author: 'Thomas Robert Malthus', status: 'unread', pagesRead: 0, totalPages: 604, summary: 'Klasické dielo o populačnom raste a obmedzených zdrojoch.' },
+      { id: 'thorndike-the-outsiders', title: 'The Outsiders', author: 'William Thorndike', status: 'unread', pagesRead: 0, totalPages: 272, summary: 'Osem netradičných generálnych riaditeľov a ich umenie alokácie kapitálu.' },
+      { id: 'burrough-barbarians-at-the-gate', title: 'Barbarians at the Gate', author: 'Bryan Burrough', status: 'unread', pagesRead: 0, totalPages: 560, summary: 'Príbeh pádu RJR Nabisco a éry pákových odkupov na Wall Street.' }
     ];
 
     let books = loadBooks();
+    let coverCache = loadCoverCache();
     let currentView = 'grid';
 
+    function loadCoverCache() {
+      try {
+        return JSON.parse(localStorage.getItem(COVER_CACHE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCoverCache() {
+      try {
+        localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(coverCache));
+      } catch (e) {}
+    }
+
     function loadBooks() {
+      if (Array.isArray(window.__EMBEDDED_BOOKS__) && window.__EMBEDDED_BOOKS__.length > 0) {
+        const embedded = window.__EMBEDDED_BOOKS__;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(embedded));
+        return embedded;
+      }
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      const initial = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return initial;
     }
 
     function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      } catch (e) {
+        alert('Pamäť prehliadača je plná (pravdepodobne kvôli veľkému obrázku obálky). Skúste vložiť menší obrázok alebo URL odkaz.');
+      }
     }
 
     function resetDefaultBooks() {
-      if (!confirm('Obnoviť predvolený zoznam kníh? Aktuálne zmeny v prehliadači budú prepísané.')) return;
+      if (!confirm('Obnoviť predvolený zoznam všetkých 85 kníh?')) return;
       books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
       saveToStorage();
       render();
+    }
+
+    function isOwnedAny(b) {
+      return Boolean(b.hardcover || b.epub || b.pdf || b.web || (b.webUrl && b.webUrl.trim()));
     }
 
     function getPercent(book) {
@@ -687,16 +858,24 @@
       return Math.round((read / total) * 100);
     }
 
+    function getAuthorLastName(author) {
+      if (!author) return '';
+      const primary = String(author).split(',')[0].trim();
+      if (primary === 'FCIC (OFG)' || primary === 'Motley Fool' || primary === 'Voltaire') return primary;
+      const parts = primary.split(/\s+/);
+      return parts[parts.length - 1] || primary;
+    }
+
     function statusLabel(status) {
       if (status === 'reading') return 'Práve čítam';
       if (status === 'done') return 'Prečítané';
-      return 'Chcem zohnať';
+      return 'Nečítané';
     }
 
     function statusBadgeClass(status) {
       if (status === 'reading') return 'badge-reading';
       if (status === 'done') return 'badge-done';
-      return 'badge-want';
+      return 'badge-unread';
     }
 
     function setView(view) {
@@ -707,26 +886,32 @@
       render();
     }
 
-    function quickFilter(status) {
-      document.getElementById('statusFilter').value = status;
+    function quickFilter(filterVal) {
+      document.getElementById('statusFilter').value = filterVal;
       render();
     }
 
     function renderStats() {
       const activeFilter = document.getElementById('statusFilter').value;
       const totalCount = books.length;
-      const wantCount = books.filter(b => b.status === 'want').length;
+      const ownedCount = books.filter(isOwnedAny).length;
+      const unownedCount = books.filter(b => !isOwnedAny(b)).length;
       const readingCount = books.filter(b => b.status === 'reading').length;
       const doneCount = books.filter(b => b.status === 'done').length;
+      const starredCount = books.filter(b => b.starred).length;
 
       document.getElementById('statsBar').innerHTML = `
         <div class="stat-card ${activeFilter === 'all' ? 'active' : ''}" onclick="quickFilter('all')">
           <div class="stat-label">Spolu kníh</div>
           <div class="stat-value">${totalCount}</div>
         </div>
-        <div class="stat-card ${activeFilter === 'want' ? 'active' : ''}" onclick="quickFilter('want')">
-          <div class="stat-label">Chcem zohnať</div>
-          <div class="stat-value">${wantCount}</div>
+        <div class="stat-card ${activeFilter === 'owned_any' ? 'active' : ''}" onclick="quickFilter('owned_any')">
+          <div class="stat-label">Mám (PV/EPUB/PDF/Web)</div>
+          <div class="stat-value">${ownedCount}</div>
+        </div>
+        <div class="stat-card ${activeFilter === 'unowned' ? 'active' : ''}" onclick="quickFilter('unowned')">
+          <div class="stat-label">Nemám vôbec</div>
+          <div class="stat-value">${unownedCount}</div>
         </div>
         <div class="stat-card ${activeFilter === 'reading' ? 'active' : ''}" onclick="quickFilter('reading')">
           <div class="stat-label">Práve čítam</div>
@@ -736,21 +921,86 @@
           <div class="stat-label">Prečítané</div>
           <div class="stat-value">${doneCount}</div>
         </div>
+        <div class="stat-card ${activeFilter === 'starred' ? 'active' : ''}" onclick="quickFilter('starred')">
+          <div class="stat-label">Zaujímavé (★)</div>
+          <div class="stat-value">${starredCount}</div>
+        </div>
       `;
     }
 
-    function getFilteredBooks() {
+    function getFilteredAndSortedBooks() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const status = document.getElementById('statusFilter').value;
+      const filter = document.getElementById('statusFilter').value;
+      const sortBy = document.getElementById('sortSelect').value;
 
-      return books.filter(b => {
-        const matchesStatus = status === 'all' || b.status === status;
+      const filtered = books.filter(b => {
+        let matchesFilter = true;
+        if (filter === 'owned_any') matchesFilter = isOwnedAny(b);
+        else if (filter === 'unowned') matchesFilter = !isOwnedAny(b);
+        else if (filter === 'reading') matchesFilter = b.status === 'reading';
+        else if (filter === 'done') matchesFilter = b.status === 'done';
+        else if (filter === 'starred') matchesFilter = Boolean(b.starred);
+
         const matchesQuery = !q ||
           (b.title || '').toLowerCase().includes(q) ||
           (b.author || '').toLowerCase().includes(q) ||
           (b.summary || '').toLowerCase().includes(q);
-        return matchesStatus && matchesQuery;
+
+        return matchesFilter && matchesQuery;
       });
+
+      return filtered.sort((a, b) => {
+        if (sortBy === 'title') {
+          return (a.title || '').localeCompare(b.title || '', 'sk');
+        }
+        if (sortBy === 'percent') {
+          return getPercent(b) - getPercent(a);
+        }
+        if (sortBy === 'starred') {
+          const sa = a.starred ? 1 : 0;
+          const sb = b.starred ? 1 : 0;
+          if (sb !== sa) return sb - sa;
+        }
+        const la = getAuthorLastName(a.author);
+        const lb = getAuthorLastName(b.author);
+        const cmp = la.localeCompare(lb, 'sk');
+        return cmp !== 0 ? cmp : (a.title || '').localeCompare(b.title || '', 'sk');
+      });
+    }
+
+    function toggleFormat(id, fmt) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+
+      if (fmt === 'web') {
+        if (book.webUrl && book.webUrl.trim()) {
+          book.web = true;
+          saveToStorage();
+          window.open(book.webUrl, '_blank', 'noopener');
+          render();
+          return;
+        }
+        const link = prompt('Vložte webový odkaz (URL) na online čítanie tejto knihy:');
+        if (link && link.trim()) {
+          book.webUrl = link.trim();
+          book.web = true;
+          saveToStorage();
+          render();
+        }
+        return;
+      }
+
+      book[fmt] = !book[fmt];
+      saveToStorage();
+      render();
+    }
+
+    function toggleStar(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      book.starred = !book.starred;
+      saveToStorage();
+      render();
     }
 
     function updatePagesInline(id, val) {
@@ -759,11 +1009,8 @@
       const total = Math.max(1, Number(book.totalPages) || 1);
       const pages = Math.max(0, Math.min(total, Number(val) || 0));
       book.pagesRead = pages;
-      if (pages >= total) {
-        book.status = 'done';
-      } else if (pages > 0 && book.status === 'want') {
-        book.status = 'reading';
-      }
+      if (pages >= total) book.status = 'done';
+      else if (pages > 0 && book.status === 'unread') book.status = 'reading';
       saveToStorage();
       render();
     }
@@ -771,17 +1018,27 @@
     function stepPages(id, delta) {
       const book = books.find(b => b.id === id);
       if (!book) return;
-      const next = (Number(book.pagesRead) || 0) + delta;
-      updatePagesInline(id, next);
+      updatePagesInline(id, (Number(book.pagesRead) || 0) + delta);
+    }
+
+    function getBookCoverSrc(b) {
+      if (b.coverUrl && b.coverUrl.trim()) return b.coverUrl.trim();
+      if (coverCache[b.id] && coverCache[b.id] !== 'none') return coverCache[b.id];
+      return '';
+    }
+
+    function googleImagesSearchUrl(b) {
+      const q = encodeURIComponent(`${b.title} ${b.author} kniha obálka`);
+      return `https://www.google.com/search?tbm=isch&q=${q}`;
     }
 
     function render() {
       renderStats();
-      const list = getFilteredBooks();
+      const list = getFilteredAndSortedBooks();
       const container = document.getElementById('catalogContainer');
 
       if (!list.length) {
-        container.innerHTML = '<p>Žiadne knihy nezodpovedajú zvolenému filtru.</p>';
+        container.innerHTML = '<p style="color:var(--muted);">Žiadne knihy nezodpovedajú zvolenému filtru.</p>';
         return;
       }
 
@@ -790,11 +1047,12 @@
           <table>
             <thead>
               <tr>
-                <th>Názov</th>
+                <th>★</th>
                 <th>Autor</th>
+                <th>Názov</th>
+                <th>Formáty</th>
                 <th>Stav</th>
                 <th>Pokrok</th>
-                <th>Cena</th>
                 <th>Akcie</th>
               </tr>
             </thead>
@@ -803,14 +1061,24 @@
                 const pct = getPercent(b);
                 return `
                   <tr>
-                    <td><strong>${escapeHtml(b.title)}</strong></td>
+                    <td>
+                      <button type="button" class="star-btn ${b.starred ? 'active' : ''}" onclick="toggleStar('${b.id}')" title="Zaujímavé">★</button>
+                    </td>
                     <td>${escapeHtml(b.author)}</td>
+                    <td><strong>${escapeHtml(b.title)}</strong></td>
+                    <td>
+                      <div class="format-circles">
+                        <button type="button" class="fmt-circle ${b.hardcover ? 'active' : ''}" onclick="toggleFormat('${b.id}','hardcover')" title="Pevná verzia">PV</button>
+                        <button type="button" class="fmt-circle ${b.epub ? 'active' : ''}" onclick="toggleFormat('${b.id}','epub')" title="EPUB">EPUB</button>
+                        <button type="button" class="fmt-circle ${b.pdf ? 'active' : ''}" onclick="toggleFormat('${b.id}','pdf')" title="PDF">PDF</button>
+                        <button type="button" class="fmt-circle web ${(b.web || b.webUrl) ? 'active' : ''}" onclick="toggleFormat('${b.id}','web')" title="Čítať na internete">🌐</button>
+                      </div>
+                    </td>
                     <td><span class="badge ${statusBadgeClass(b.status)}">${statusLabel(b.status)}</span></td>
                     <td>${b.pagesRead || 0} / ${b.totalPages || 1} s. (${pct}%)</td>
-                    <td>${escapeHtml(b.price || '—')}</td>
                     <td>
-                      <button onclick="openEditModal('${b.id}')">Upraviť</button>
-                      <button onclick="openNotesModal('${b.id}')">Poznámky</button>
+                      <button type="button" onclick="openEditModal('${b.id}')">Upraviť</button>
+                      <button type="button" onclick="openNotesModal('${b.id}')">Poznámky</button>
                     </td>
                   </tr>
                 `;
@@ -826,21 +1094,39 @@
         <div class="${gridClass}">
           ${list.map(b => {
             const pct = getPercent(b);
+            const coverSrc = getBookCoverSrc(b);
             return `
-              <article class="card">
+              <article class="card" data-book-id="${b.id}">
                 <div>
                   <div class="card-top">
-                    <div class="cover-box">
-                      ${b.coverUrl
-                        ? `<img src="${escapeAttr(b.coverUrl)}" alt="${escapeAttr(b.title)}" onerror="this.remove(); this.parentElement.textContent='${escapeAttr(b.title)}';" />`
-                        : `<span>${escapeHtml(b.title)}</span>`
-                      }
+                    <div class="cover-col">
+                      <div class="cover-box" id="cover-${b.id}">
+                        ${coverSrc
+                          ? `<img src="${escapeAttr(coverSrc)}" alt="${escapeAttr(b.title)}" loading="lazy" onerror="this.remove(); this.parentElement.textContent='${escapeAttr(b.title)}';" />`
+                          : `<span>${escapeHtml(b.title)}</span>`
+                        }
+                      </div>
+                      <div class="cover-mini-btns">
+                        <button type="button" onclick="quickSetCover('${b.id}')" title="Vložiť URL obálky">Obálka</button>
+                        <a class="btn-link" href="${googleImagesSearchUrl(b)}" target="_blank" rel="noopener" title="Nájsť na Google">Google</a>
+                      </div>
                     </div>
+
                     <div class="card-meta">
-                      <span class="badge ${statusBadgeClass(b.status)}">${statusLabel(b.status)}</span>
+                      <div class="card-meta-header">
+                        <span class="badge ${statusBadgeClass(b.status)}">${statusLabel(b.status)}</span>
+                        <button type="button" class="star-btn ${b.starred ? 'active' : ''}" onclick="toggleStar('${b.id}')" title="Označiť hviezdičkou (prečítať skôr)">★</button>
+                      </div>
                       <h3 class="book-title">${escapeHtml(b.title)}</h3>
                       <div class="book-author">${escapeHtml(b.author)}</div>
-                      <div class="book-price">${escapeHtml(b.price || 'Cena neuvedená')} ${b.store ? `· ${escapeHtml(b.store)}` : ''}</div>
+                      ${b.price ? `<div class="book-price">${escapeHtml(b.price)} ${b.store ? `· ${escapeHtml(b.store)}` : ''}</div>` : ''}
+
+                      <div class="format-circles">
+                        <button type="button" class="fmt-circle ${b.hardcover ? 'active' : ''}" onclick="toggleFormat('${b.id}','hardcover')" title="Pevná verzia">PV</button>
+                        <button type="button" class="fmt-circle ${b.epub ? 'active' : ''}" onclick="toggleFormat('${b.id}','epub')" title="EPUB">EPUB</button>
+                        <button type="button" class="fmt-circle ${b.pdf ? 'active' : ''}" onclick="toggleFormat('${b.id}','pdf')" title="PDF">PDF</button>
+                        <button type="button" class="fmt-circle web ${(b.web || b.webUrl) ? 'active' : ''}" onclick="toggleFormat('${b.id}','web')" title="${b.webUrl ? 'Otvoriť web na čítanie' : 'Pridať webový odkaz'}">🌐</button>
+                      </div>
                     </div>
                   </div>
 
@@ -860,8 +1146,8 @@
                 </div>
 
                 <div class="card-actions">
-                  <button onclick="openEditModal('${b.id}')">Upraviť</button>
-                  <button onclick="openNotesModal('${b.id}')">Poznámky</button>
+                  <button type="button" onclick="openEditModal('${b.id}')">Upraviť</button>
+                  <button type="button" onclick="openNotesModal('${b.id}')">Poznámky</button>
                   ${b.url ? `<a class="btn-link" href="${escapeAttr(b.url)}" target="_blank" rel="noopener">Kúpiť →</a>` : ''}
                 </div>
               </article>
@@ -869,6 +1155,81 @@
           }).join('')}
         </div>
       `;
+
+      scheduleAutoCovers(list);
+    }
+
+    let coverQueueRunning = false;
+    async function scheduleAutoCovers(list) {
+      if (coverQueueRunning) return;
+      const missing = list.filter(b => !b.coverUrl && !coverCache[b.id]).slice(0, 12);
+      if (!missing.length) return;
+      coverQueueRunning = true;
+
+      for (const b of missing) {
+        try {
+          const cleanTitle = (b.title || '').split('–')[0].split(':')[0].trim();
+          const lastName = getAuthorLastName(b.author);
+          const q = encodeURIComponent(`${cleanTitle} ${lastName}`);
+          const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=1`);
+          if (res.ok) {
+            const data = await res.json();
+            const thumb = data?.items?.[0]?.volumeInfo?.imageLinks?.thumbnail;
+            if (thumb) {
+              const secureUrl = thumb.replace(/^http:/, 'https:');
+              coverCache[b.id] = secureUrl;
+              saveCoverCache();
+              const box = document.getElementById(`cover-${b.id}`);
+              if (box) {
+                box.innerHTML = `<img src="${escapeAttr(secureUrl)}" alt="${escapeAttr(b.title)}" loading="lazy" />`;
+              }
+            } else {
+              coverCache[b.id] = 'none';
+              saveCoverCache();
+            }
+          }
+        } catch (e) {
+          coverCache[b.id] = 'none';
+        }
+        await new Promise(r => setTimeout(r, 220));
+      }
+      coverQueueRunning = false;
+    }
+
+    function quickSetCover(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      const url = prompt('Vložte priamu URL adresu obrázka obálky (.jpg, .png, .webp):', book.coverUrl || '');
+      if (url === null) return;
+      const trimmed = url.trim();
+      if (trimmed.includes('share.google') || trimmed.includes('google.com/search')) {
+        alert('Toto je odkaz na vyhľadávanie Google, nie priamy obrázok. Kliknite na obrázok pravým tlačidlom a zvoľte „Kopírovať adresu obrázka“.');
+        return;
+      }
+      book.coverUrl = trimmed;
+      saveToStorage();
+      render();
+    }
+
+    function handleModalCoverUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 240;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          document.getElementById('fCoverUrl').value = canvas.toDataURL('image/jpeg', 0.8);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function openAddModal() {
@@ -876,13 +1237,20 @@
       document.getElementById('editBookId').value = '';
       document.getElementById('fTitle').value = '';
       document.getElementById('fAuthor').value = '';
-      document.getElementById('fStatus').value = 'want';
+      document.getElementById('fStatus').value = 'unread';
       document.getElementById('fPagesRead').value = 0;
-      document.getElementById('fTotalPages').value = 200;
+      document.getElementById('fTotalPages').value = 250;
       document.getElementById('fPrice').value = '';
       document.getElementById('fStore').value = '';
       document.getElementById('fUrl').value = '';
+      document.getElementById('fHardcover').checked = false;
+      document.getElementById('fEpub').checked = false;
+      document.getElementById('fPdf').checked = false;
+      document.getElementById('fWeb').checked = false;
+      document.getElementById('fStarred').checked = false;
+      document.getElementById('fWebUrl').value = '';
       document.getElementById('fCoverUrl').value = '';
+      document.getElementById('fCoverFile').value = '';
       document.getElementById('fSummary').value = '';
       document.getElementById('deleteBookBtn').style.display = 'none';
       document.getElementById('bookModal').classList.add('open');
@@ -895,13 +1263,20 @@
       document.getElementById('editBookId').value = book.id;
       document.getElementById('fTitle').value = book.title || '';
       document.getElementById('fAuthor').value = book.author || '';
-      document.getElementById('fStatus').value = book.status || 'want';
+      document.getElementById('fStatus').value = book.status === 'reading' ? 'reading' : (book.status === 'done' ? 'done' : 'unread');
       document.getElementById('fPagesRead').value = book.pagesRead || 0;
       document.getElementById('fTotalPages').value = book.totalPages || 1;
       document.getElementById('fPrice').value = book.price || '';
       document.getElementById('fStore').value = book.store || '';
       document.getElementById('fUrl').value = book.url || '';
+      document.getElementById('fHardcover').checked = Boolean(book.hardcover);
+      document.getElementById('fEpub').checked = Boolean(book.epub);
+      document.getElementById('fPdf').checked = Boolean(book.pdf);
+      document.getElementById('fWeb').checked = Boolean(book.web || book.webUrl);
+      document.getElementById('fStarred').checked = Boolean(book.starred);
+      document.getElementById('fWebUrl').value = book.webUrl || '';
       document.getElementById('fCoverUrl').value = book.coverUrl || '';
+      document.getElementById('fCoverFile').value = '';
       document.getElementById('fSummary').value = book.summary || '';
       document.getElementById('deleteBookBtn').style.display = 'inline-flex';
       document.getElementById('bookModal').classList.add('open');
@@ -912,6 +1287,7 @@
       const idVal = document.getElementById('editBookId').value;
       const totalPages = Math.max(1, Number(document.getElementById('fTotalPages').value) || 1);
       const pagesRead = Math.max(0, Math.min(totalPages, Number(document.getElementById('fPagesRead').value) || 0));
+      const webUrl = document.getElementById('fWebUrl').value.trim();
 
       const data = {
         id: idVal || ('kniha-' + Date.now()),
@@ -923,16 +1299,19 @@
         price: document.getElementById('fPrice').value.trim(),
         store: document.getElementById('fStore').value.trim(),
         url: document.getElementById('fUrl').value.trim(),
+        hardcover: document.getElementById('fHardcover').checked,
+        epub: document.getElementById('fEpub').checked,
+        pdf: document.getElementById('fPdf').checked,
+        web: document.getElementById('fWeb').checked || Boolean(webUrl),
+        starred: document.getElementById('fStarred').checked,
+        webUrl,
         coverUrl: document.getElementById('fCoverUrl').value.trim(),
         summary: document.getElementById('fSummary').value.trim()
       };
 
       const existingIdx = books.findIndex(b => b.id === data.id);
-      if (existingIdx >= 0) {
-        books[existingIdx] = data;
-      } else {
-        books.unshift(data);
-      }
+      if (existingIdx >= 0) books[existingIdx] = data;
+      else books.unshift(data);
 
       saveToStorage();
       closeModal('bookModal');
@@ -959,7 +1338,7 @@
       document.getElementById('notesModalBody').innerHTML = `
         <p><strong>Autor:</strong> ${escapeHtml(book.author)}</p>
         <p><strong>Stav:</strong> ${statusLabel(book.status)} · <strong>Pokrok:</strong> ${book.pagesRead || 0} / ${book.totalPages || 1} s. (${getPercent(book)}%)</p>
-        <h4>Poznámky a prehľad</h4>
+        <h4 style="color:var(--accent); font-family:'Lora',serif;">Poznámky a prehľad</h4>
         <p>${escapeHtml(book.summary || 'Zatiaľ nie sú zapísané žiadne poznámky.')}</p>
       `;
       document.getElementById('notesModal').classList.add('open');
@@ -975,13 +1354,13 @@
 
     function downloadHtml() {
       const clone = document.documentElement.cloneNode(true);
-      const injectedScript = clone.querySelector('#injected-books-data');
-      if (injectedScript) injectedScript.remove();
+      const oldInjected = clone.querySelector('#injected-books-data');
+      if (oldInjected) oldInjected.remove();
 
       const dataTag = clone.ownerDocument.createElement('script');
       dataTag.id = 'injected-books-data';
       dataTag.textContent = `window.__EMBEDDED_BOOKS__ = ${JSON.stringify(books)};`;
-      clone.querySelector('body').appendChild(dataTag);
+      clone.querySelector('head').appendChild(dataTag);
 
       const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
       const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
@@ -990,11 +1369,6 @@
       a.download = 'index.html';
       a.click();
       URL.revokeObjectURL(a.href);
-    }
-
-    if (Array.isArray(window.__EMBEDDED_BOOKS__) && !localStorage.getItem(STORAGE_KEY)) {
-      books = window.__EMBEDDED_BOOKS__;
-      saveToStorage();
     }
 
     function escapeHtml(str) {
