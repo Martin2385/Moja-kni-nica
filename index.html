@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Moja knižnica – Zoznam kníh</title>
-  <!-- Google Fonts: Lora (literárne nadpisy) & Inter (čitateľné rozhranie) -->
+  <!-- Google Fonts: Lora & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -87,6 +87,11 @@
             <span>Pridať knihu</span>
           </button>
 
+          <button onclick="refreshAllLibraryCovers(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-parchment hover:bg-goldLight/60 text-burgundy border border-warmBorder text-sm font-medium transition cursor-pointer" title="Vyhľadá titulné obálky z Open Library, Google Books a Wikimedia Commons pre všetky knihy">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span>Načítať všetky obálky</span>
+          </button>
+
           <button onclick="downloadStandaloneHtml()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold hover:bg-[#9A7846] text-ivory text-sm font-medium shadow-sm transition cursor-pointer" title="Stiahne kompletný súbor index.html so všetkými vašimi obálkami a odkazmi pre GitHub">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Stiahnuť index.html</span>
@@ -107,15 +112,15 @@
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3.5 border-t border-warmBorder/80">
         <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
           <span class="text-xs font-medium text-muted">Spolu kníh</span>
-          <span id="stat-total" class="text-lg font-bold text-ink font-literary">13</span>
+          <span id="stat-total" class="text-lg font-bold text-ink font-literary">31</span>
         </div>
         <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
           <span class="text-xs font-medium text-muted">Chcem zohnať</span>
-          <span id="stat-wishlist" class="text-lg font-bold text-burgundy font-literary">13</span>
+          <span id="stat-wishlist" class="text-lg font-bold text-burgundy font-literary">30</span>
         </div>
         <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
           <span class="text-xs font-medium text-muted">Práve čítam</span>
-          <span id="stat-reading" class="text-lg font-bold text-gold font-literary">0</span>
+          <span id="stat-reading" class="text-lg font-bold text-gold font-literary">1</span>
         </div>
         <div class="bg-parchment/90 border border-warmBorder rounded-xl px-3.5 py-2 flex items-center justify-between">
           <span class="text-xs font-medium text-muted">Prečítané</span>
@@ -128,7 +133,7 @@
   <!-- Hlavný obsah -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- Ovládací panel: Vyhľadávanie, Zoradenie podľa autora, Filtre formátov (vrátane Internetu) a Prepínač zobrazenia -->
+    <!-- Ovládací panel: Vyhľadávanie, Zoradenie podľa priezviska autora, Filtre formátov a Prepínač zobrazenia -->
     <section class="bg-ivory border border-warmBorder rounded-2xl p-4 mb-6 shadow-sm">
       <div class="flex flex-col xl:flex-row gap-3.5 items-stretch xl:items-center justify-between">
         <!-- Vyhľadávacie pole -->
@@ -141,14 +146,13 @@
 
         <!-- Zoradenie, Filtre a prepínače zobrazenia -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Zoradenie (predvolene Autor A–Z) -->
           <select id="sort-select" onchange="renderBooks()" class="px-3 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm font-medium text-ink focus:outline-none focus:border-burgundy cursor-pointer" title="Zoradenie kníh">
-            <option value="author-asc" selected>Autor (A–Z)</option>
+            <option value="author-surname-asc" selected>Priezvisko autora (A–Z)</option>
+            <option value="author-asc">Meno autora (A–Z)</option>
             <option value="title-asc">Názov knihy (A–Z)</option>
             <option value="progress-desc">Pokrok čítania (%)</option>
           </select>
 
-          <!-- Filter podľa stavu -->
           <select id="status-filter" onchange="renderBooks()" class="px-3 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer">
             <option value="all">Všetky stavy</option>
             <option value="Chcem zohnať">Chcem zohnať</option>
@@ -156,7 +160,6 @@
             <option value="Prečítané">Prečítané</option>
           </select>
 
-          <!-- Filter podľa formátu -->
           <select id="format-filter" onchange="renderBooks()" class="px-3 py-2.5 rounded-xl bg-parchment border border-warmBorder text-sm text-ink focus:outline-none focus:border-burgundy cursor-pointer">
             <option value="all">Všetky formáty</option>
             <option value="kniha">Pevná verzia</option>
@@ -209,10 +212,7 @@
             <span>Internet (klik otvorí web na čítanie)</span>
           </span>
         </div>
-        <button onclick="refreshAllLibraryCovers(true)" class="text-burgundy hover:underline font-medium inline-flex items-center gap-1 cursor-pointer">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-          <span>Obnoviť obálky z knižníc</span>
-        </button>
+        <span id="cover-sync-status" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-burgundy bg-parchment px-2.5 py-1 rounded-full border border-warmBorder"></span>
       </div>
     </section>
 
@@ -230,7 +230,7 @@
   <!-- Pätička -->
   <footer class="border-t border-warmBorder bg-ivory/80 mt-12 py-5 text-center text-xs text-muted">
     <div class="max-w-7xl mx-auto px-4">
-      Moja knižnica – Zoznam kníh • Vaše ručne pridané obálky, strany a webové odkazy sú chránené pred premazaním • Pre nahratie na GitHub použite <strong class="text-ink">Stiahnuť index.html</strong>
+      Moja knižnica – Zoznam kníh • Všetkých 31 diel zoradených podľa priezviska autora • Vaše ručne pridané obálky, strany a webové odkazy sú chránené pred premazaním • Pre nahratie na GitHub použite <strong class="text-ink">Stiahnuť index.html</strong>
     </div>
   </footer>
 
@@ -286,17 +286,17 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Pôvodný názov / Vydanie</label>
-            <input id="form-original" type="text" placeholder="napr. The Wealth of Nations (1776)" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
+            <label class="block text-xs font-semibold text-muted mb-1">Pôvodný / Medzinárodný názov (pomáha nájsť obálku)</label>
+            <input id="form-original" type="text" placeholder="napr. Code de la nature (1755)" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-muted mb-1">Žáner / Oblasť</label>
-            <input id="form-genre" type="text" placeholder="napr. Politická ekonómia" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
+            <input id="form-genre" type="text" placeholder="napr. Politická filozofia" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Jazyk obálky</label>
+            <label class="block text-xs font-semibold text-muted mb-1">Jazyk vydania</label>
             <select id="form-lang" class="w-full px-3.5 py-2 rounded-xl bg-parchment border border-warmBorder text-ink focus:outline-none focus:border-burgundy">
               <option value="sk">Slovenský (SK)</option>
               <option value="cs">Český (CZ)</option>
@@ -342,10 +342,9 @@
             </label>
           </div>
 
-          <!-- Webová adresa na čítanie v prehliadači -->
           <div>
             <label class="block text-xs font-semibold text-sky-900 mb-1">Webová stránka na čítanie v prehliadači (webUrl)</label>
-            <input id="form-web-url" type="url" placeholder="https://zlatyfond.sme.sk/... alebo iný odkaz na online knihu" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-warmBorder text-xs text-ink focus:outline-none focus:border-sky-700" />
+            <input id="form-web-url" type="url" placeholder="https://www.scribd.com/... alebo iný odkaz na online knihu" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-warmBorder text-xs text-ink focus:outline-none focus:border-sky-700" />
             <p class="text-[11px] text-muted mt-1">Ak zadáte webovú adresu, okrúhla ikona glóbusu na karte bude svietiť ako aktívna a kliknutím na ňu sa stránka rovno otvorí v novom okne.</p>
           </div>
         </div>
@@ -455,7 +454,7 @@
 
       <div>
         <label class="block text-xs font-semibold text-ink mb-1">Webová adresa (URL), kde sa kniha dá čítať online:</label>
-        <input id="quick-web-url" type="url" placeholder="https://zlatyfond.sme.sk/... alebo https://archive.org/..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-sky-700" />
+        <input id="quick-web-url" type="url" placeholder="https://www.scribd.com/... alebo https://zlatyfond.sme.sk/..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-warmBorder text-xs text-ink focus:outline-none focus:border-sky-700" />
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-warmBorder">
@@ -520,52 +519,29 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-ink text-ivory px-4 py-3 rounded-xl shadow-lg text-sm font-medium border border-gold/40 transition-opacity"></div>
 
   <script>
-    // Všetkých 13 kníh pevne v základnom katalógu
+    // Všetkých 31 kníh pevne v základnom katalógu
     const DEFAULT_BOOKS = [
-      {
-        id: 'book-smith-1',
-        title: 'Bohatstvo národov',
-        author: 'Adam Smith',
-        originalTitle: 'An Inquiry into the Nature and Causes of the Wealth of Nations (1776)',
-        genre: 'Klasická ekonómia',
-        lang: 'sk',
-        isbn: '9788088717058',
-        publisher: 'Kalligram / Pravda',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 912,
-        price: '18.90 €',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['pdf'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Zakladajúce dielo modernej ekonómie: neviditeľná ruka trhu, deľba práce, voľný obchod a základy modernej ekonómie.',
-        notes: `Kľúčové témy diela (1776):
-• Deľba práce (slávny príklad špendlíkovej manufaktúry) ako hlavný zdroj rastu produktivity.
-• Neviditeľná ruka trhu: Sledovanie vlastného záujmu jednotlivcov v konkurenčnom prostredí vedie k spoločenskému prospechu.
-• Voľný obchod a kritika merkantilizmu ako základy modernej ekonómie.`
-      },
       {
         id: 'book-1',
         title: 'Perzské listy',
-        author: 'Charles de Secondat, Baron de Montesquieu',
+        author: 'Charles de Secondat, barón de Montesquieu',
+        sortAuthor: 'Montesquieu, Charles de Secondat',
         originalTitle: 'Lettres persanes (1721)',
+        searchQueries: ['Perzske listy Montesquieu', 'Lettres persanes Montesquieu', 'Persian Letters Montesquieu'],
         genre: 'Satirický filozofický román',
         lang: 'sk',
         isbn: '9788055148779',
         publisher: 'Tatran / Slovart',
         status: 'Chcem zohnať',
         currentPage: 0,
-        totalPages: 272,
+        totalPages: 280,
         price: '4.89 €',
         store: 'Bookbot.sk',
         storeUrl: 'https://bookbot.sk',
         ownedFormats: ['kniha'],
         webUrl: '',
         customCover: '',
-        fetchedCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8231854-M.jpg',
         summary: 'Pohľad dvoch perzských šľachticov (Usbeka a Ricu) na Európu; kritika absolutizmu, cirkvi a despocie; paralelný príbeh vzbury v háreme.',
         notes: `Základná charakteristika (161 listov, 1711 – 1720):
 • Cesta do Paríža a pohľad „cudzinca“: Perzskí šľachtici Usbek a mladší Rica opúšťajú Isfahán a s iróniou i filozofickým nadhľadom komentujú parížsku politiku, módu a cirkev.
@@ -574,22 +550,24 @@
       {
         id: 'book-2',
         title: 'O duchu zákonov',
-        author: 'Charles de Secondat, Baron de Montesquieu',
+        author: 'Charles de Secondat, barón de Montesquieu',
+        sortAuthor: 'Montesquieu, Charles de Secondat',
         originalTitle: "De l'esprit des lois (1748)",
+        searchQueries: ['O duchu zakonov Montesquieu', "De l'esprit des lois Montesquieu", 'The Spirit of the Laws Montesquieu'],
         genre: 'Politicko-filozofický spis',
         lang: 'sk',
         isbn: '9788089628650',
         publisher: 'Kalligram',
         status: 'Chcem zohnať',
         currentPage: 0,
-        totalPages: 680,
+        totalPages: 640,
         price: '25.11 €',
         store: 'Martinus.sk',
         storeUrl: 'https://www.martinus.sk',
         ownedFormats: ['kniha'],
         webUrl: '',
         customCover: '',
-        fetchedCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8235121-M.jpg',
         summary: 'Teória trojdelenia štátnej moci (zákonodarná, výkonná, súdna), systém bŕzd a protiváh, analýza foriem vlády a vplyvu prostredia na zákony.',
         notes: `Hlavné piliere diela (1748):
 1. Trojdelenie štátnej moci a systém bŕzd a protiváh: Zákonodarná, výkonná a súdna moc musia byť oddelené a navzájom sa kontrolovať, aby sa predišlo tyranii.
@@ -599,8 +577,10 @@
       {
         id: 'book-3',
         title: 'O veľkosti a úpadku Rimanov',
-        author: 'Charles de Secondat, Baron de Montesquieu',
-        originalTitle: 'Considérations sur les causes de la grandeur des Romains (1734)',
+        author: 'Charles de Secondat, barón de Montesquieu',
+        sortAuthor: 'Montesquieu, Charles de Secondat',
+        originalTitle: 'Considérations sur les causes de la grandeur des Romains et de leur décadence (1734)',
+        searchQueries: ['O velkosti a upadku Rimanov Montesquieu', 'Considerations on the Causes of the Greatness of the Romans Montesquieu'],
         genre: 'Historicko-filozofická esej',
         lang: 'sk',
         isbn: '9788089718191',
@@ -614,186 +594,19 @@
         ownedFormats: ['kniha'],
         webUrl: '',
         customCover: '',
-        fetchedCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8304591-M.jpg',
         summary: 'Analýza príčin vzostupu Rímskej republiky (občianska cnosť, vojenská disciplína) a pádu Rímskej ríše v dôsledku nadmernej expanzie.',
         notes: `Vzostup a pád Rímskej ríše:
 • Príčiny vzostupu Ríma: Vojenská disciplína, vytrvalosť senátu, občianska cnosť a schopnosť preberať najlepšie taktiky od porazených nepriateľov.
 • Príčiny úpadku: Nadmerná expanzia ríše, zánik republikánskej cnosti a premena armád na súkromné vojská vojvodcov.`
       },
       {
-        id: 'book-6',
-        title: 'Krotitelé trhů',
-        author: 'Charles R. Morris',
-        originalTitle: 'The Sages (2009)',
-        genre: 'Ekonomická história',
-        lang: 'cs',
-        isbn: '9788073632403',
-        publisher: 'Dokořán',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 176,
-        price: '6.49 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['kniha'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Prístupný výklad ekonomického myslenia najväčších teoretikov trhu a finančných kríz od Adama Smitha cez Keynesa až po moderné trhy.',
-        notes: `Finančné krízy a trhy:
-• Prehľad kľúčových mysliteľov (Adam Smith, Karl Marx, John Maynard Keynes, Milton Friedman, Hyman Minsky).
-• Vysvetlenie úverových cyklov, špekulatívnych bublín, finančných kríz a úlohy regulácie trhov.`
-      },
-      {
-        id: 'book-7',
-        title: 'Zásady politickej ekonómie a zdaňovania',
-        author: 'David Ricardo',
-        originalTitle: 'On the Principles of Political Economy and Taxation (1817)',
-        genre: 'Klasická politická ekonómia',
-        lang: 'sk',
-        isbn: '',
-        publisher: 'Pravda',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 344,
-        price: '9.50 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['pdf'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Základné dielo klasickej politickej ekonómie o komparatívnych výhodách, pozemkovej rente a pracovnej teórii hodnoty.',
-        notes: `Hlavné prínosy Davida Ricarda (1817):
-• Princíp komparatívnych výhod: Medzinárodný obchod prináša úžitok všetkým zúčastneným krajinám, aj keď jedna krajina vyrába všetky statky efektívnejšie.
-• Teória diferenciálnej pozemkovej renty a pracovná teória hodnoty.
-• Rozdelenie dôchodkov medzi vlastníkov pôdy, kapitalistov a robotníkov a dopady zdaňovania.`
-      },
-      {
-        id: 'book-schumpeter-1',
-        title: 'History of Economic Analysis',
-        author: 'Joseph A. Schumpeter',
-        originalTitle: 'History of Economic Analysis (1954)',
-        genre: 'Dejiny ekonomického myslenia',
-        lang: 'en',
-        isbn: '9780415108881',
-        publisher: 'Routledge',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 1260,
-        price: '34.00 €',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['pdf'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Monumentálne dejiny ekonomického myslenia a analytických metód od antického Grécka až po modernú ekonómiu a teóriu kreatívnej deštrukcie.',
-        notes: `Dejiny ekonomického myslenia a kreatívnej deštrukcie:
-• Encyklopedický rozbor vývoja ekonomickej teórie, štatistiky a sociológie poznania od Aristotela a scholastiky cez klasickú školu po marginalizmus a Keynesa.
-• Koncept kreatívnej deštrukcie a dynamickej úlohy podnikateľa-inovátora v hospodárskom vývoji.`
-      },
-      {
-        id: 'book-8',
-        title: 'Ekonómia',
-        author: 'Paul A. Samuelson, William D. Nordhaus',
-        originalTitle: 'Economics (1948)',
-        genre: 'Moderná ekonómia',
-        lang: 'sk',
-        isbn: '9788088715801',
-        publisher: 'Elita',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 840,
-        price: '24.90 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['pdf'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Najznámejšia svetová učebnica ekonómie spájajúca mikroekonómiu, makroekonómiu a neoklasickú syntézu.',
-        notes: `Mikroekonómia, makroekonómia a neoklasická syntéza:
-• Neoklasická syntéza: Prepojenie mikroekonomickej efektívnosti trhového mechanizmu s keynesiánskou makroekonomickou stabilizáciou.
-• Komplexný výklad ponuky, dopytu, hospodárskeho rastu, inflácie, nezamestnanosti a menovej i fiškálnej politiky.`
-      },
-      {
-        id: 'book-thiel-1',
-        title: 'Od nuly k jednotke',
-        author: 'Peter Thiel',
-        originalTitle: 'Zero to One (2014)',
-        genre: 'Podnikanie a inovácie',
-        lang: 'sk',
-        isbn: '9788055143576',
-        publisher: 'Slovart / Tatran',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 224,
-        price: '12.90 €',
-        store: 'Martinus.sk',
-        storeUrl: 'https://www.martinus.sk',
-        ownedFormats: ['epub'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Poznámky o startupoch, monopoloch, inováciách od 0 k 1 a budovaní budúcnosti.',
-        notes: `Startupy, monopoly a inovácie od 0 k 1:
-• Horizontálny pokrok (kopírovanie osvedčeného od 1 k n) vs. vertikálny pokrok (vytvorenie úplne novej technológie od 0 k 1).
-• Prečo dokonalá konkurencia stláča zisky na nulu a ako vzniká kreatívny monopol založený na unikátnom produkte a budovaní budúcnosti.`
-      },
-      {
-        id: 'book-shiller-1',
-        title: 'Investiční horečka',
-        author: 'Robert J. Shiller',
-        originalTitle: 'Irrational Exuberance (2000)',
-        genre: 'Behaviorálne financie',
-        lang: 'cs',
-        isbn: '9788024734521',
-        publisher: 'Grada Publishing',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 360,
-        price: '11.50 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['epub'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Analýza iracionálnej bujarosti, špekulatívnych bublín na akciových a realitných trhoch a behaviorálnych financií.',
-        notes: `Iracionálna bujarosť a špekulatívne bubliny:
-• Štrukturálne, kultúrne a psychologické faktory nafukovania cien aktív na akciových a realitných trhoch.
-• Behaviorálne financie: Stádovité správanie investorov, úloha médií a cyklicky očistený ukazovateľ CAPE.`
-      },
-      {
-        id: 'book-9',
-        title: 'Slnečný štát',
-        author: 'Tommaso Campanella',
-        originalTitle: 'Civitas solis (1602)',
-        genre: 'Renesančná utópia',
-        lang: 'sk',
-        isbn: '9788080619640',
-        publisher: 'Vydavateľstvo Spolku slovenských spisovateľov',
-        status: 'Chcem zohnať',
-        currentPage: 0,
-        totalPages: 128,
-        price: '6.90 €',
-        store: 'Bookbot.sk',
-        storeUrl: 'https://bookbot.sk',
-        ownedFormats: ['epub'],
-        webUrl: '',
-        customCover: '',
-        fetchedCover: '',
-        summary: 'Renesančná filozofická utópia o ideálnej filozofickej obci bez súkromného vlastníctva, spravovanej učencami.',
-        notes: `Renesančná utópia a filozofická obec:
-• Dialóg medzi janovským moreplavcom a veľmajstrom johanitov o ideálnom meste na ostrove Taprobana.
-• Spoločné vlastníctvo majetku, zrušenie egoizmu, vláda najvzdelanejšieho filozofa-kňaza Slnka (Metafyzika) a štvorhodinový pracovný deň.`
-      },
-      {
         id: 'book-4',
         title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství',
         author: 'Voltaire',
+        sortAuthor: 'Voltaire',
         originalTitle: 'Výber spisov, SNPL Praha (1957)',
+        searchQueries: ['Voltaire Myslitel a bojovnik', 'Voltaire Philosophical Letters'],
         genre: 'Osvietenská filozofia',
         lang: 'cs',
         isbn: '',
@@ -807,7 +620,7 @@
         ownedFormats: ['kniha'],
         webUrl: '',
         customCover: '',
-        fetchedCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8235521-M.jpg',
         summary: 'Prvý zväzok českého výberu spisov zameraný na Filozofické listy, empirizmus, vedu Isaaca Newtona a deizmus.',
         notes: `I. diel: Filosofie, náboženství (599 s.)
 • Filozofické listy (Listy o Angličanoch): Obdiv britskej náboženskej znášanlivosti, parlamentarizmu, vedy Isaaca Newtona a empirizmu Johna Locka.
@@ -817,7 +630,9 @@
         id: 'book-5',
         title: 'Voltaire: Myslitel a bojovník II. – Církev, stát a právo',
         author: 'Voltaire',
+        sortAuthor: 'Voltaire',
         originalTitle: 'Výber spisov, SNPL Praha (1957)',
+        searchQueries: ['Voltaire Treatise on Tolerance', 'Voltaire Candide'],
         genre: 'Publicistika a právo',
         lang: 'cs',
         isbn: '',
@@ -831,21 +646,710 @@
         ownedFormats: ['kniha'],
         webUrl: '',
         customCover: '',
-        fetchedCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8235542-M.jpg',
         summary: 'Druhý zväzok českého výberu spisov zameraný na Pojednanie o tolerancii, obranu slobody svedomia a boj proti fanatizmu.',
         notes: `II. diel: Církev, stát a právo (513 s.)
 • Pojednanie o tolerancii (prípad Jeana Calasa): Vášnivá obhajoba slobody svedomia a prejavu proti náboženskému fanatizmu.
 • Reforma trestného práva: Boj proti mučeniu, cenzúre a justičným omylom.`
+      },
+      {
+        id: 'book-6',
+        title: 'Krotitelé trhů',
+        author: 'Charles R. Morris',
+        sortAuthor: 'Morris, Charles R.',
+        originalTitle: 'The Sages: Warren Buffett, George Soros, Paul Volcker, and the Maelstrom of Markets (2010)',
+        searchQueries: ['Krotitele trhu Charles R. Morris', 'The Sages Charles R. Morris'],
+        genre: 'Ekonomická história',
+        lang: 'cs',
+        isbn: '9788073632403',
+        publisher: 'Dokořán',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 176,
+        price: '6.49 €',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/isbn/9788073632403-M.jpg',
+        summary: 'Prístupný výklad ekonomického myslenia najväčších teoretikov trhu a finančných kríz od Adama Smitha cez Keynesa až po moderné trhy.',
+        notes: `Finančné krízy a trhy:
+• Prehľad kľúčových mysliteľov (Adam Smith, Karl Marx, John Maynard Keynes, Milton Friedman, Hyman Minsky).
+• Vysvetlenie úverových cyklov, špekulatívnych bublín, finančných kríz a úlohy regulácie trhov.`
+      },
+      {
+        id: 'book-7',
+        title: 'Zásady politickej ekonómie a zdaňovania',
+        author: 'David Ricardo',
+        sortAuthor: 'Ricardo, David',
+        originalTitle: 'On the Principles of Political Economy and Taxation (1817)',
+        searchQueries: ['Zasady politickej ekonomie a zdanovania David Ricardo', 'Principles of Political Economy and Taxation David Ricardo'],
+        genre: 'Klasická politická ekonómia',
+        lang: 'sk',
+        isbn: '9780486434612',
+        publisher: 'Pravda',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 384,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['pdf'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8236153-M.jpg',
+        summary: 'Základné dielo klasickej politickej ekonómie o komparatívnych výhodách, pozemkovej rente a pracovnej teórii hodnoty.',
+        notes: `Hlavné prínosy Davida Ricarda (1817):
+• Princíp komparatívnych výhod: Medzinárodný obchod prináša úžitok všetkým zúčastneným krajinám, aj keď jedna krajina vyrába všetky statky efektívnejšie.
+• Teória diferenciálnej pozemkovej renty a pracovná teória hodnoty.
+• Rozdelenie dôchodkov medzi vlastníkov pôdy, kapitalistov a robotníkov a dopady zdaňovania.`
+      },
+      {
+        id: 'book-8',
+        title: 'Ekonómia',
+        author: 'Paul A. Samuelson, William D. Nordhaus',
+        sortAuthor: 'Samuelson, Paul A.',
+        originalTitle: 'Economics (1948 / 2000)',
+        searchQueries: ['Ekonomia Samuelson Nordhaus', 'Economics Paul Samuelson William Nordhaus'],
+        genre: 'Moderná ekonómia',
+        lang: 'sk',
+        isbn: '9788088715801',
+        publisher: 'Elita',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 848,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['pdf'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8235327-M.jpg',
+        summary: 'Najznámejšia svetová učebnica ekonómie spájajúca mikroekonómiu, makroekonómiu a neoklasickú syntézu.',
+        notes: `Mikroekonómia, makroekonómia a neoklasická syntéza:
+• Neoklasická syntéza: Prepojenie mikroekonomickej efektívnosti trhového mechanizmu s keynesiánskou makroekonomickou stabilizáciou.
+• Komplexný výklad ponuky, dopytu, hospodárskeho rastu, inflácie, nezamestnanosti a menovej i fiškálnej politiky.`
+      },
+      {
+        id: 'book-9',
+        title: 'Slnečný štát',
+        author: 'Tommaso Campanella',
+        sortAuthor: 'Campanella, Tommaso',
+        originalTitle: 'Civitas Solis / The City of the Sun (1602)',
+        searchQueries: ['Slnecny stat Tommaso Campanella', 'Civitas Solis Campanella', 'The City of the Sun Tommaso Campanella'],
+        genre: 'Renesančná utópia',
+        lang: 'sk',
+        isbn: '9788080619640',
+        publisher: 'Vydavateľstvo Spolku slovenských spisovateľov',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 112,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['epub'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8304917-M.jpg',
+        summary: 'Renesančná filozofická utópia o ideálnej filozofickej obci bez súkromného vlastníctva, spravovanej učencami.',
+        notes: `Renesančná utópia a filozofická obec:
+• Dialóg medzi janovským moreplavcom a veľmajstrom johanitov o ideálnom meste na ostrove Taprobana.
+• Spoločné vlastníctvo majetku, zrušenie egoizmu, vláda najvzdelanejšieho filozofa-kňaza Slnka (Metafyzika) a štvorhodinový pracovný deň.`
+      },
+      {
+        id: 'book-shiller-1',
+        title: 'Investiční horečka',
+        author: 'Robert J. Shiller',
+        sortAuthor: 'Shiller, Robert J.',
+        originalTitle: 'Irrational Exuberance (2000)',
+        searchQueries: ['Investicni horecka Robert Shiller', 'Irrational Exuberance Robert Shiller'],
+        genre: 'Behaviorálne financie',
+        lang: 'cs',
+        isbn: '9788024734521',
+        publisher: 'Grada Publishing',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 336,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8239842-M.jpg',
+        summary: 'Analýza iracionálnej bujarosti, špekulatívnych bublín na akciových a realitných trhoch a behaviorálnych financií.',
+        notes: `Iracionálna bujarosť a špekulatívne bubliny:
+• Štrukturálne, kultúrne a psychologické faktory nafukovania cien aktív na akciových a realitných trhoch.
+• Behaviorálne financie: Stádovité správanie investorov, úloha médií a cyklicky očistený ukazovateľ CAPE.`
+      },
+      {
+        id: 'book-thiel-1',
+        title: 'Od nuly k jednotke',
+        author: 'Peter Thiel',
+        sortAuthor: 'Thiel, Peter',
+        originalTitle: 'Zero to One (2014)',
+        searchQueries: ['Od nuly k jednotke Peter Thiel', 'Zero to One Peter Thiel'],
+        genre: 'Podnikanie a inovácie',
+        lang: 'sk',
+        isbn: '9788055143576',
+        publisher: 'Slovart / Tatran',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 224,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8315463-M.jpg',
+        summary: 'Poznámky o startupoch, monopoloch, inováciách od 0 k 1 a budovaní budúcnosti.',
+        notes: `Startupy, monopoly a inovácie od 0 k 1:
+• Horizontálny pokrok (kopírovanie osvedčeného od 1 k n) vs. vertikálny pokrok (vytvorenie úplne novej technológie od 0 k 1).
+• Prečo dokonalá konkurencia stláča zisky na nulu a ako vzniká kreatívny monopol založený na unikátnom produkte a budovaní budúcnosti.`
+      },
+      {
+        id: 'book-smith-1',
+        title: 'Bohatstvo národov',
+        author: 'Adam Smith',
+        sortAuthor: 'Smith, Adam',
+        originalTitle: 'An Inquiry into the Nature and Causes of the Wealth of Nations (1776)',
+        searchQueries: ['Bohatstvo narodov Adam Smith', 'The Wealth of Nations Adam Smith'],
+        genre: 'Klasická ekonómia',
+        lang: 'sk',
+        isbn: '9788088717058',
+        publisher: 'Kalligram / Pravda',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 960,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/id/8231996-M.jpg',
+        summary: 'Zakladajúce dielo modernej ekonómie: neviditeľná ruka trhu, deľba práce, voľný obchod a zdroje bohatstva národov.',
+        notes: `Kľúčové témy diela (1776):
+• Deľba práce (slávny príklad špendlíkovej manufaktúry) ako hlavný zdroj rastu produktivity.
+• Neviditeľná ruka trhu: Sledovanie vlastného záujmu jednotlivcov v konkurenčnom prostredí vedie k spoločenskému prospechu.
+• Voľný obchod a kritika merkantilizmu ako základy modernej ekonómie.`
+      },
+      {
+        id: 'book-schumpeter-1',
+        title: 'History of Economic Analysis',
+        author: 'Joseph A. Schumpeter',
+        sortAuthor: 'Schumpeter, Joseph A.',
+        originalTitle: 'History of Economic Analysis (1954)',
+        searchQueries: ['History of Economic Analysis Joseph A. Schumpeter', 'History of Economic Analysis Schumpeter'],
+        genre: 'Dejiny ekonomického myslenia',
+        lang: 'en',
+        isbn: '9780415108881',
+        publisher: 'Routledge',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 1260,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['pdf'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: 'https://covers.openlibrary.org/b/isbn/9780415108881-M.jpg',
+        summary: 'Monumentálne dejiny ekonomického myslenia a analytických metód od antického Grécka až po modernú ekonómiu a teóriu kreatívnej deštrukcie.',
+        notes: `Dejiny ekonomického myslenia a kreatívnej deštrukcie:
+• Encyklopedický rozbor vývoja ekonomickej teórie, štatistiky a sociológie poznania od Aristotela a scholastiky cez klasickú školu po marginalizmus a Keynesa.
+• Koncept kreatívnej deštrukcie a dynamickej úlohy podnikateľa-inovátora v hospodárskom vývoji.`
+      },
+      {
+        id: 'book-morelly-1',
+        title: 'Zákonník prírody',
+        author: 'Étienne-Gabriel Morelly',
+        sortAuthor: 'Morelly, Étienne-Gabriel',
+        originalTitle: 'Code de la nature (1755) / České vydanie (SNPL, 1958)',
+        searchQueries: ['Zakonik prirody Morelly', 'Code de la nature Morelly'],
+        genre: 'Osvietenská sociálna filozofia',
+        lang: 'sk',
+        isbn: '',
+        publisher: 'SNPL Praha (1958)',
+        status: 'Práve čítam',
+        currentPage: 0,
+        totalPages: 216,
+        price: '',
+        store: 'Scribd (online)',
+        storeUrl: 'https://www.scribd.com/document/389307615/Morelly-Etienne-Gabriel-Zakonnik-prirody-1755-%C4%8Deske-vydanie-1958',
+        ownedFormats: ['web'],
+        webUrl: 'https://www.scribd.com/document/389307615/Morelly-Etienne-Gabriel-Zakonnik-prirody-1755-%C4%8Deske-vydanie-1958',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Klasické osvietenské filozofické dielo z roku 1755 (české vydanie 1958) o prirodzených zákonoch ľudskej spoločnosti, kritike súkromného vlastníctva a rovnostárskej obci.',
+        notes: `Étienne-Gabriel Morelly: Zákonník prírody (Code de la nature, 1755; české vydanie SNPL 1958):
+• Základná téza: Človek je od prírody dobrý a spoločenský; zlo, lakomstvo a nerovnosť nevznikajú z ľudskej povahy, ale zo zlých zákonov a súkromného vlastníctva.
+• Tri základné zákony prírody:
+  1. Zrušenie súkromného vlastníctva okrem vecí osobnej dennej potreby.
+  2. Každý občan je verejnou osobou podporovanou a zamestnávanou spoločnosťou.
+  3. Každý prispieva k verejnému prospechu podľa svojich síl, nadania a veku.
+• Historický význam: Dielo (pôvodne pripisované aj Diderotovi) výrazne ovplyvnilo francúzske osvietenstvo, Graccha Babeufa a dejiny sociálneho myslenia.`
+      },
+      // 16 NOVÝCH KNÍH (č. 15 až 31)
+      {
+        id: 'book-keynes-1',
+        title: 'Všeobecná teória zamestnanosti, úroku a peňazí',
+        author: 'John Maynard Keynes',
+        sortAuthor: 'Keynes, John Maynard',
+        originalTitle: 'The General Theory of Employment, Interest and Money (1936)',
+        searchQueries: ['The General Theory of Employment Interest and Money Keynes', 'Vseobecna teoria zamestnanosti uroku a penazi Keynes'],
+        genre: 'Makroekonómia',
+        lang: 'sk',
+        isbn: '9781539445289',
+        publisher: 'Macmillan / Slovenský preklad',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 416,
+        price: '',
+        store: 'Archive.org (online)',
+        storeUrl: 'https://archive.org/details/in.ernet.dli.2015.50092/mode/2up',
+        ownedFormats: ['web'],
+        webUrl: 'https://archive.org/details/in.ernet.dli.2015.50092/mode/2up',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Zlomové dielo modernej makroekonómie vysvetľujúce úlohu agregátneho dopytu, nezamestnanosti, preferencie likvidity a proticyklickej fiškálnej politiky štátu.',
+        notes: `Kľúčové tézy (1936):
+• Agregátny dopyt určuje úroveň zamestnanosti a celkového produktu v ekonomike.
+• Multiplikačný efekt investícií a sklon k spotrebe vs. úsporám.
+• Úloha štátnych investícií a menovej politiky pri prekonávaní hospodárskych depresií a nedobrovoľnej nezamestnanosti.`
+      },
+      {
+        id: 'book-marx-1',
+        title: 'Kapitál – diel I. (Kritika politickej ekonómie)',
+        author: 'Karl Marx',
+        sortAuthor: 'Marx, Karl',
+        originalTitle: 'Das Kapital. Kritik der politischen Ökonomie – Band I (1867)',
+        searchQueries: ['Das Kapital Karl Marx', 'Capital Volume 1 Karl Marx', 'Kapital Karl Marx'],
+        genre: 'Politická ekonómia',
+        lang: 'sk',
+        isbn: '9780140445688',
+        publisher: 'Marxists.org / Pravda',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 864,
+        price: '',
+        store: 'Marxists.org (PDF/online)',
+        storeUrl: 'https://www.marxists.org/cestina/marx-engels/1867/kapital/Kapital1.pdf',
+        ownedFormats: ['web', 'pdf'],
+        webUrl: 'https://www.marxists.org/cestina/marx-engels/1867/kapital/Kapital1.pdf',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Prvý zväzok Marxovho hlavného diela analyzujúci tovar, hodnotu, peniaze, vznik nadhodnoty v procese výroby a pôvodnú akumuláciu kapitálu.',
+        notes: `Kapitál – diel I. (1867):
+• Analýza tovaru (úžitková a výmenná hodnota), fetišizmus tovaru a premena peňazí na kapitál.
+• Teória nadhodnoty (absolútna a relatívna nadhodnota) a rozdelenie kapitálu na konštantný (c) a variabilný (v).
+• Pôvodná akumulácia kapitálu a historické tendencie kapitalistickej akumulácie.`
+      },
+      {
+        id: 'book-marx-2',
+        title: 'Kapitál – diel II. (Proces obehu kapitálu)',
+        author: 'Karl Marx',
+        sortAuthor: 'Marx, Karl',
+        originalTitle: 'Das Kapital – Band II: Der Zirkulationsprozess des Kapitals (1885)',
+        searchQueries: ['Das Kapital Band 2 Karl Marx', 'Capital Volume 2 Karl Marx'],
+        genre: 'Politická ekonómia',
+        lang: 'sk',
+        isbn: '9780140445695',
+        publisher: 'Marxists.org / Pravda',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 560,
+        price: '',
+        store: 'Marxists.org (online)',
+        storeUrl: 'https://www.marxists.org/cestina/marx-engels/1885/kapital2/index.htm',
+        ownedFormats: ['web'],
+        webUrl: 'https://www.marxists.org/cestina/marx-engels/1885/kapital2/index.htm',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Druhý zväzok Kapitálu (vydaný Friedrichom Engelsom) zameraný na kolobeh a obrat kapitálu, fixný a obežný kapitál a schémy jednoduchej i rozšírenej reprodukcie.',
+        notes: `Kapitál – diel II. (1885):
+• Tri formy kolobehu kapitálu: peňažný, výrobný a tovarový kapitál.
+• Rozdiel medzi fixným a obežným kapitálom a vplyv času obratu na mieru nadhodnoty.
+• Schémy spoločenskej reprodukcie (výroba výrobných prostriedkov vs. výroba spotrebných predmetov).`
+      },
+      {
+        id: 'book-marx-3',
+        title: 'Kapitál – diel III. (Celkový proces kapitalistickej výroby)',
+        author: 'Karl Marx',
+        sortAuthor: 'Marx, Karl',
+        originalTitle: 'Das Kapital – Band III: Der Gesamtprozess der kapitalistischen Produktion (1894)',
+        searchQueries: ['Das Kapital Band 3 Karl Marx', 'Capital Volume 3 Karl Marx'],
+        genre: 'Politická ekonómia',
+        lang: 'sk',
+        isbn: '9780140445701',
+        publisher: 'Marxists.org / Pravda',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 944,
+        price: '',
+        store: 'Marxists.org (online)',
+        storeUrl: 'https://www.marxists.org/cestina/marx-engels/1894/kapital3/index.htm',
+        ownedFormats: ['web'],
+        webUrl: 'https://www.marxists.org/cestina/marx-engels/1894/kapital3/index.htm',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Tretí zväzok Kapitálu skúmajúci premenu nadhodnoty na zisk, priemernú mieru zisku, tendenciu miery zisku k poklesu, úver, obchodný kapitál a pozemkovú rentu.',
+        notes: `Kapitál – diel III. (1894):
+• Premena hodnoty na výrobnú cenu a vyrovnávanie všeobecnej miery zisku.
+• Zákon tendencie miery zisku k poklesu a protichodné faktory.
+• Rozdelenie zisku na podnikateľský zisk a úrok, fiktívny kapitál a formy pozemkovej renty.`
+      },
+      {
+        id: 'book-more-1',
+        title: 'Utópia',
+        author: 'Thomas More',
+        sortAuthor: 'More, Thomas',
+        originalTitle: 'Utopia (1516)',
+        searchQueries: ['Utopia Thomas More', 'Utopia Tomas Morus'],
+        genre: 'Renesančná politická filozofia',
+        lang: 'sk',
+        isbn: '9780140449105',
+        publisher: 'Slovenský spisovateľ / Tatran',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 160,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['epub'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Zakladajúce dielo utopickej literatúry opisujúce spravodlivý ostrovný štát bez súkromného majetku, s náboženskou toleranciou a dôrazom na vzdelanie.',
+        notes: `Thomas More: Utópia (1516):
+• I. kniha: Kritika sociálnych pomerov v Anglicku (ohradzovanie pôdy, chudoba, tvrdé tresty smrti za drobné krádeže).
+• II. kniha: Rozprávanie Rafaela Hythlodaya o ostrove Utópia – spoločné hospodárenie, šesťhodinový pracovný deň, volení úradníci a náboženská znášanlivosť.`
+      },
+      {
+        id: 'book-peterson-1',
+        title: '12 pravidiel pre život',
+        author: 'Jordan B. Peterson',
+        sortAuthor: 'Peterson, Jordan B.',
+        originalTitle: '12 Rules for Life: An Antidote to Chaos (2018)',
+        searchQueries: ['12 Rules for Life Jordan B. Peterson', '12 pravidiel pre zivot Jordan Peterson'],
+        genre: 'Psychológia a osobný rozvoj',
+        lang: 'sk',
+        isbn: '9780345816023',
+        publisher: 'Tatran / Scribd',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 448,
+        price: '',
+        store: 'Scribd (online)',
+        storeUrl: 'https://www.scribd.com/document/999280938/Jordan-B-Peterson-12-Pravidel-Pro-Zivot',
+        ownedFormats: ['web'],
+        webUrl: 'https://www.scribd.com/document/999280938/Jordan-B-Peterson-12-Pravidel-Pro-Zivot',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Dvanásť praktických i filozofických zásad o osobnej zodpovednosti, rovnováhe medzi poriadkom a chaosom, hľadaní zmyslu a pravdovravnosti.',
+        notes: `12 pravidiel pre život (2018):
+• Spojenie evolučnej biológie, klinickej psychológie, mytológie a filozofie.
+• Dôraz na prijatie osobnej zodpovednosti (Uprac si najskôr svoj vlastný dom, kým začneš kritizovať svet), postoj tela, výber priateľov a hovorenie pravdy.`
+      },
+      {
+        id: 'book-lowe-1',
+        title: 'Warren Buffett hovorí',
+        author: 'Janet Lowe',
+        sortAuthor: 'Lowe, Janet',
+        originalTitle: 'Warren Buffett Speaks: Wit and Wisdom from the World\'s Greatest Investor (1997)',
+        searchQueries: ['Warren Buffett Speaks Janet Lowe', 'Warren Buffett hovori Janet Lowe'],
+        genre: 'Investovanie a financie',
+        lang: 'sk',
+        isbn: '9780471169963',
+        publisher: 'Eastone Books',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 240,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Výber najvýstižnejších výrokov, investičných zásad a životnej múdrosti Warrena Buffetta o hodnotovom investovaní, podnikaní a charaktere.',
+        notes: `Investičná filozofia Warrena Buffetta:
+• Kúp skvelú firmu za férovú cenu radšej než priemernú firmu za skvelú cenu.
+• Bezpečnostný vankúš (margin of safety), kruh kompetencií a dlhodobé držanie kvalitných podnikov.`
+      },
+      {
+        id: 'book-siegel-1',
+        title: 'Investice do akcií',
+        author: 'Jeremy J. Siegel',
+        sortAuthor: 'Siegel, Jeremy J.',
+        originalTitle: 'Stocks for the Long Run (1994)',
+        searchQueries: ['Stocks for the Long Run Jeremy Siegel', 'Investice do akcii Jeremy Siegel'],
+        genre: 'Dlhodobé investovanie',
+        lang: 'cs',
+        isbn: '9780071800518',
+        publisher: 'Grada Publishing',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 432,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Empirická analýza viac ako dvoch storočí výnosov akcií, dlhopisov, zlata a hotovosti dokazujúca dlhodobú prevahu diverzifikovaných akciových portfólií.',
+        notes: `Hlavné zistenia Jeremyho Siegela:
+• V dlhodobom horizonte akcie prekonávajú dlhopisy i infláciu a reálny výnos má nižšiu volatilitu, než sa zdá z krátkodobých výkyvov.
+• Význam dividend, indexového investovania, valuácie P/E a behaviorálnych chýb investorov.`
+      },
+      {
+        id: 'book-lefevre-1',
+        title: 'Z nuly legendou Wall Street',
+        author: 'Edwin Lefèvre (Jesse Livermore)',
+        sortAuthor: 'Lefèvre, Edwin',
+        originalTitle: 'Reminiscences of a Stock Operator (1923)',
+        searchQueries: ['Reminiscences of a Stock Operator Edwin Lefevre', 'Z nuly legendou Wall Street'],
+        genre: 'Finančná klasika a trading',
+        lang: 'sk',
+        isbn: '9780471770886',
+        publisher: 'Tatran / Wiley',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 320,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Klasický príbeh legendárneho burzového špekulanta Jesseho Livermora o psychológii trhov, riadení rizika, trpezlivosti a čítaní cenových trendov.',
+        notes: `Lekcie Jesseho Livermora (1923):
+• Trhy sa nikdy nemenia, pretože ľudská povaha (strach a chamtivosť) zostáva rovnaká.
+• Veľké peniaze sa nezarábajú neustálym obchodovaním, ale sedením v správnom trende.
+• Prísne riadenie strát a nikdy nepriemerovať stratovú pozíciu.`
+      },
+      {
+        id: 'book-desoto-1',
+        title: 'Peniaze, banky a hospodárske krízy',
+        author: 'Jesús Huerta de Soto',
+        sortAuthor: 'Huerta de Soto, Jesús',
+        originalTitle: 'Money, Bank Credit, and Economic Cycles (1998)',
+        searchQueries: ['Money Bank Credit and Economic Cycles Jesus Huerta de Soto', 'Peniaze banky a hospodarske krizy Huerta de Soto'],
+        genre: 'Rakúska ekonomická škola',
+        lang: 'sk',
+        isbn: '9781933550398',
+        publisher: 'INRS / Ludwig von Mises Institute',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 880,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Rozsiahle dielo rakúskej ekonomickej školy o právnej podstate bankových vkladov, bankovníctve čiastočných rezerv a príčinách úverových hospodárskych cyklov.',
+        notes: `Peniaze, banky a hospodárske krízy (1998):
+• Právny rozdiel medzi zmluvou o úschove (100 % rezervy) a zmluvou o pôžičke.
+• Ako úverová expanzia bez krytia reálnymi úsporami umelo znižuje úrokovú mieru, deformuje kapitálovú štruktúru výroby a nevyhnutne vedie k hospodárskej kríze.`
+      },
+      {
+        id: 'book-boeckh-1',
+        title: 'Velké oživení',
+        author: 'John Anthony Boeckh',
+        sortAuthor: 'Boeckh, John Anthony',
+        originalTitle: 'The Great Reflation: How Investors Can Profit From the New World of Money (2010)',
+        searchQueries: ['The Great Reflation John Anthony Boeckh', 'Velke oziveni John Anthony Boeckh'],
+        genre: 'Makroekonómia a investície',
+        lang: 'cs',
+        isbn: '9780470615010',
+        publisher: 'Grada / Wiley',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 288,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Analýza menovej expanzie, zadlženia štátov a finančných kríz s praktickými stratégiami ochrany majetku v období reflácie a inflačných tlakov.',
+        notes: `Velké oživení / The Great Reflation (2010):
+• Dôsledky masívneho tlačenia peňazí a fiškálnych stimulov po finančnej kríze.
+• Ako alokovať kapitál medzi akcie, komodity, drahé kovy a dlhopisy v prostredí vysokých dlhov.`
+      },
+      {
+        id: 'book-odor-1',
+        title: 'Rýchlokurz geniality',
+        author: 'Ľudovít Ódor',
+        sortAuthor: 'Ódor, Ľudovít',
+        originalTitle: 'Rýchlokurz geniality (2022)',
+        searchQueries: ['Rychlokurz geniality Ludovit Odor', 'Ludovit Odor Rychlokurz geniality'],
+        genre: 'Populárna veda, ekonómia a kritické myslenie',
+        lang: 'sk',
+        isbn: '9788082011640',
+        publisher: 'N Press',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 544,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: '42 pútavo spracovaných kapitol spájajúcich ekonómiu, matematiku, psychológiu, filozofiu a prírodné vedy do uceleného obrazu o fungovaní sveta.',
+        notes: `Ľudovít Ódor: Rýchlokurz geniality (2022):
+• Prepojenie poznatkov z ekonómie, štatistiky, evolučnej biológie, fyziky a behaviorálnej psychológie.
+• Praktické mentálne modely pre lepšie rozhodovanie, chápanie pravdepodobnosti a odolnosť voči kognitívnym skresleniam.`
+      },
+      {
+        id: 'book-maloney-1',
+        title: 'Investujte do zlata a stříbra',
+        author: 'Michael Maloney',
+        sortAuthor: 'Maloney, Michael',
+        originalTitle: "Rich Dad's Advisors: Guide to Investing in Gold and Silver (2008)",
+        searchQueries: ['Guide to Investing in Gold and Silver Michael Maloney', 'Investujte do zlata a stribra Michael Maloney'],
+        genre: 'Drahé kovy a menová história',
+        lang: 'cs',
+        isbn: '9781937832742',
+        publisher: 'Pragma / Plata Publishing',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 304,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'História peňazí, rozdiel medzi skutočnými peniazmi a nekrytou menou (fiat) a sprievodca investovaním do fyzického zlata a striebra počas menových cyklov.',
+        notes: `Investujte do zlata a stříbra (2008):
+• Historické cykly znehodnocovania nekrytých mien a návrat k reálnym aktívam.
+• Úloha zlata a striebra ako poistky kúpnej sily a pomer ceny zlata a striebra (gold-to-silver ratio).`
+      },
+      {
+        id: 'book-ferguson-1',
+        title: 'Vzostup peňazí',
+        author: 'Niall Ferguson',
+        sortAuthor: 'Ferguson, Niall',
+        originalTitle: 'The Ascent of Money: A Financial History of the World (2008)',
+        searchQueries: ['The Ascent of Money Niall Ferguson', 'Vzostup penazi Niall Ferguson'],
+        genre: 'Finančná história',
+        lang: 'sk',
+        isbn: '9780143116172',
+        publisher: 'Slovart / Penguin',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 448,
+        price: '',
+        store: 'Martinus.sk',
+        storeUrl: 'https://www.martinus.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Pútavé dejiny svetových financií od hlinených tabuliek v Mezopotámii a rodu Mediciovcov cez vznik dlhopisov, akciových spoločností a poistenia až po moderné krízy.',
+        notes: `Niall Ferguson: Vzostup peňazí (2008):
+• Vývoj úveru a bankovníctva (Mediciovci v renesančnej Florencii).
+• Vznik trhu s dlhopismi, akciových bublín (John Law a Mississippská bublina), poisťovníctva a realitných trhov.`
+      },
+      {
+        id: 'book-taleb-1',
+        title: 'Černá labuť',
+        author: 'Nassim Nicholas Taleb',
+        sortAuthor: 'Taleb, Nassim Nicholas',
+        originalTitle: 'The Black Swan: The Impact of the Highly Improbable (2007)',
+        searchQueries: ['The Black Swan Nassim Nicholas Taleb', 'Cerna labut Nassim Nicholas Taleb'],
+        genre: 'Pravdepodobnosť, filozofia a riziko',
+        lang: 'cs',
+        isbn: '9780812973815',
+        publisher: 'Paseka / Random House',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 480,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Skúmanie zriedkavých, nepredvídateľných udalostí s obrovským dopadom („čiernych labutí“), slepoty voči riziku a ilúzie spätného vysvetľovania sveta.',
+        notes: `Černá labuť (2007):
+• Tri vlastnosti čiernej labute: extrémna zriedkavosť, obrovský dopad a spätná racionalizácia (presvedčenie, že sa dala predvídať).
+• Rozdiel medzi „Mediocristanom“ (normálne rozdelenie) a „Extremistanom“ (mocninné rozdelenie a extrémy).
+• Stratégia činky (barbell strategy): maximálna bezpečnosť + malá expozícia voči pozitívnym čiernym labutiam.`
+      },
+      {
+        id: 'book-taleb-2',
+        title: 'Zrádná nahodilost',
+        author: 'Nassim Nicholas Taleb',
+        sortAuthor: 'Taleb, Nassim Nicholas',
+        originalTitle: 'Fooled by Randomness: The Hidden Role of Chance in Life and in the Markets (2001)',
+        searchQueries: ['Fooled by Randomness Nassim Nicholas Taleb', 'Zradna nahodilost Nassim Nicholas Taleb'],
+        genre: 'Pravdepodobnosť a finančné trhy',
+        lang: 'cs',
+        isbn: '9780812975215',
+        publisher: 'Paseka / Random House',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 328,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Ako ľudia systematicky podceňujú úlohu náhody a šťastia pri úspechu na finančných trhoch i v živote a zamieňajú náhodný šum za zručnosť.',
+        notes: `Zrádná nahodilost (2001):
+• Skreslenie preživších (survivorship bias): Vidíme len víťazov, nie tisíce neúspešných pokusov.
+• Asymetria pravdepodobnosti: Krátkodobý zisk môže zakrývať skryté riziko katastrofickej straty.`
+      },
+      {
+        id: 'book-taleb-3',
+        title: 'Antifragilita',
+        author: 'Nassim Nicholas Taleb',
+        sortAuthor: 'Taleb, Nassim Nicholas',
+        originalTitle: 'Antifragile: Things That Gain from Disorder (2012)',
+        searchQueries: ['Antifragile Nassim Nicholas Taleb', 'Antifragilita Nassim Nicholas Taleb'],
+        genre: 'Filozofia rizika a komplexné systémy',
+        lang: 'cs',
+        isbn: '9780812979688',
+        publisher: 'Paseka / Random House',
+        status: 'Chcem zohnať',
+        currentPage: 0,
+        totalPages: 560,
+        price: '',
+        store: 'Bookbot.sk',
+        storeUrl: 'https://bookbot.sk',
+        ownedFormats: ['kniha'],
+        webUrl: '',
+        customCover: '',
+        fetchedCover: '',
+        summary: 'Koncept antifragility – vlastností systémov, ktoré sa otrasmi, volatilitou a neistotou nielen neničia, ale naopak z nich ťažia a posilňujú sa.',
+        notes: `Antifragilita (2012):
+• Triáda: Krehké (stráca pri volatilite) – Robustné (odoláva) – Antifragilné (získava a rastie vďaka otrasom).
+• Via negativa (odstraňovanie škodlivého namiesto pridávania zložitosti), „skin in the game“ (vlastná koža v hre) a nelinearita.`
       }
     ];
 
-    const STORAGE_KEY = 'moja_kniznica_v5';
+    const STORAGE_KEY = 'moja_kniznica_v6';
     let books = [];
     let currentView = 'tiles';
     let activeCoverBookId = null;
     let activeWebBookId = null;
 
-    // Definícia 4 malých okrúhlych ikon (priemer 32px / w-8 h-8)
+    // 4 malé okrúhle ikony formátov (32px / w-8 h-8)
     const FORMAT_META = {
       kniha: {
         key: 'kniha',
@@ -877,17 +1381,35 @@
       }
     };
 
-    // Normalizácia starších názvov formátov ('hardcover' -> 'kniha') a zlúčenie uložených dát
     function normalizeFormats(arr) {
       if (!Array.isArray(arr)) return [];
       return arr.map(f => (f === 'hardcover' ? 'kniha' : f));
     }
 
-    // Inteligentné zlúčenie v localStorage ('moja_kniznica_v5'), aby sa nikdy nestratili manuálne úpravy
+    // Získanie kľúča pre zoradenie podľa priezviska autora (A–Z)
+    function getAuthorSurnameSortKey(book) {
+      if (book.sortAuthor && typeof book.sortAuthor === 'string') {
+        return book.sortAuthor.trim();
+      }
+      const raw = (book.author || '').trim();
+      if (!raw) return '';
+      // Ak je autor vo formáte "Meno Priezvisko", extrahuje priezvisko
+      const mainAuthor = raw.split(',')[0].replace(/\(.*?\)/g, '').trim();
+      const parts = mainAuthor.split(/\s+/);
+      if (parts.length <= 1) return mainAuthor;
+      const surname = parts[parts.length - 1];
+      const given = parts.slice(0, -1).join(' ');
+      return `${surname}, ${given}`;
+    }
+
+    // Bezpečné zlúčenie v localStorage, aby sa nikdy nestratili manuálne úpravy ani obálky
     function initApp() {
       let savedList = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('moja_kniznica_catalog_v13') || localStorage.getItem('moja_kniznica_v9_formats');
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('moja_kniznica_v5') ||
+          localStorage.getItem('moja_kniznica_catalog_v13');
         if (raw) {
           savedList = JSON.parse(raw);
         }
@@ -902,7 +1424,6 @@
         });
       }
 
-      // 1. Zlúčiť predvolených 13 kníh s uloženými úpravami z localStorage
       const merged = DEFAULT_BOOKS.map(defBook => {
         const existing = savedMap.get(defBook.id);
         if (!existing) {
@@ -917,6 +1438,7 @@
         return {
           ...defBook,
           ...existing,
+          sortAuthor: existing.sortAuthor || defBook.sortAuthor || '',
           ownedFormats: restoredFormats,
           webUrl: restoredWebUrl,
           customCover: existing.customCover || defBook.customCover || '',
@@ -924,7 +1446,6 @@
         };
       });
 
-      // 2. Zachovať všetky vlastné pridané knihy používateľa
       savedMap.forEach(customBook => {
         const restoredWebUrl = customBook.webUrl || customBook.webReadUrl || '';
         const restoredFormats = normalizeFormats(customBook.ownedFormats);
@@ -953,7 +1474,6 @@
       updateStats();
     }
 
-    // Aktualizácia horných počtov kníh (bez celkovej ceny a bez celkového pokroku)
     function updateStats() {
       const total = books.length;
       const wishlist = books.filter(b => b.status === 'Chcem zohnať').length;
@@ -964,105 +1484,132 @@
       document.getElementById('stat-wishlist').textContent = wishlist;
       document.getElementById('stat-reading').textContent = reading;
       document.getElementById('stat-read').textContent = read;
-    }
-
-    // Automatické načítanie obálok z Open Library (ISBN aj názov+autor) a Google Books API (preferencia jazyka sk/cs/en)
-    // Nikdy neprepíše vlastnú uloženú obálku (customCover)
+    // Viaczdrojové vyhľadávanie obálok: Open Library (ISBN -> Search) -> Google Books API -> Wikimedia Commons API
     async function fetchLibraryCoverForBook(book, forceRefresh = false) {
-      if (book.customCover) return;
-      if (!forceRefresh && book.fetchedCover) return;
+      if (book.customCover) return true;
+      if (!forceRefresh && book.fetchedCover) return true;
 
-      // 1. Open Library podľa ISBN
+      // 0. Open Library priamo podľa ISBN (najpresnejšia zhoda)
       if (book.isbn) {
-        const cleanIsbn = book.isbn.replace(/[^0-9X]/gi, '');
-        if (cleanIsbn) {
-          const olIsbnUrl = `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-M.jpg?default=false`;
-          try {
-            const resp = await fetch(olIsbnUrl);
-            if (resp.ok) {
-              book.fetchedCover = olIsbnUrl;
-              saveBooks();
-              renderBooks();
-              return;
+        try {
+          const cleanIsbn = String(book.isbn).replace(/[^0-9Xx]/g, '');
+          if (cleanIsbn) {
+            const olIsbnMeta = `https://openlibrary.org/api/books?bibkeys=ISBN:${cleanIsbn}&format=json&jscmd=data`;
+            const res = await fetch(olIsbnMeta);
+            if (res.ok) {
+              const data = await res.json();
+              const entry = data[`ISBN:${cleanIsbn}`];
+              if (entry && entry.cover && (entry.cover.medium || entry.cover.large)) {
+                book.fetchedCover = entry.cover.medium || entry.cover.large;
+                saveBooks();
+                renderBooks();
+                return true;
+              }
             }
-          } catch (e) {
-            // Pokračujeme ďalej
           }
+        } catch (e) {
+          // Pokračujeme na vyhľadávanie podľa názvu a autora
         }
       }
 
-      const cleanTitle = book.title.split('–')[0].trim();
-      const authorParts = book.author.split(',')[0].trim().split(' ');
-      const authorSurname = authorParts[authorParts.length - 1];
-      const lang = book.lang || 'sk';
-
-      // 2. Google Books API s preferenciou jazyka diela (sk/cs/en)
-      const query = encodeURIComponent(`intitle:${cleanTitle} inauthor:${authorSurname}`);
-      const tryGoogleBooks = async (withLang) => {
-        const url = `https://www.googleapis.com/books/v1/volumes?q=${query}${withLang ? `&langRestrict=${lang}` : ''}&maxResults=5`;
-        const res = await fetch(url);
-        if (!res.ok) return '';
-        const data = await res.json();
-        if (!data.items || !data.items.length) return '';
-
-        for (const item of data.items) {
-          const links = item.volumeInfo && item.volumeInfo.imageLinks;
-          if (links) {
-            const imgUrl = links.thumbnail || links.smallThumbnail || '';
-            if (imgUrl) {
-              return imgUrl.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
+      // 1. Open Library Search API (skúša viacero jazykových variantov názvu + autora)
+      const variants = buildSearchVariants(book);
+      for (const qText of variants) {
+        try {
+          const olUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(qText)}&limit=5`;
+          const res = await fetch(olUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.docs)) {
+              const docWithCover = data.docs.find(d => d.cover_i);
+              if (docWithCover && docWithCover.cover_i) {
+                book.fetchedCover = `https://covers.openlibrary.org/b/id/${docWithCover.cover_i}-M.jpg`;
+                saveBooks();
+                renderBooks();
+                return true;
+              }
             }
           }
+        } catch (e) {
+          // Pokračujeme na ďalší variant
         }
-        return '';
-      };
-
-      try {
-        let coverUrl = await tryGoogleBooks(true);
-        if (!coverUrl) {
-          coverUrl = await tryGoogleBooks(false);
-        }
-        if (coverUrl) {
-          book.fetchedCover = coverUrl;
-          saveBooks();
-          renderBooks();
-          return;
-        }
-      } catch (e) {
-        // Pokračujeme na Open Library Search podľa názvu + autora
       }
 
-      // 3. Open Library Search podľa názvu a autora
-      try {
-        const olSearchUrl = `https://openlibrary.org/search.json?title=${encodeURIComponent(cleanTitle)}&author=${encodeURIComponent(authorSurname)}&limit=3`;
-        const res = await fetch(olSearchUrl);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.docs && data.docs.length) {
-            const docWithCover = data.docs.find(d => d.cover_i);
-            if (docWithCover && docWithCover.cover_i) {
-              book.fetchedCover = `https://covers.openlibrary.org/b/id/${docWithCover.cover_i}-M.jpg`;
-              saveBooks();
-              renderBooks();
+      // 2. Google Books API (skúša lokálny aj pôvodný/anglický názov + autora + jazyk knihy)
+      for (let i = 0; i < variants.length; i++) {
+        const qText = variants[i];
+        try {
+          const langParam = (i === 0 && book.lang) ? `&langRestrict=${encodeURIComponent(book.lang)}` : '';
+          const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qText)}${langParam}&maxResults=5`;
+          const res = await fetch(gbUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.items)) {
+              for (const item of data.items) {
+                const links = item.volumeInfo && item.volumeInfo.imageLinks;
+                if (links) {
+                  const imgUrl = links.thumbnail || links.smallThumbnail || '';
+                  if (imgUrl) {
+                    book.fetchedCover = imgUrl.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
+                    saveBooks();
+                    renderBooks();
+                    return true;
+                  }
+                }
+              }
             }
           }
+        } catch (e) {
+          // Pokračujeme na Wikimedia Commons
         }
-      } catch (e) {
-        // Pri offline režime sa zobrazí dobová obálka v jazyku diela
       }
+
+      // 3. Wikimedia Commons API (dobové a archívne titulné strany diel)
+      for (const qText of variants) {
+        try {
+          const wmUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(qText + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*`;
+          const res = await fetch(wmUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+            for (const p of pages) {
+              const info = p.imageinfo && p.imageinfo[0];
+              const thumb = info && (info.thumburl || info.url);
+              if (thumb && /\.(jpg|jpeg|png|webp)/i.test(thumb)) {
+                book.fetchedCover = thumb;
+                saveBooks();
+                renderBooks();
+                return true;
+              }
+            }
+          }
+        } catch (e) {
+          // Zostane dobová archívna obálka
+        }
+      }
+
+      return false;
     }
 
     async function refreshAllLibraryCovers(manualTrigger = false) {
+      const statusEl = document.getElementById('cover-sync-status');
       if (manualTrigger) {
-        showToast('Sťahujem titulné obálky z knižníc a katalógov...');
+        showToast('Sťahujem titulné obálky z Open Library, Google Books a Wikimedia Commons...');
       }
-      for (const book of books) {
-        if (!book.customCover && (manualTrigger || !book.fetchedCover)) {
-          await fetchLibraryCoverForBook(book, manualTrigger);
+      let loadedCount = 0;
+      for (let i = 0; i < books.length; i++) {
+        const book = books[i];
+        if (statusEl) {
+          statusEl.textContent = `Načítavam obálky (${i + 1}/${books.length})...`;
         }
+        const ok = await fetchLibraryCoverForBook(book, manualTrigger);
+        if (ok || book.customCover || book.fetchedCover) loadedCount++;
+      }
+      if (statusEl) {
+        statusEl.textContent = `Obálky načítané (${loadedCount}/${books.length})`;
       }
       if (manualTrigger) {
-        showToast('Titulné obálky boli aktualizované.');
+        showToast(`Hotovo! Obálky skontrolované pre všetkých ${books.length} kníh.`);
       }
     }
 
@@ -1076,15 +1623,15 @@
       };
     }
 
-    // Vykreslenie titulnej obálky knihy
+    // Vykreslenie titulnej obálky knihy so štylizovanou archívnou náhradou pri zlyhaní obrázka
     function renderCoverArtwork(book, heightClass = 'h-40') {
       const activeUrl = book.customCover || book.fetchedCover;
       const langBadge = (book.lang || 'sk').toUpperCase();
 
       const fallbackHtml = `
-        <div class="w-full h-full bg-gradient-to-br from-[#F4EDE0] via-[#EAE0CC] to-[#DFD1B5] p-3 flex flex-col justify-between border border-gold/40 relative overflow-hidden select-none">
-          <div class="border border-burgundy/25 h-full w-full p-2 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-[9px] uppercase tracking-widest text-burgundy/80 font-semibold">
+        <div class="w-full h-full bg-gradient-to-br from-[#F4EDE0] via-[#EAE0CC] to-[#DFD1B5] p-2.5 flex flex-col justify-between border border-gold/40 relative overflow-hidden select-none">
+          <div class="border border-burgundy/30 h-full w-full p-2 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[9px] uppercase tracking-widest text-burgundy/85 font-bold">
               <span>${langBadge}</span>
               <span>✦</span>
             </div>
@@ -1104,8 +1651,10 @@
             <img
               src="${escapeHtml(activeUrl)}"
               alt="Titulná strana: ${escapeHtml(book.title)}"
+              loading="lazy"
+              referrerpolicy="no-referrer"
               class="w-full h-full object-contain bg-[#F3ECE0] p-1 transition-transform duration-300 group-hover:scale-[1.03]"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+              onerror="handleCoverImgError(this, '${book.id}')"
             />
             <div style="display:none;" class="w-full h-full">${fallbackHtml}</div>
             <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-ivory/90 text-ink border border-warmBorder shadow-xs">
@@ -1122,7 +1671,21 @@
       `;
     }
 
-    // Vykreslenie 4 malých okrúhlych ikon vlastníctva formátu (priemer 32px / w-8 h-8)
+    // Ak niektorý externý obrázok zlyhá, zobrazí archívnu obálku a skúsi načítať náhradný z API
+    function handleCoverImgError(imgEl, bookId) {
+      imgEl.style.display = 'none';
+      if (imgEl.nextElementSibling) {
+        imgEl.nextElementSibling.style.display = 'block';
+      }
+      const book = books.find(b => b.id === bookId);
+      if (book && !book.customCover && !book._retriedCover) {
+        book._retriedCover = true;
+        book.fetchedCover = '';
+        fetchLibraryCoverForBook(book, true);
+      }
+    }
+
+    // 4 malé okrúhle ikony vlastníctva formátu (32px / w-8 h-8)
     function renderCircularFormatBadges(book) {
       const owned = Array.isArray(book.ownedFormats) ? book.ownedFormats : [];
       const keys = ['kniha', 'epub', 'pdf', 'web'];
@@ -1155,7 +1718,6 @@
       `;
     }
 
-    // Kliknutie na malú okrúhlu ikonu formátu
     function handleFormatIconClick(bookId, formatKey, event) {
       if (event) event.stopPropagation();
       const book = books.find(b => b.id === bookId);
@@ -1185,7 +1747,7 @@
       showToast(`${book.title}: ${label} ${active ? 'označené' : 'odstránené'}`);
     }
 
-    // Dialóg na vloženie/úpravu webovej adresy (webUrl) pre online čítanie
+    // Dialóg na vloženie/úpravu webovej adresy pre online čítanie
     function openWebReadModal(bookId) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
@@ -1242,7 +1804,6 @@
       showToast('Webový odkaz bol odstránený.');
     }
 
-    // Výpočet percent prečítaných strán pre konkrétnu knihu
     function getReadingPercent(book) {
       const total = Math.max(1, Number(book.totalPages) || 1);
       const current = Math.min(total, Math.max(0, Number(book.currentPage) || 0));
@@ -1288,7 +1849,6 @@
       renderBooks();
     }
 
-    // Prepínanie zobrazenia
     function setViewMode(mode) {
       currentView = mode;
       ['tiles', 'compact', 'table'].forEach(m => {
@@ -1306,11 +1866,11 @@
       document.getElementById('search-input').value = '';
       document.getElementById('status-filter').value = 'all';
       document.getElementById('format-filter').value = 'all';
-      document.getElementById('sort-select').value = 'author-asc';
+      document.getElementById('sort-select').value = 'author-surname-asc';
       renderBooks();
     }
 
-    // Filtrovanie a zoradenie (predvolene abecedne podľa mena autora A–Z)
+    // Predvolené abecedné zoradenie podľa priezviska autora (A–Z)
     function getFilteredAndSortedBooks() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const statusFilter = document.getElementById('status-filter').value;
@@ -1329,13 +1889,17 @@
           }
         }
 
-        const haystack = `${book.author} ${book.title} ${book.genre || ''} ${book.summary || ''} ${book.notes || ''}`.toLowerCase();
+        const haystack = `${book.author} ${book.sortAuthor || ''} ${book.title} ${book.genre || ''} ${book.summary || ''} ${book.notes || ''}`.toLowerCase();
         const matchesQuery = !query || haystack.includes(query);
 
         return matchesStatus && matchesFormat && matchesQuery;
       });
 
       return filtered.sort((a, b) => {
+        if (sortMode === 'author-surname-asc') {
+          const cmp = getAuthorSurnameSortKey(a).localeCompare(getAuthorSurnameSortKey(b), 'sk', { sensitivity: 'base' });
+          return cmp !== 0 ? cmp : (a.title || '').localeCompare(b.title || '', 'sk', { sensitivity: 'base' });
+        }
         if (sortMode === 'author-asc') {
           const cmp = (a.author || '').localeCompare(b.author || '', 'sk', { sensitivity: 'base' });
           return cmp !== 0 ? cmp : (a.title || '').localeCompare(b.title || '', 'sk', { sensitivity: 'base' });
@@ -1385,7 +1949,6 @@
       }
     }
 
-    // 1. Štandardná dlaždica knihy
     function renderTileCard(book) {
       const pct = getReadingPercent(book);
       const links = getLibrarySearchLinks(book);
@@ -1425,13 +1988,12 @@
                     Databáze
                   </a>
                   <a href="${links.google}" target="_blank" rel="noopener noreferrer" title="Hľadať obálku na Google" class="py-0.5 px-1 rounded bg-parchment hover:bg-goldLight/60 border border-warmBorder text-[10px] font-medium text-burgundy transition">
-                    Google
+                    Google ↗
                   </a>
                 </div>
               </div>
 
               <div class="min-w-0">
-                <!-- Autor (predvolený kľúč zoradenia A–Z) -->
                 <p class="text-xs font-bold uppercase tracking-wide text-burgundy line-clamp-2">${escapeHtml(book.author)}</p>
                 <h3 onclick="openDetailModal('${book.id}')" class="font-literary font-bold text-base sm:text-lg text-ink leading-snug hover:text-burgundy cursor-pointer transition mt-0.5 line-clamp-3">
                   ${escapeHtml(book.title)}
@@ -1493,7 +2055,6 @@
               </div>
             </div>
 
-            <!-- Cena jednotlivej knihy + tlačidlá detailu a úpravy -->
             <div class="flex items-center justify-between gap-2">
               <div>
                 ${book.price ? `
@@ -1502,7 +2063,11 @@
                     ${book.store ? `<span class="text-muted font-normal">(${escapeHtml(book.store)})</span>` : ''}
                     <span>↗</span>
                   </a>
-                ` : `<span class="text-xs text-muted">Bez ceny</span>`}
+                ` : (hasWeb ? `
+                  <a href="${escapeHtml(book.webUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">
+                    <span>Online verzia ↗</span>
+                  </a>
+                ` : `<span class="text-xs text-muted">Bez ceny</span>`)}
               </div>
 
               <div class="flex items-center gap-1.5">
@@ -1519,7 +2084,6 @@
       `;
     }
 
-    // 2. Kompaktná dlaždica
     function renderCompactCard(book) {
       const pct = getReadingPercent(book);
       return `
@@ -1539,14 +2103,13 @@
             </div>
           </div>
           <div class="mt-2.5 pt-2 border-t border-warmBorder/70 flex items-center justify-between text-xs">
-            <span class="font-semibold text-ink">${escapeHtml(book.price || '—')}</span>
+            <span class="font-semibold text-ink">${escapeHtml(book.price || (book.webUrl ? 'Online' : '—'))}</span>
             <button onclick="openEditModal('${book.id}')" class="text-burgundy hover:underline font-medium cursor-pointer">Upraviť</button>
           </div>
         </article>
       `;
     }
 
-    // 3. Prehľadová tabuľka
     function renderTableView(list) {
       return `
         <div class="bg-ivory border border-warmBorder rounded-2xl overflow-hidden shadow-sm">
@@ -1558,7 +2121,7 @@
                   <th class="py-3 px-3">Formáty (Pevná / EPUB / PDF / Internet)</th>
                   <th class="py-3 px-3">Stav</th>
                   <th class="py-3 px-3">Pokrok (%)</th>
-                  <th class="py-3 px-3">Cena</th>
+                  <th class="py-3 px-3">Cena / Zdroj</th>
                   <th class="py-3 px-4 text-right">Akcie</th>
                 </tr>
               </thead>
@@ -1588,7 +2151,9 @@
                         </div>
                       </td>
                       <td class="py-3 px-3 text-xs font-semibold">
-                        ${book.price ? `<a href="${escapeHtml(book.storeUrl || '#')}" target="_blank" rel="noopener noreferrer" class="text-ink hover:text-burgundy underline">${escapeHtml(book.price)}</a>` : '—'}
+                        ${book.price
+                          ? `<a href="${escapeHtml(book.storeUrl || '#')}" target="_blank" rel="noopener noreferrer" class="text-ink hover:text-burgundy underline">${escapeHtml(book.price)}</a>`
+                          : (book.webUrl ? `<a href="${escapeHtml(book.webUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:underline">Online ↗</a>` : '—')}
                       </td>
                       <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
                         <button onclick="openDetailModal('${book.id}')" class="px-2.5 py-1 rounded-lg bg-burgundy text-ivory text-xs font-medium cursor-pointer">Detail</button>
@@ -1604,7 +2169,6 @@
       `;
     }
 
-    // Detail knihy modal
     function openDetailModal(bookId) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
@@ -1683,7 +2247,6 @@
       document.getElementById('detail-modal').classList.add('hidden');
     }
 
-    // Pridať / Upraviť knihu modal
     function openAddModal() {
       document.getElementById('edit-modal-heading').textContent = 'Pridať novú knihu';
       document.getElementById('form-id').value = '';
@@ -1849,7 +2412,6 @@
       showToast('Kniha bola odstránená zo zoznamu.');
     }
 
-    // Rýchly modal obálky z karty
     function openCoverModal(bookId) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
@@ -1894,7 +2456,6 @@
       showToast('Titulná obálka bola uložená.');
     }
 
-    // Export a Import zálohy (.json)
     function exportJsonBackup() {
       try {
         const dataStr = JSON.stringify(books, null, 2);
@@ -1936,7 +2497,6 @@
       event.target.value = '';
     }
 
-    // Stiahnutie kompletného súboru index.html so všetkými uloženými dátami a obálkami pre GitHub
     function downloadStandaloneHtml() {
       try {
         const serializedBooks = JSON.stringify(books, null, 2);
@@ -1953,7 +2513,7 @@
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(link.href);
-        showToast('Súbor index.html bol stiahnutý so všetkými 13 knihami a obálkami.');
+        showToast(`Súbor index.html bol stiahnutý so všetkými ${books.length} knihami a obálkami.`);
       } catch (e) {
         showToast('Nepodarilo sa vygenerovať súbor index.html.');
       }
