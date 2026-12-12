@@ -555,8 +555,9 @@
         <option value="done">Prečítané</option>
       </select>
       <select id="formatFilter" onchange="render()">
-        <option value="all">Všetky formáty</option>
+        <option value="all">Všetky knihy</option>
         <option value="owned_any">Mám (PV / EPUB / PDF / Web)</option>
+        <option value="unowned">Nemám vôbec (bez ikony)</option>
         <option value="hardcover">Pevná verzia (PV)</option>
         <option value="epub">EPUB</option>
         <option value="pdf">PDF</option>
@@ -673,7 +674,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'moja_kniznica_complete_v3';
+const STORAGE_KEY = 'moja_kniznica_complete_v4';
 
 function makeTitlePageSvg(author, title, subtitle) {
   const esc = s => String(s || '')
@@ -712,6 +713,22 @@ function makeTitlePageSvg(author, title, subtitle) {
 }
 
 const DEFAULT_BOOKS = [
+  {
+    id: 'allen-farmer-housten-speculator',
+    author: 'Hannah Bowen Allen',
+    title: 'Farmer Housten, and the Speculator',
+    orig: 'Farmer Housten, and the Speculator',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 240,
+    price: '',
+    buyUrl: 'https://books.google.se/books?id=zzMM4vQYx-oC&printsec=frontcover&redir_esc=y#v=onepage&q&f=false',
+    webUrl: 'https://books.google.se/books?id=zzMM4vQYx-oC&printsec=frontcover&redir_esc=y#v=onepage&q&f=false',
+    cover: makeTitlePageSvg('Hannah Bowen Allen', 'Farmer Housten, and the Speculator', 'Google Books'),
+    formats: { hardcover: false, epub: false, pdf: false, web: true },
+    notes: 'Dostupné online cez internetový prehliadač (Google Books).'
+  },
   {
     id: 'boeckh-oziveni',
     author: 'John Anthony Boeckh',
@@ -775,6 +792,22 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/isbn/9781847374400-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: true, web: false },
     notes: 'Praktický sprievodca čítaním súvahy, výkazu ziskov a strát a cash flow z pohľadu dlhodobej konkurenčnej výhody firmy.'
+  },
+  {
+    id: 'burrough-barbarians-at-the-gate',
+    author: 'Bryan Burrough, John Helyar',
+    title: 'Barbarians at the Gate',
+    orig: 'Barbarians at the Gate: The Fall of RJR Nabisco (1990)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 528,
+    price: '16,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Barbarians+at+the+Gate+Burrough',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780061655548-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Historický príbeh najväčšieho pákového odkúpenia (LBO) v histórii – súboj o spoločnosť RJR Nabisco na konci 80. rokov.'
   },
   {
     id: 'campanella-slnecny-stat',
@@ -937,6 +970,38 @@ const DEFAULT_BOOKS = [
     notes: 'Klasika rastového a kvalitného investovania: metóda „scuttlebutt“ (získavanie informácií v teréne), kvalita manažmentu, výskum a vývoj a dlhodobé držanie skvelých firiem.'
   },
   {
+    id: 'friedman-capitalism-and-freedom',
+    author: 'Milton Friedman',
+    title: 'Capitalism and Freedom',
+    orig: 'Capitalism and Freedom (1962)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 208,
+    price: '14,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Capitalism+and+Freedom+Milton+Friedman',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780226264219-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Kľúčové dielo o prepojení ekonomickej slobody (konkurenčný kapitalizmus) s politickou slobodou, úlohe vlády, peňažnej politike a individuálnej zodpovednosti.'
+  },
+  {
+    id: 'galbraith-short-history-financial-euphoria',
+    author: 'John Kenneth Galbraith',
+    title: 'A Short History of Financial Euphoria',
+    orig: 'A Short History of Financial Euphoria (1990)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 128,
+    price: '12,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Short+History+of+Financial+Euphoria+Galbraith',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780140144246-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Stručná a satirická história špekulatívnych bublín a finančnej eufórie, ktoré sa pravidelne opakujú a končia krachom a vytriezvením.'
+  },
+  {
     id: 'gladis-akciove-investice',
     author: 'Daniel Gladiš',
     title: 'Akciové investice',
@@ -985,6 +1050,70 @@ const DEFAULT_BOOKS = [
     notes: 'Základné dielo fundamentálnej a hodnotovej analýzy cenných papierov, účtovných výkazov, dlhopisov a akcií.'
   },
   {
+    id: 'graham-interpretation-financial-statements',
+    author: 'Benjamin Graham, Spencer B. Meredith, Michael F. Price',
+    title: 'The Interpretation of Financial Statements',
+    orig: 'The Interpretation of Financial Statements (1937)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 128,
+    price: '13,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Interpretation+of+Financial+Statements+Graham',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780887309137-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Stručný a jasný sprievodca čítaním súvahy a výkazu ziskov a strát, hlavných účtovných položiek a finančných pomerov od Benjamina Grahama.'
+  },
+  {
+    id: 'graham-world-commodities-currency',
+    author: 'Benjamin Graham',
+    title: 'World Commodities & World Currency',
+    orig: 'World Commodities and World Currency (1944)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 182,
+    price: '18,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=World+Commodities+World+Currency+Graham',
+    webUrl: '',
+    cover: makeTitlePageSvg('Benjamin Graham', 'World Commodities & World Currency', 'Commodity Reserve Currency'),
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Grahamov návrh medzinárodného menového systému krytého balíkom základných komodít na stabilizáciu cien, obchodu a hospodárskych cyklov.'
+  },
+  {
+    id: 'graham-storage-and-stability',
+    author: 'Benjamin Graham',
+    title: 'Storage and Stability: A Modern Ever-Normal Granary',
+    orig: 'Storage and Stability: A Modern Ever-Normal Granary (1937)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 298,
+    price: '19,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Storage+and+Stability+Benjamin+Graham',
+    webUrl: '',
+    cover: makeTitlePageSvg('Benjamin Graham', 'Storage and Stability', 'A Modern Ever-Normal Granary'),
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Rozbor zásobovania, cenovej stability a komoditných rezerv ako nástroja na tlmenie prudkých výkyvov v poľnohospodárstve a ekonomike.'
+  },
+  {
+    id: 'graham-memoirs-dean-wall-street',
+    author: 'Benjamin Graham (ed. Seymour Chatman)',
+    title: 'The Memoirs of the Dean of Wall Street',
+    orig: 'Benjamin Graham: The Memoirs of the Dean of Wall Street (1996)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 378,
+    price: '21,00 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Memoirs+of+the+Dean+of+Wall+Street+Graham',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780070242418-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Spomienky Benjamina Grahama na život na Wall Street, partnerstvá, trhy, prednášanie na Columbii a vývoj hodnotového investovania.'
+  },
+  {
     id: 'greenblatt-stock-market-genius',
     author: 'Joel Greenblatt',
     title: 'You Can Be A Stock Market Genius',
@@ -1015,6 +1144,22 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/title/Penize%20nebo%20zivot-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: true, web: false },
     notes: 'Úvaha o slobode v práci, zmysluplnom podnikaní, vzťahu k peniazom a hľadaní rovnováhy medzi zárobkom a slobodným životom.'
+  },
+  {
+    id: 'hill-tajomstvo-prosperity',
+    author: 'Napoleon Hill',
+    title: 'Tajomstvo prosperity',
+    orig: 'Think and Grow Rich (1937)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 256,
+    price: '12,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Tajomstvo+prosperity+Napoleon+Hill',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781585424337-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Klasická príručka osobného rozvoja, cieľavedomosti, vytrvalosti, plánovania a spolupráce zameraná na budovanie úspechu a majetku.'
   },
   {
     id: 'knight-risk-uncertainty-profit',
@@ -1239,6 +1384,22 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/isbn/9780446510998-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: false, web: false },
     notes: 'História peňazí, rozdiel medzi skutočnými peniazmi a nekrytou menou a úloha drahých kovov v investičnom portfóliu.'
+  },
+  {
+    id: 'malthus-essay-principle-population-1803',
+    author: 'Thomas Robert Malthus',
+    title: 'An Essay on the Principle of Population (1803 Edition)',
+    orig: 'An Essay on the Principle of Population (2nd ed., 1803)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 610,
+    price: '18,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Essay+on+the+Principle+of+Population+Malthus',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/title/An%20Essay%20on%20the%20Principle%20of%20Population-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Rozšírené vydanie Malthusovho demograficko-ekonomického diela o raste populácie, zdrojoch obživy, preventívnych a pozitívnych brzdách rastu.'
   },
   {
     id: 'marks-most-important-thing',
@@ -1497,6 +1658,38 @@ const DEFAULT_BOOKS = [
     notes: 'Zrozumiteľný sprievodca 42 kľúčovými myšlienkami z ekonómie, matematiky, psychológie, evolúcie a kritického myslenia.'
   },
   {
+    id: 'pabrai-dhandho-investor',
+    author: 'Mohnish Pabrai',
+    title: 'The Dhandho Investor',
+    orig: 'The Dhandho Investor: The Low-Risk Value Method to High Returns (2007)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 208,
+    price: '16,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Dhandho+Investor+Mohnish+Pabrai',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780470043899-L.jpg?default=false',
+    formats: { hardcover: true, epub: false, pdf: false, web: false },
+    notes: 'Nízkoriziková metóda hodnotového investovania s vysokým výnosovým potenciálom – „hlavy vyhrávam, chvosty veľa nestratím“, investovanie do jednoduchých a overených modelov.'
+  },
+  {
+    id: 'perkins-die-with-zero',
+    author: 'Bill Perkins',
+    title: 'Die with Zero',
+    orig: 'Die with Zero: Getting All You Can from Your Money and Your Life (2020)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 240,
+    price: '14,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Die+with+Zero+Bill+Perkins',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780358056800-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Optimalizácia životných zážitkov, zdravia a úspor v čase – ako nepracovať len na hromadení majetku, ale využiť peniaze v správnom životnom období.'
+  },
+  {
     id: 'peterson-12-pravidiel',
     author: 'Jordan B. Peterson',
     title: '12 pravidiel pre život',
@@ -1559,6 +1752,22 @@ const DEFAULT_BOOKS = [
     cover: 'https://covers.openlibrary.org/b/isbn/9780814775592-L.jpg?default=false',
     formats: { hardcover: false, epub: false, pdf: true, web: false },
     notes: 'Systematické rozpracovanie libertariánskej etiky, prirodzených práv, samovlastníctva, súkromného vlastníctva a neagresie.'
+  },
+  {
+    id: 'rothbard-americas-great-depression',
+    author: 'Murray N. Rothbard',
+    title: "America's Great Depression",
+    orig: "America's Great Depression (1963)",
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 361,
+    price: '17,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=Americas+Great+Depression+Rothbard',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9780945466055-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Analýza Veľkej hospodárskej krízy v USA z pohľadu rakúskej teórie hospodárskeho cyklu – úverová expanzia 20. rokov, krach 1929 a vládne zásahy.'
   },
   {
     id: 'ruckova-financni-analyza',
@@ -1705,6 +1914,22 @@ const DEFAULT_BOOKS = [
     notes: 'Etické a filozofické dielo Adama Smitha o sympatii, svedomí, morálnom úsudku, spravodlivosti a psychologických základoch ľudskej spoločnosti.'
   },
   {
+    id: 'sorkin-1929',
+    author: 'Andrew Ross Sorkin',
+    title: '1929',
+    orig: '1929: Inside the Greatest Crash in Wall Street History--and How It Shattered a Nation (2025)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 560,
+    price: '21,90 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=1929+Andrew+Ross+Sorkin',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781984881649-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Detailný pohľad na kľúčové osobnosti, udalosti a mechanizmy burzového krachu v roku 1929 a jeho hlboké spoločenské a ekonomické následky.'
+  },
+  {
     id: 'splitek-stat-se-investorem',
     author: 'Mikuláš Splítek',
     title: 'Stát se investorem',
@@ -1801,6 +2026,22 @@ const DEFAULT_BOOKS = [
     notes: 'Poznámky o startupoch a budovaní budúcnosti: rozdiel medzi kopírovaním existujúceho (1→n) a tvorbou niečoho úplne nového (0→1).'
   },
   {
+    id: 'thorndike-the-outsiders',
+    author: 'William N. Thorndike Jr.',
+    title: 'The Outsiders',
+    orig: 'The Outsiders: Eight Unconventional CEOs and Their Radically Rational Blueprint for Success (2012)',
+    status: 'want',
+    starred: false,
+    currentPage: 0,
+    totalPages: 256,
+    price: '16,50 €',
+    buyUrl: 'https://www.martinus.sk/?uQ=The+Outsiders+William+Thorndike',
+    webUrl: '',
+    cover: 'https://covers.openlibrary.org/b/isbn/9781422162675-L.jpg?default=false',
+    formats: { hardcover: false, epub: false, pdf: false, web: false },
+    notes: 'Analýza ôsmich netradičných generálnych riaditeľov a ich disciplinovanej alokácie kapitálu, decentralizácie a dlhodobého tvorivého myslenia.'
+  },
+  {
     id: 'voltaire-myslitel-1',
     author: 'Voltaire',
     title: 'Voltaire: Myslitel a bojovník I. – Filosofie, náboženství',
@@ -1887,6 +2128,7 @@ function getSurname(author) {
   if (author.includes('Financial Crisis')) return 'Financial Crisis';
   if (author.includes('Motley Fool')) return 'Motley Fool';
   if (author.includes('Munger')) return 'Munger';
+  if (author.includes('Burrough')) return 'Burrough';
   const cleaned = author.replace(/\s*\(.*?\)/g, '').split(',')[0].trim();
   const parts = cleaned.split(/\s+/);
   return parts[parts.length - 1];
@@ -1921,9 +2163,11 @@ function quickFilter(type) {
     onlyStarred = false;
   } else if (type === 'want' || type === 'reading' || type === 'done') {
     stEl.value = type;
-    if (fmtEl.value === 'owned_any') fmtEl.value = 'all';
+    if (fmtEl.value === 'owned_any' || fmtEl.value === 'unowned') fmtEl.value = 'all';
   } else if (type === 'owned_any') {
     fmtEl.value = fmtEl.value === 'owned_any' ? 'all' : 'owned_any';
+  } else if (type === 'unowned') {
+    fmtEl.value = fmtEl.value === 'unowned' ? 'all' : 'unowned';
   } else if (type === 'starred') {
     onlyStarred = !onlyStarred;
   }
@@ -1951,6 +2195,7 @@ function renderStats() {
   const reading = books.filter(b => b.status === 'reading').length;
   const done = books.filter(b => b.status === 'done').length;
   const owned = books.filter(b => hasAnyOwnedFormatOrLink(b)).length;
+  const unowned = books.filter(b => !hasAnyOwnedFormatOrLink(b)).length;
   const starredCount = books.filter(b => Boolean(b.starred)).length;
 
   const stVal = document.getElementById('statusFilter').value;
@@ -1977,6 +2222,10 @@ function renderStats() {
       <div class="stat-label">Mám (PV/EPUB/PDF/Web)</div>
       <div class="stat-value">${owned}</div>
     </div>
+    <div class="stat-card ${fmtVal === 'unowned' ? 'active-filter' : ''}" onclick="quickFilter('unowned')">
+      <div class="stat-label">Nemám vôbec</div>
+      <div class="stat-value">${unowned}</div>
+    </div>
     <div class="stat-card ${onlyStarred ? 'active-filter' : ''}" onclick="quickFilter('starred')">
       <div class="stat-label">★ Zaujímavé</div>
       <div class="stat-value">${starredCount}</div>
@@ -1994,7 +2243,8 @@ function getFilteredBooks() {
     if (onlyStarred && !b.starred) return false;
     if (st !== 'all' && b.status !== st) return false;
     if (fmt === 'owned_any' && !hasAnyOwnedFormatOrLink(b)) return false;
-    if (fmt !== 'all' && fmt !== 'owned_any' && !(b.formats && b.formats[fmt])) return false;
+    if (fmt === 'unowned' && hasAnyOwnedFormatOrLink(b)) return false;
+    if (fmt !== 'all' && fmt !== 'owned_any' && fmt !== 'unowned' && !(b.formats && b.formats[fmt])) return false;
     if (q) {
       const hay = `${b.author} ${b.title} ${b.orig} ${b.notes}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -2299,7 +2549,7 @@ function deleteCurrentBook() {
 }
 
 function resetLibrary() {
-  if (!confirm('Obnoviť všetkých 70 kníh zo základného katalógu?')) return;
+  if (!confirm('Obnoviť všetkých 84 kníh zo základného katalógu?')) return;
   books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
   saveToStorage();
   render();
