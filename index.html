@@ -222,7 +222,7 @@
 
     .cover-wrap {
       position: relative;
-      height: 210px;
+      height: 220px;
       background: var(--surface-alt);
       display: flex;
       align-items: center;
@@ -230,7 +230,7 @@
       overflow: hidden;
       border-bottom: 1px solid var(--border);
     }
-    .books-grid.compact .cover-wrap { height: 155px; }
+    .books-grid.compact .cover-wrap { height: 160px; }
 
     .cover-wrap img {
       width: 100%;
@@ -484,7 +484,7 @@
       <h1>Moja knižnica – Zoznam kníh</h1>
       <div class="header-actions">
         <button class="primary" onclick="openModal()">+ Pridať knihu</button>
-        <button onclick="fetchCoversBatch()">Obnoviť titulné strany</button>
+        <button onclick="fetchCoversBatch(true)">Obnoviť titulné strany</button>
         <button onclick="exportHtml()">Stiahnuť index.html</button>
         <button onclick="resetToCatalog()" title="Obnoviť pôvodný katalóg z kódu">Obnoviť zoznam</button>
       </div>
@@ -730,6 +730,7 @@
     let activeFilter = "all";
     let currentView = "grid";
     let formFormats = [];
+    let isFetchingCovers = false;
 
     function normalizeHardcoverRules(list) {
       const ownedHardcoverTitles = [
@@ -1179,17 +1180,69 @@
       reader.readAsDataURL(file);
     }
 
+    function extractPrimaryAuthor(author) {
+      const firstPart = (author || "").split(";")[0].trim();
+      if (firstPart.includes(",")) {
+        return firstPart.split(",")[0].trim();
+      }
+      const tokens = firstPart.split(/\s+/).filter(Boolean);
+      return tokens.length ? tokens[tokens.length - 1] : "";
+    }
+
     async function fetchGoogleBooksCover(title, author) {
+      const surname = extractPrimaryAuthor(author);
+      const queries = [
+        `intitle:${title}${surname ? ` inauthor:${surname}` : ""}`,
+        `${title} ${surname}`.trim()
+      ];
+
+      for (const q of queries) {
+        try {
+          const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=3`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          for (const item of items) {
+            const links = item.volumeInfo?.imageLinks || {};
+            const thumb = links.thumbnail || links.smallThumbnail || "";
+            if (thumb) {
+              return thumb.replace(/^http:\/\//i, "https://");
+            }
+          }
+        } catch {
+          // pokračujeme na ďalší pokus
+        }
+      }
+      return "";
+    }
+
+    async function fetchOpenLibraryCover(title, author) {
+      const surname = extractPrimaryAuthor(author);
       try {
-        const q = encodeURIComponent(`intitle:${title} inauthor:${author.split(",")[0]}`);
-        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=1`);
+        const params = new URLSearchParams({ title, limit: "3" });
+        if (surname) params.set("author", surname);
+        const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
         if (!res.ok) return "";
         const data = await res.json();
-        const thumb = data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail || data.items?.[0]?.volumeInfo?.imageLinks?.smallThumbnail || "";
-        return thumb ? thumb.replace(/^http:\/\//i, "https://") : "";
+        const docs = Array.isArray(data.docs) ? data.docs : [];
+        for (const doc of docs) {
+          if (doc.cover_i) {
+            return `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+          }
+          if (Array.isArray(doc.isbn) && doc.isbn.length > 0) {
+            return `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-L.jpg`;
+          }
+        }
+        return "";
       } catch {
         return "";
       }
+    }
+
+    async function resolveCoverByTitleAndAuthor(title, author) {
+      const gb = await fetchGoogleBooksCover(title, author);
+      if (gb) return gb;
+      return await fetchOpenLibraryCover(title, author);
     }
 
     async function searchSingleCover() {
@@ -1197,7 +1250,7 @@
       const author = document.getElementById("fAuthor").value.trim();
       if (!title) return;
       showToast("Hľadám titulnú stranu...");
-      const url = await fetchGoogleBooksCover(title, author);
+      const url = await resolveCoverByTitleAndAuthor(title, author);
       if (url) {
         document.getElementById("fCover").value = url;
         showToast("Titulná strana nájdená.");
@@ -1206,24 +1259,33 @@
       }
     }
 
-    async function fetchCoversBatch() {
-      const missing = books.filter((b) => !b.cover).slice(0, 15);
+    async function fetchCoversBatch(showIfNone = false) {
+      if (isFetchingCovers) return;
+      const missing = books.filter((b) => !b.cover).slice(0, 24);
       if (missing.length === 0) {
-        showToast("Všetky knihy už majú titulnú stranu.");
+        if (showIfNone) showToast("Všetky knihy už majú titulnú stranu.");
         return;
       }
-      showToast(`Načítavam titulné strany (${missing.length})...`);
+      isFetchingCovers = true;
+      if (showIfNone) showToast(`Doplňujem titulné strany (${missing.length})...`);
       let found = 0;
+
       for (const b of missing) {
-        const url = await fetchGoogleBooksCover(b.title, b.author);
+        const url = await resolveCoverByTitleAndAuthor(b.title, b.author);
         if (url) {
           b.cover = url;
           found++;
         }
       }
-      saveBooks();
-      render();
-      showToast(`Doplnených titulných strán: ${found}.`);
+
+      isFetchingCovers = false;
+      if (found > 0) {
+        saveBooks();
+        render();
+        if (showIfNone) showToast(`Doplnených titulných strán: ${found}.`);
+      } else if (showIfNone) {
+        showToast("Nové titulné strany sa v tejto dávke nenašli.");
+      }
     }
 
     function resetToCatalog() {
@@ -1231,6 +1293,7 @@
       books = normalizeHardcoverRules([...INITIAL_BOOKS]);
       saveBooks();
       render();
+      fetchCoversBatch(false);
       showToast("Katalóg bol obnovený.");
     }
 
@@ -1264,6 +1327,7 @@
     }
 
     render();
+    fetchCoversBatch(false);
   </script>
 </body>
 </html>
