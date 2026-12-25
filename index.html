@@ -327,8 +327,8 @@
     .badge.reading { background: var(--read-soft); color: var(--read); }
     .badge.done { background: var(--ok-soft); color: var(--ok); }
     .badge.school { background: #EFE8F8; color: #4A2B7A; }
-    .badge.maybe { background: #F6EFE2; color: #7A5418; }
-    .badge.quant { background: #E3F1F4; color: #195666; }
+    .badge.mozno { background: #E9F3F5; color: #1E5B6B; }
+    .badge.quant { background: #F5ECE0; color: #7C4D12; }
 
     .formats {
       display: flex;
@@ -517,7 +517,7 @@
       <button id="tabAll" class="tab-btn active" onclick="setSection('all')">Všetko</button>
       <button id="tabKniznica" class="tab-btn" onclick="setSection('kniznica')">Knižnica</button>
       <button id="tabSkola" class="tab-btn" onclick="setSection('skola')">Škola</button>
-      <button id="tabMoznoRaz" class="tab-btn" onclick="setSection('mozno-raz')">Možno raz</button>
+      <button id="tabMozno" class="tab-btn" onclick="setSection('mozno-raz')">Možno raz</button>
       <button id="tabQuant" class="tab-btn" onclick="setSection('quant')">Quant trade</button>
     </nav>
 
@@ -643,8 +643,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "moja_kniznica_v6_data";
-    const VALID_SECTIONS = ["kniznica", "skola", "mozno-raz", "quant"];
+    const STORAGE_KEY = "moja_kniznica_v4_data";
 
     const INITIAL_BOOKS = [
       { id: "b-001", section: "kniznica", author: "Abadie, M. J.", title: "Investing with Stock Options", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
@@ -656,7 +655,7 @@
       { id: "b-142", section: "kniznica", author: "Allen, Frederick Lewis", title: "Only Yesterday: An Informal History of the 1920s", pagesRead: 0, totalPages: 370, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-143", section: "kniznica", author: "Allen, Frederick Lewis", title: "Since Yesterday: The 1930s in America, September 3, 1929–September 3, 1939", pagesRead: 0, totalPages: 384, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-006", section: "kniznica", author: "Altucher, James", title: "Trade Like Warren Buffett", pagesRead: 0, totalPages: 224, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-147", section: "kniznica", author: "Arnold, Glen", title: "Jak vybírat podhodnocené akcie", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Pevná väzba" },
+      { id: "b-130", section: "kniznica", author: "Beneš, Václav; Musílek, Petr", title: "Burzy a burzovní obchody", pagesRead: 0, totalPages: 360, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-007", section: "kniznica", author: "Boeckh, John Anthony", title: "Velké oživení", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-008", section: "kniznica", author: "Bogle, John C.", title: "The Clash of the Cultures", pagesRead: 0, totalPages: 288, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-009", section: "kniznica", author: "Bogle, John C.", title: "The Little Book of Common Sense Investing", pagesRead: 0, totalPages: 288, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
@@ -668,48 +667,61 @@
       { id: "b-015", section: "kniznica", author: "Carey, David; Morris, John E.", title: "King of Capital", pagesRead: 0, totalPages: 336, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-016", section: "kniznica", author: "Čermák, Petr", title: "Investice do akcií", pagesRead: 250, totalPages: 250, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-017", section: "kniznica", author: "Chamberlain, Lawrence", title: "The Principles of Bond Investment", pagesRead: 0, totalPages: 550, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-140", section: "kniznica", author: "Chajdiak, Jozef", title: "Pomerové ukazovatele ekonomiky firmy", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-145", section: "kniznica", author: "Chase, Stuart", title: "A New Deal", pagesRead: 0, totalPages: 257, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://babel.hathitrust.org/cgi/pt?id=uc1.$b666889&view=1up&seq=251", buyUrl: "", cover: "", notes: "" },
+      { id: "b-168", section: "kniznica", author: "Chudják, František; Zimková, Emília", title: "Odkaz prof. Imricha Karvaša pre súčasnú hospodársku vedu a prax", pagesRead: 0, totalPages: 220, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-018", section: "kniznica", author: "Cimpel, Jiří", title: "Rentierske minimum", pagesRead: 210, totalPages: 210, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-182", section: "kniznica", author: "Covel, Michael", title: "The Complete TurtleTrader", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-019", section: "kniznica", author: "Cunningham, Lawrence A.", title: "The Essays of Warren Buffett", pagesRead: 0, totalPages: 448, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-020", section: "kniznica", author: "Damodaran, Aswath", title: "Investment Valuation (3rd edition)", pagesRead: 0, totalPages: 992, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-021", section: "kniznica", author: "Damodaran, Aswath", title: "The Little Book of Valuation", pagesRead: 0, totalPages: 272, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-175", section: "kniznica", author: "Dixit, Avinash K.; Nalebuff, Barry J.", title: "The Art of Strategy: A Game Theorist's Guide to Success in Business and Life", pagesRead: 0, totalPages: 480, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-022", section: "kniznica", author: "Douglas, Mark", title: "Trading in the Zone", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-181", section: "kniznica", author: "Faith, Curtis", title: "Way of the Turtle", pagesRead: 0, totalPages: 304, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-023", section: "kniznica", author: "FCIC (OFG)", title: "The Financial Crisis Inquiry Report", pagesRead: 0, totalPages: 662, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-024", section: "kniznica", author: "Ferguson, Niall", title: "Vzostup peňazí", pagesRead: 0, totalPages: 440, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-025", section: "kniznica", author: "Fisher, Irving", title: "The Stock Market Crash – And After", pagesRead: 0, totalPages: 286, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-026", section: "kniznica", author: "Fisher, Philip A.", title: "Common Stocks and Uncommon Profits", pagesRead: 0, totalPages: 292, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-150", section: "kniznica", author: "Fridson, Martin S.; Alvarez, Fernando", title: "Financial Statement Analysis: A Practitioner's Guide (4th Edition)", pagesRead: 0, totalPages: 400, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Doporučená literatúra" },
+      { id: "b-133", section: "kniznica", author: "Frey, Stephen", title: "Vo veľkom štýle", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-027", section: "kniznica", author: "Friedman, Milton", title: "A Monetary History of the United States, 1867–1960", pagesRead: 0, totalPages: 860, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-028", section: "kniznica", author: "Friedman, Milton", title: "Capitalism and Freedom", pagesRead: 0, totalPages: 208, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-029", section: "kniznica", author: "Galbraith, John Kenneth", title: "A Short History of Financial Euphoria", pagesRead: 0, totalPages: 128, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-030", section: "kniznica", author: "Gladiš, Daniel", title: "Akciové investice", pagesRead: 0, totalPages: 260, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-031", section: "kniznica", author: "Gladiš, Daniel", title: "Naučte se investovat", pagesRead: 230, totalPages: 230, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-139", section: "kniznica", author: "Graham, Benjamin", title: "Inteligentní investor", pagesRead: 0, totalPages: 608, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-032", section: "kniznica", author: "Graham, Benjamin", title: "Security Analysis", pagesRead: 0, totalPages: 725, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-033", section: "kniznica", author: "Graham, Benjamin", title: "Storage and Stability: A Modern Ever-Normal Granary", pagesRead: 0, totalPages: 298, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-034", section: "kniznica", author: "Graham, Benjamin", title: "The Memoirs of the Dean of Wall Street", pagesRead: 0, totalPages: 378, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-035", section: "kniznica", author: "Graham, Benjamin", title: "World Commodities & World Currency", pagesRead: 0, totalPages: 182, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-036", section: "kniznica", author: "Graham, Benjamin; Meredith, Spencer B.; Price, Michael F.", title: "The Interpretation of Financial Statements", pagesRead: 0, totalPages: 144, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-139", section: "kniznica", author: "Graham, Benjamin", title: "Inteligentní investor", pagesRead: 0, totalPages: 608, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-037", section: "kniznica", author: "Greenblatt, Joel", title: "The Little Book That Still Beats the Market", pagesRead: 0, totalPages: 208, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-038", section: "kniznica", author: "Greenblatt, Joel", title: "You Can Be a Stock Market Genius", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-039", section: "kniznica", author: "Hagstrom, Robert G.", title: "The Warren Buffett Way", pagesRead: 0, totalPages: 272, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-040", section: "kniznica", author: "Hajzler, Tomáš", title: "Peníze, nebo život?", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-041", section: "kniznica", author: "Hamilton, Helmer", title: "7 Powers: The Foundations of Business Strategy", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-042", section: "kniznica", author: "Hill, Napoleon", title: "Tajomstvo prosperity", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-146", section: "kniznica", author: "Hollmann, Jakub; Elischer, David; Šlejharová, Markéta", title: "Svěřenské fondy pro praxi", pagesRead: 0, totalPages: 280, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Pevná väzba" },
       { id: "b-043", section: "kniznica", author: "Huerta de Soto, Jesús", title: "Peniaze, banky a hospodárske krízy", pagesRead: 0, totalPages: 680, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-123", section: "kniznica", author: "Iacocca, Lee; Novak, William", title: "Iacocca – Vlastný životopis", pagesRead: 0, totalPages: 352, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-044", section: "kniznica", author: "Jorgenson, Eric", title: "Almanach Navala Ravikanta", pagesRead: 242, totalPages: 242, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-045", section: "kniznica", author: "Kahneman, Daniel", title: "Myslenie rýchle a pomalé", pagesRead: 0, totalPages: 520, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-124", section: "kniznica", author: "Kahney, Leander", title: "Jak myslí Steve Jobs", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-046", section: "kniznica", author: "Keynes, John Maynard", title: "Essays in Persuasion", pagesRead: 0, totalPages: 376, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://archive.org/details/in.ernet.dli.2015.89977/page/n379/mode/2up", buyUrl: "", cover: "", notes: "" },
       { id: "b-047", section: "kniznica", author: "Keynes, John Maynard", title: "Obecná teorie zaměstnanosti, úroku a peněz", pagesRead: 0, totalPages: 410, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-048", section: "kniznica", author: "Keynes, John Maynard", title: "Všeobecná teória zamestnanosti, úroku a peňazí", pagesRead: 0, totalPages: 420, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://archive.org/details/in.ernet.dli.2015.50092/mode/2up", buyUrl: "", cover: "", notes: "" },
       { id: "b-049", section: "kniznica", author: "Klarman, Seth A.", title: "Margin of Safety", pagesRead: 0, totalPages: 248, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-050", section: "kniznica", author: "Knight, Frank H.", title: "Risk, Uncertainty and Profit", pagesRead: 0, totalPages: 384, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-051", section: "kniznica", author: "Koller, Tim; Goedhart, Marc; Wessels, David", title: "Valuation", pagesRead: 0, totalPages: 848, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-127", section: "kniznica", author: "Konz, Franz", title: "1000 zcela legálních daňových triků", pagesRead: 0, totalPages: 368, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-052", section: "kniznica", author: "Kostolany, André", title: "Peníze a burza", pagesRead: 0, totalPages: 220, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-126", section: "kniznica", author: "Kovár, Branislav; Barič, Miroslav", title: "Elita: Najbohatší ľudia v dejinách", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-053", section: "kniznica", author: "Krewson, Stephanie", title: "The Intelligent REIT Investor", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-172", section: "kniznica", author: "Lewis, Michael", title: "Flash Boys: A Wall Street Revolt", pagesRead: 0, totalPages: 288, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-171", section: "kniznica", author: "Lewis, Michael", title: "Going Infinite: The Rise and Fall of a New Tycoon", pagesRead: 0, totalPages: 272, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-169", section: "kniznica", author: "Lewis, Michael", title: "Liar's Poker", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-170", section: "kniznica", author: "Lewis, Michael", title: "The Big Short: Inside the Doomsday Machine", pagesRead: 0, totalPages: 288, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-054", section: "kniznica", author: "Livermore, Jesse", title: "Z nuly legendou Wall Street", pagesRead: 0, totalPages: 192, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-055", section: "kniznica", author: "Lowe, Janet", title: "Warren Buffett hovorí", pagesRead: 0, totalPages: 230, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-176", section: "kniznica", author: "Lowenstein, Roger", title: "When Genius Failed: The Rise and Fall of Long-Term Capital Management", pagesRead: 0, totalPages: 288, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-056", section: "kniznica", author: "Luft, Carl F.; Sheiner, Richard K.", title: "Listed Stock Options: The Hands-On Study Guide for Investors & Traders, Revised Edition", pagesRead: 0, totalPages: 310, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-057", section: "kniznica", author: "Malkiel, Burton G.", title: "A Random Walk Down Wall Street", pagesRead: 0, totalPages: 480, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-058", section: "kniznica", author: "Malthus, Thomas Robert", title: "An Essay on the Principle of Population (1803 Edition)", pagesRead: 0, totalPages: 610, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
@@ -719,6 +731,7 @@
       { id: "b-062", section: "kniznica", author: "Marx, Karl", title: "Kapitál I.", pagesRead: 0, totalPages: 680, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "https://www.marxists.org/cestina/marx-engels/1867/kapital/Kapital1.pdf", buyUrl: "", cover: "", notes: "" },
       { id: "b-063", section: "kniznica", author: "Marx, Karl", title: "Kapitál II.", pagesRead: 0, totalPages: 520, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://www.marxists.org/cestina/marx-engels/1885/kapital2/index.htm", buyUrl: "", cover: "", notes: "" },
       { id: "b-064", section: "kniznica", author: "Marx, Karl", title: "Kapitál III.", pagesRead: 0, totalPages: 760, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://www.marxists.org/cestina/marx-engels/1894/kapital3/index.htm", buyUrl: "", cover: "", notes: "" },
+      { id: "b-141", section: "kniznica", author: "Mihaľová, Paulína", title: "Trh práce v ekonomických súvislostiach", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-065", section: "kniznica", author: "Mill, John Stuart", title: "Principles of Political Economy", pagesRead: 0, totalPages: 560, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://archive.org/details/principlesofpoli00mill/page/446/mode/2up", buyUrl: "", cover: "", notes: "" },
       { id: "b-066", section: "kniznica", author: "Miller, Jeremy C.", title: "Základné pravidlá Warrena Buffetta", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-067", section: "kniznica", author: "Miller, Lowell", title: "The Single Best Investment", pagesRead: 0, totalPages: 224, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
@@ -730,26 +743,27 @@
       { id: "b-073", section: "kniznica", author: "Morelly, Étienne-Gabriel", title: "Zákonník prírody", pagesRead: 0, totalPages: 190, status: "Práve čítam", formats: ["web"], star: false, price: "", webUrl: "https://www.scribd.com/document/389307615/Morelly-Etienne-Gabriel-Zakonnik-prirody-1755-%C4%8Deske-vydanie-1958", buyUrl: "", cover: "", notes: "" },
       { id: "b-074", section: "kniznica", author: "Morris, Charles R.", title: "Krotitelé trhů", pagesRead: 0, totalPages: 176, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "https://www.bookbot.sk", cover: "", notes: "" },
       { id: "b-075", section: "kniznica", author: "Motley Fool", title: "Money Guide", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-151", section: "kniznica", author: "Mulford, Charles W.; Comiskey, Eugene E.", title: "The Financial Numbers Game: Detecting Creative Accounting Practices (1st Edition)", pagesRead: 0, totalPages: 400, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Doporučená literatúra" },
       { id: "b-076", section: "kniznica", author: "Munger, Charlie", title: "Poor Charlie's Almanack", pagesRead: 0, totalPages: 548, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-077", section: "kniznica", author: "Munger, Charlie", title: "The Complete Investor", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-078", section: "kniznica", author: "Nairn, Alasdair", title: "Engines That Move Markets: Technology Investing from Railroads to the Internet and Beyond", pagesRead: 0, totalPages: 336, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-138", section: "kniznica", author: "Nesnídal, Tomáš; Podhajský, Petr", title: "Obchodování na komoditních trzích", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-079", section: "kniznica", author: "Ódor, Ľudovít", title: "Rýchlokurz geniality", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-080", section: "kniznica", author: "Pabrai, Mohnish", title: "The Dhandho Investor", pagesRead: 0, totalPages: 208, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-081", section: "kniznica", author: "Pastore, Robert R.", title: "STOCK OPTIONS: An Authoritative Guide to Incentive and Nonqualified Stock Options", pagesRead: 0, totalPages: 260, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-082", section: "kniznica", author: "Perkins, Bill", title: "Die with Zero", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-083", section: "kniznica", author: "Peterson, Jordan B.", title: "12 pravidiel pre život", pagesRead: 0, totalPages: 416, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://www.scribd.com/document/999280938/Jordan-B-Peterson-12-Pravidel-Pro-Zivot", buyUrl: "", cover: "", notes: "" },
-      { id: "b-149", section: "kniznica", author: "Puchýř, David; Zaňka, Zdeněk; Lindišová, Elena; Bezděkovský, Jakub; Rohrbacher, Jan; Kaška, Jan", title: "6x o investování a tradingu", pagesRead: 0, totalPages: 250, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "PDF" },
       { id: "b-084", section: "kniznica", author: "Reinhart, Carmen M.; Rogoff, Kenneth S.", title: "Tentokrát je to jinak", pagesRead: 0, totalPages: 464, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-085", section: "kniznica", author: "Ricardo, David", title: "Zásady politickej ekonómie a zdaňovania", pagesRead: 0, totalPages: 380, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-148", section: "kniznica", author: "Robinson, Thomas R.; van Greuning, Hennie; Henry, Elaine; Broihahn, Michael A.", title: "International Financial Statement Analysis", pagesRead: 0, totalPages: 1000, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "PDF" },
+      { id: "b-137", section: "kniznica", author: "Rogers, Jim", title: "Žhavé komodity", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-086", section: "kniznica", author: "Rosenbaum, Joshua; Pearl, Joshua", title: "Investment Banking", pagesRead: 0, totalPages: 480, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-087", section: "kniznica", author: "Rothbard, Murray N.", title: "America's Great Depression", pagesRead: 0, totalPages: 361, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-088", section: "kniznica", author: "Rothbard, Murray N.", title: "Etika svobody", pagesRead: 0, totalPages: 340, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-090", section: "kniznica", author: "Samuelson, Paul A.; Nordhaus, William D.", title: "Ekonómia", pagesRead: 0, totalPages: 790, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-152", section: "kniznica", author: "Schilit, Howard M.; Perler, Jeremy; Engelhart, Yoni", title: "Financial Shenanigans: How to Detect Accounting Gimmicks & Fraud in Financial Reports (4th Edition)", pagesRead: 0, totalPages: 420, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Doporučená literatúra" },
+      { id: "b-132", section: "kniznica", author: "Sanders, Lawrence", title: "Očko z Wall Street", pagesRead: 0, totalPages: 360, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-091", section: "kniznica", author: "Schumpeter, Joseph A.", title: "History of Economic Analysis", pagesRead: 0, totalPages: 1260, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-092", section: "kniznica", author: "Schwager, Jack D.", title: "Market Wizards", pagesRead: 0, totalPages: 464, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-174", section: "kniznica", author: "Schwager, Jack D.", title: "Hedge Fund Market Wizards: How Winning Traders Win", pagesRead: 0, totalPages: 528, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-092", section: "kniznica", author: "Schwager, Jack D.", title: "Market Wizards", pagesRead: 0, totalPages: 464, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-183", section: "kniznica", author: "Schwager, Jack D.", title: "Stock Market Wizards", pagesRead: 0, totalPages: 512, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-093", section: "kniznica", author: "Schwager, Jack D.", title: "The New Market Wizards", pagesRead: 0, totalPages: 512, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-094", section: "kniznica", author: "Sedláček, Tomáš", title: "Ekonomie dobra a zla", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-095", section: "kniznica", author: "Sethi, Ramit", title: "I Will Teach You to Be Rich", pagesRead: 0, totalPages: 352, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
@@ -758,73 +772,745 @@
       { id: "b-098", section: "kniznica", author: "Shiller, Robert J.", title: "Irrational Exuberance", pagesRead: 0, totalPages: 432, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-099", section: "kniznica", author: "Shiller, Robert J.", title: "Narrative Economics", pagesRead: 0, totalPages: 376, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-100", section: "kniznica", author: "Siegel, Jeremy J.", title: "Investice do akcií", pagesRead: 0, totalPages: 430, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-136", section: "kniznica", author: "Sinclair, Upton", title: "Jeho veličenstvo uhlie", pagesRead: 0, totalPages: 360, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-135", section: "kniznica", author: "Sinclair, Upton", title: "Petrolej", pagesRead: 0, totalPages: 520, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-134", section: "kniznica", author: "Sinclair, Upton", title: "Velké poslání", pagesRead: 0, totalPages: 420, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-125", section: "kniznica", author: "Slater, Robert", title: "31 tajemství úspěchu Jacka Welche", pagesRead: 0, totalPages: 208, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-101", section: "kniznica", author: "Smith, Adam", title: "Bohatstvo národov", pagesRead: 0, totalPages: 650, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-102", section: "kniznica", author: "Smith, Adam", title: "Teorie mravních citů", pagesRead: 0, totalPages: 420, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-103", section: "kniznica", author: "Sorkin, Andrew Ross", title: "1929: Inside the Greatest Crash in Wall Street History", pagesRead: 0, totalPages: 448, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-104", section: "kniznica", author: "Soros, George", title: "The Alchemy of Finance", pagesRead: 0, totalPages: 416, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-117", section: "kniznica", author: "Soros, George", title: "Alchýmia financií", pagesRead: 0, totalPages: 400, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-118", section: "kniznica", author: "Soros, George", title: "Nové paradigma pro finanční trhy", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-119", section: "kniznica", author: "Soros, George", title: "Soros o Sorosovi", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-104", section: "kniznica", author: "Soros, George", title: "The Alchemy of Finance", pagesRead: 0, totalPages: 416, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-105", section: "kniznica", author: "Splítek, Mikuláš", title: "Stát se investorem", pagesRead: 256, totalPages: 256, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-153", section: "kniznica", author: "Steer, Tim", title: "The Signs Were There: The clues for investors that a company is heading for a fall", pagesRead: 0, totalPages: 300, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Doporučená literatúra" },
       { id: "b-106", section: "kniznica", author: "Stupavský, Michal", title: "Slovník investora", pagesRead: 0, totalPages: 260, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-173", section: "kniznica", author: "Swensen, David F.", title: "Pioneering Portfolio Management: An Unconventional Approach to Institutional Investment", pagesRead: 0, totalPages: 416, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-107", section: "kniznica", author: "Taleb, Nassim Nicholas", title: "Antifragilita", pagesRead: 0, totalPages: 512, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-108", section: "kniznica", author: "Taleb, Nassim Nicholas", title: "Černá labuť", pagesRead: 0, totalPages: 432, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-109", section: "kniznica", author: "Taleb, Nassim Nicholas", title: "Zrádná nahodilost", pagesRead: 0, totalPages: 312, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-110", section: "kniznica", author: "Thiel, Peter", title: "Od nuly k jednotke", pagesRead: 0, totalPages: 224, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-111", section: "kniznica", author: "Thorndike, William N.", title: "The Outsiders", pagesRead: 0, totalPages: 272, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-129", section: "kniznica", author: "Tkáč, Marián", title: "Veľký sen", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-112", section: "kniznica", author: "Train, John", title: "The Money Masters of Our Time", pagesRead: 0, totalPages: 304, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-122", section: "kniznica", author: "Trump, Donald J.; McIver, Meredith", title: "Nikdy sa nevzdávaj", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-128", section: "kniznica", author: "Ulrich, Dave; Smallwood, Norm; Sweetman, Kate", title: "Kód lídrov", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-121", section: "kniznica", author: "Vance, Ashlee", title: "Elon Musk a hľadanie fantastickej budúcnosti", pagesRead: 0, totalPages: 416, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-113", section: "kniznica", author: "Voltaire", title: "Myslitel a bojovník I. – Filosofie, náboženství", pagesRead: 0, totalPages: 599, status: "Chcem zohnať", formats: [], star: false, price: "4.89 €", webUrl: "", buyUrl: "https://www.bookbot.sk", cover: "", notes: "" },
       { id: "b-114", section: "kniznica", author: "Voltaire", title: "Myslitel a bojovník II. – Církev, stát a právo", pagesRead: 0, totalPages: 513, status: "Chcem zohnať", formats: [], star: false, price: "7.99 €", webUrl: "", buyUrl: "https://www.bookbot.sk", cover: "", notes: "" },
       { id: "b-115", section: "kniznica", author: "Weber, Max", title: "Protestantská etika a duch kapitalizmu", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-120", section: "kniznica", author: "Wechsberg, Joseph", title: "The Merchant Bankers", pagesRead: 0, totalPages: 365, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-116", section: "kniznica", author: "Zeisberger, Claudia", title: "Mastering Private Equity", pagesRead: 0, totalPages: 336, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-121", section: "kniznica", author: "Vance, Ashlee", title: "Elon Musk a hľadanie fantastickej budúcnosti", pagesRead: 0, totalPages: 416, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-122", section: "kniznica", author: "Trump, Donald J.; McIver, Meredith", title: "Nikdy sa nevzdávaj", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-123", section: "kniznica", author: "Iacocca, Lee; Novak, William", title: "Iacocca – Vlastný životopis", pagesRead: 0, totalPages: 352, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-124", section: "kniznica", author: "Kahney, Leander", title: "Jak myslí Steve Jobs", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-125", section: "kniznica", author: "Slater, Robert", title: "31 tajemství úspěchu Jacka Welche", pagesRead: 0, totalPages: 208, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-126", section: "kniznica", author: "Kovár, Branislav; Barič, Miroslav", title: "Elita: Najbohatší ľudia v dejinách", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-127", section: "kniznica", author: "Konz, Franz", title: "1000 zcela legálních daňových triků", pagesRead: 0, totalPages: 368, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-128", section: "kniznica", author: "Ulrich, Dave; Smallwood, Norm; Sweetman, Kate", title: "Kód lídrov", pagesRead: 0, totalPages: 256, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-129", section: "kniznica", author: "Tkáč, Marián", title: "Veľký sen", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-130", section: "kniznica", author: "Beneš, Václav; Musílek, Petr", title: "Burzy a burzovní obchody", pagesRead: 0, totalPages: 360, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
       { id: "b-131", section: "kniznica", author: "Wiedeman, Reeves", title: "Skrachovaný miliardár", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-132", section: "kniznica", author: "Sanders, Lawrence", title: "Očko z Wall Street", pagesRead: 0, totalPages: 360, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-133", section: "kniznica", author: "Frey, Stephen", title: "Vo veľkom štýle", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-134", section: "kniznica", author: "Sinclair, Upton", title: "Velké poslání", pagesRead: 0, totalPages: 420, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-135", section: "kniznica", author: "Sinclair, Upton", title: "Petrolej", pagesRead: 0, totalPages: 520, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-136", section: "kniznica", author: "Sinclair, Upton", title: "Jeho veličenstvo uhlie", pagesRead: 0, totalPages: 360, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-137", section: "kniznica", author: "Rogers, Jim", title: "Žhavé komodity", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-138", section: "kniznica", author: "Nesnídal, Tomáš; Podhajský, Petr", title: "Obchodování na komoditních trzích", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-140", section: "kniznica", author: "Chajdiak, Jozef", title: "Pomerové ukazovatele ekonomiky firmy", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pv"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
-      { id: "b-141", section: "kniznica", author: "Mihaľová, Paulína", title: "Trh práce v ekonomických súvislostiach", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
+      { id: "b-116", section: "kniznica", author: "Zeisberger, Claudia", title: "Mastering Private Equity", pagesRead: 0, totalPages: 336, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "" },
 
+      { id: "m-006", section: "mozno-raz", author: "Merton, Robert King", title: "The Focused Interview: A Manual of Problems and Procedures", pagesRead: 0, totalPages: 186, status: "Chcem zohnať", formats: ["web"], star: false, price: "", webUrl: "https://archive.org/details/focusedinterview0000mert/page/n9/mode/2up", buyUrl: "", cover: "", notes: "Možno raz" },
+
+      { id: "q-001", section: "quant", author: "Zuckerman, Gregory", title: "The Man Who Solved the Market", pagesRead: 0, totalPages: 384, status: "Chcem zohnať", formats: [], star: true, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Príbeh Jima Simonsa a fondu Medallion Fund." },
+
+      { id: "s-011", section: "skola", author: "Baye, M. R.; Price, J. T.; Squalli, J.", title: "Managerial economics and business strategy (2013)", pagesRead: 0, totalPages: 636, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "McGraw-Hill, ISBN 978-0-0771-5450-9" },
+      { id: "s-023", section: "skola", author: "Blanchard, O.; Johnson, D. R.", title: "Macroeconomics (2013)", pagesRead: 0, totalPages: 600, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Pearson Education Limited, ISBN 978-0-273-76633-9" },
+      { id: "s-006", section: "skola", author: "Brigham, Ehrhardt", title: "Financial management (13th edition)", pagesRead: 0, totalPages: 900, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
+      { id: "s-014", section: "skola", author: "Fetisovová, E. a kolektív", title: "Podnikové financie. Praktické aplikácie a zbierka príkladov (2020)", pagesRead: 0, totalPages: 224, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Wolters Kluwer, ISBN 978-80-571-0162-8" },
+      { id: "s-022", section: "skola", author: "Horeháj, Jozef; Považanová, Mariana; Šuplata, Marian", title: "Medzinárodné ekonomické vzťahy", pagesRead: 240, totalPages: 240, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Prejdené – Škola" },
       { id: "s-001", section: "skola", author: "Kajanová, Jana; Saxunová, Darina", title: "Základy účtovníctva", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
+      { id: "s-028", section: "skola", author: "Knápková, Adriana; Pavelková, Drahomíra; Remeš, Daniel; Šteker, Karel", title: "Finanční analýza 3 kompletně aktual. vydání", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
+      { id: "s-015", section: "skola", author: "Komorník, J.; Majerčáková, D.; Husovská, M.", title: "Finančný manažment (2011)", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Kartprint, ISBN 978-80-88870-97-5" },
+      { id: "s-005", section: "skola", author: "Komorník, Jozef (Komornik)", title: "Úvod do finančného manažmentu", pagesRead: 0, totalPages: 166, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "ISBN 978-80-89553-35-8" },
+      { id: "s-016", section: "skola", author: "Kotulič, R.; Király, P.; Rajčaniová, M.", title: "Finančná analýza podniku (2007)", pagesRead: 0, totalPages: 206, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Iura Edition" },
+      { id: "s-012", section: "skola", author: "Krugman, P.; Wells, R.", title: "Microeconomics (2013)", pagesRead: 0, totalPages: 539, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Worth Publishers, ISBN 978-1-4292-8342-7" },
+      { id: "s-025", section: "skola", author: "Liška, V.", title: "Ekonomia pro techniky", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Professional Publishing, ISBN 978-80-7431-005-8" },
+      { id: "s-008", section: "skola", author: "Lisý, J. a kol.", title: "Dejiny ekonomických teórií. Vývoj ekonomickej vedy (1999)", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Elita, ISBN 80-85323-93-1" },
+      { id: "s-024", section: "skola", author: "Lisý, J. a kol.", title: "Ekonómia v novej ekonomike (2007)", pagesRead: 0, totalPages: 400, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Iura Edition, ISBN 978-80-8078-164-4" },
+      { id: "s-009", section: "skola", author: "Lisý, J. a kolektív", title: "Ekonómia", pagesRead: 0, totalPages: 631, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "IURA EDITION (2011 / 2016)" },
+      { id: "s-017", section: "skola", author: "Majerčáková, D.", title: "Peniaze a bankovníctvo (2018)", pagesRead: 0, totalPages: 260, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Wolters Kluwer, ISBN 978-80-7552-973-2" },
+      { id: "s-020", section: "skola", author: "Matisková; Sebej", title: "Finančná analýza v praxi", pagesRead: 200, totalPages: 200, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Prejdené – Škola" },
       { id: "s-002", section: "skola", author: "Mihaľová, Paulína", title: "Trh práce v ekonomických súvislostiach", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
       { id: "s-003", section: "skola", author: "Papula, Ján a kolektív", title: "Manažérska ekonomika, ako teória obohacovaná skúsenosťami a trendmi v manažmente", pagesRead: 0, totalPages: 260, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
       { id: "s-004", section: "skola", author: "Petřík, T.", title: "Ekonomické a finanční řízení firmy, Manažerské účetnictví v praxi", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
-      { id: "s-005", section: "skola", author: "Komorník, Jozef (Komornik)", title: "Úvod do finančného manažmentu", pagesRead: 0, totalPages: 166, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "ISBN 978-80-89553-35-8" },
-      { id: "s-006", section: "skola", author: "Brigham, Ehrhardt", title: "Financial management (13th edition)", pagesRead: 0, totalPages: 900, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
-      { id: "s-007", section: "skola", author: "Saxunová, Darina", title: "Financial statements for the need of managers (2019)", pagesRead: 0, totalPages: 220, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "PDF – Škola" },
-      { id: "s-008", section: "skola", author: "Lisý, J. a kol.", title: "Dejiny ekonomických teórií. Vývoj ekonomickej vedy (1999)", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Elita, ISBN 80-85323-93-1" },
-      { id: "s-009", section: "skola", author: "Lisý, J. a kolektív", title: "Ekonómia", pagesRead: 0, totalPages: 631, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "IURA EDITION (2011 / 2016)" },
+      { id: "b-089", section: "skola", author: "Ručková, Petra", title: "Finanční analýza (7. aktualiz. vydání)", pagesRead: 380, totalPages: 380, status: "Prečítané", formats: ["pv", "pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Pevná väzba + PDF, prečítané – Škola" },
+      { id: "s-007", section: "skola", author: "Saxunová, Darina", title: "Financial statements for the need of managers (2019)", pagesRead: 0, totalPages: 220, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Škola" },
+      { id: "s-043", section: "skola", author: "Sedliačiková, Mariana", title: "Finančné účtovníctvo", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "PDF – Škola" },
+      { id: "s-021", section: "skola", author: "Smoleň; Komorník", title: "Finančný manažment", pagesRead: 220, totalPages: 220, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Prejdené – Škola" },
+      { id: "s-027", section: "skola", author: "Soukup, J.; Pošta, V.; Neset, P.; Pavelka, T.", title: "Makroekonomie (2018)", pagesRead: 0, totalPages: 450, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Management Press, ISBN 978-80-7261-537-7" },
       { id: "s-010", section: "skola", author: "Stoličná, Z.; Černička, D.", title: "Ekonómia I (2018)", pagesRead: 0, totalPages: 90, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "ISBN 978-83-8111-077-8" },
-      { id: "s-011", section: "skola", author: "Baye, M. R.; Price, J. T.; Squalli, J.", title: "Managerial economics and business strategy (2013)", pagesRead: 0, totalPages: 636, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "McGraw-Hill, ISBN 978-0-0771-5450-9" },
-      { id: "s-012", section: "skola", author: "Krugman, P.; Wells, R.", title: "Microeconomics (2013)", pagesRead: 0, totalPages: 539, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Worth Publishers, ISBN 978-1-4292-8342-7" },
+      { id: "s-026", section: "skola", author: "Stoličná, Z.; Černička, D.", title: "Makroekonómia (2019)", pagesRead: 0, totalPages: 120, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "ISBN 978-83-8111-108-9" },
       { id: "s-013", section: "skola", author: "Stoličná, Z.; Černička, D.", title: "Mikroekonómia (2017)", pagesRead: 0, totalPages: 90, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Univerzita Komenského, ISBN 978-80-223-4372-5" },
-      { id: "s-014", section: "skola", author: "Fetisovová, E. a kolektív", title: "Podnikové financie. Praktické aplikácie a zbierka príkladov (2020)", pagesRead: 0, totalPages: 224, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Wolters Kluwer, ISBN 978-80-571-0162-8" },
-      { id: "s-015", section: "skola", author: "Komorník, J.; Majerčáková, D.; Husovská, M.", title: "Finančný manažment (2011)", pagesRead: 0, totalPages: 240, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Kartprint, ISBN 978-80-88870-97-5" },
-      { id: "s-016", section: "skola", author: "Kotulič, R.; Király, P.; Rajčaniová, M.", title: "Finančná analýza podniku (2007)", pagesRead: 0, totalPages: 206, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Iura Edition" },
-      { id: "s-017", section: "skola", author: "Majerčáková, D.", title: "Peniaze a bankovníctvo (2018)", pagesRead: 0, totalPages: 260, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Wolters Kluwer, ISBN 978-80-7552-973-2" },
       { id: "s-018", section: "skola", author: "Tkáčová, D.; Belás, J.; Horváthová, E.; Chovancová, B.; Malacká, V.", title: "Finančné trhy a bankovníctvo (2017)", pagesRead: 0, totalPages: 300, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Wolters Kluwer, ISBN 978-80-7552-528-4" },
       { id: "s-019", section: "skola", author: "Vlachynský, K.; Kráľovič, J.", title: "Finančný manažment (2011)", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Iura Edition, ISBN 978-80-8078-356-3" },
-      { id: "s-020", section: "skola", author: "Matisková; Sebej", title: "Finančná analýza v praxi", pagesRead: 200, totalPages: 200, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Prejdené – Škola" },
-      { id: "s-021", section: "skola", author: "Smoleň; Komorník", title: "Finančný manažment", pagesRead: 220, totalPages: 220, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Prejdené – Škola" },
-      { id: "s-022", section: "skola", author: "Horeháj, Jozef; Považanová, Mariana; Šuplata, Marian", title: "Medzinárodné ekonomické vzťahy", pagesRead: 240, totalPages: 240, status: "Prečítané", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Prejdené – Škola" },
-      { id: "s-023", section: "skola", author: "Blanchard, O.; Johnson, D. R.", title: "Macroeconomics (2013)", pagesRead: 0, totalPages: 600, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Pearson Education Limited, ISBN 978-0-273-76633-9" },
-      { id: "s-024", section: "skola", author: "Lisý, J. a kol.", title: "Ekonómia v novej ekonomike (2007)", pagesRead: 0, totalPages: 400, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Iura Edition, ISBN 978-80-8078-164-4" },
-      { id: "s-025", section: "skola", author: "Liška, V.", title: "Ekonomia pro techniky", pagesRead: 0, totalPages: 320, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Professional Publishing, ISBN 978-80-7431-005-8" },
-      { id: "s-026", section: "skola", author: "Stoličná, Z.; Černička, D.", title: "Makroekonómia (2019)", pagesRead: 0, totalPages: 120, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "ISBN 978-83-8111-108-9" },
-      { id: "s-027", section: "skola", author: "Soukup, J.; Pošta, V.; Neset, P.; Pavelka, T.", title: "Makroekonomie (2018)", pagesRead: 0, totalPages: 450, status: "Chcem zohnať", formats: [], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "Management Press, ISBN 978-80-7261-537-7" },
-      { id: "s-028", section: "skola", author: "Knápková, Adriana; Pavelková, Drahomíra; Remeš, Daniel; Šteker, Karel", title: "Finanční analýza 3 komple
+      { id: "s-034", section: "skola", author: "Vochozka, Marek", title: "Metody komplexního hodnocení podniku", pagesRead: 0, totalPages: 246, status: "Chcem zohnať", formats: ["pdf"], star: false, price: "", webUrl: "", buyUrl: "", cover: "", notes: "PDF – Škola" }
+    ];
+
+    let books = loadBooks();
+    let activeSection = "all";
+    let activeFilter = "all";
+    let currentView = "grid";
+    let formFormats = [];
+    let isFetchingCovers = false;
+
+    function normalizeHardcoverRules(list) {
+      const ownedHardcoverTitles = [
+        "krotitelé trhů",
+        "vzostup peňazí",
+        "perzské listy",
+        "o veľkosti a úpadku rimanov",
+        "černá labuť",
+        "elon musk a hľadanie fantastickej budúcnosti",
+        "nikdy sa nevzdávaj",
+        "iacocca – vlastný životopis",
+        "jak myslí steve jobs",
+        "31 tajemství úspěchu jacka welche",
+        "elita: najbohatší ľudia v dejinách",
+        "1000 zcela legálních daňových triků",
+        "kód lídrov",
+        "veľký sen",
+        "burzy a burzovní obchody",
+        "skrachovaný miliardár",
+        "očko z wall street",
+        "vo veľkom štýle",
+        "velké poslání",
+        "petrolej",
+        "jeho veličenstvo uhlie",
+        "žhavé komodity",
+        "obchodování na komoditních trzích",
+        "inteligentní investor",
+        "pomerové ukazovatele ekonomiky firmy",
+        "nové paradigma pro finanční trhy",
+        "soros o sorosovi",
+        "finanční analýza (7. aktualiz. vydání)"
+      ];
+      const validSections = ["kniznica", "skola", "mozno-raz", "quant"];
+      return list.map((b) => {
+        const copy = {
+          ...b,
+          section: validSections.includes(b.section) ? b.section : "kniznica",
+          formats: Array.isArray(b.formats) ? [...b.formats] : []
+        };
+        const titleLow = (copy.title || "").trim().toLowerCase();
+        if (ownedHardcoverTitles.includes(titleLow) && !copy.formats.includes("pv")) {
+          copy.formats.push("pv");
+        }
+        if (copy.formats.includes("pv")) {
+          copy.price = "";
+        }
+        return copy;
+      });
+    }
+
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return normalizeHardcoverRules([...INITIAL_BOOKS]);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return normalizeHardcoverRules([...INITIAL_BOOKS]);
+
+        const byKey = new Map();
+        for (const item of parsed) {
+          const k = `${(item.section || "kniznica")}|${(item.author || "").toLowerCase()}|${(item.title || "").toLowerCase()}`;
+          byKey.set(k, item);
+        }
+        for (const base of INITIAL_BOOKS) {
+          const k = `${(base.section || "kniznica")}|${(base.author || "").toLowerCase()}|${(base.title || "").toLowerCase()}`;
+          if (!byKey.has(k)) {
+            byKey.set(k, { ...base });
+          }
+        }
+        const merged = normalizeHardcoverRules(Array.from(byKey.values()));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        return merged;
+      } catch {
+        return normalizeHardcoverRules([...INITIAL_BOOKS]);
+      }
+    }
+
+    function saveBooks() {
+      books = normalizeHardcoverRules(books);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getPercent(book) {
+      const total = Math.max(1, Number(book.totalPages) || 1);
+      const read = Math.max(0, Math.min(total, Number(book.pagesRead) || 0));
+      return Math.round((read / total) * 100);
+    }
+
+    function hasAnyFormat(book) {
+      return Array.isArray(book.formats) && book.formats.length > 0;
+    }
+
+    function isHardcover(book) {
+      return Array.isArray(book.formats) && book.formats.includes("pv");
+    }
+
+    function getSectionBooks() {
+      if (activeSection === "all") return books;
+      return books.filter((b) => (b.section || "kniznica") === activeSection);
+    }
+
+    function getSortedBooks() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      const base = getSectionBooks();
+
+      let list = base.filter((b) => {
+        if (activeFilter === "owned" && !hasAnyFormat(b)) return false;
+        if (activeFilter === "unowned" && hasAnyFormat(b)) return false;
+        if (activeFilter === "reading" && b.status !== "Práve čítam") return false;
+        if (activeFilter === "done" && b.status !== "Prečítané") return false;
+        if (activeFilter === "star" && !b.star) return false;
+
+        if (!q) return true;
+        return (
+          (b.author || "").toLowerCase().includes(q) ||
+          (b.title || "").toLowerCase().includes(q) ||
+          (b.notes || "").toLowerCase().includes(q)
+        );
+      });
+
+      list.sort((a, b) => {
+        if (sort === "author-asc") return a.author.localeCompare(b.author, "sk") || a.title.localeCompare(b.title, "sk");
+        if (sort === "author-desc") return b.author.localeCompare(a.author, "sk") || a.title.localeCompare(b.title, "sk");
+        if (sort === "title-asc") return a.title.localeCompare(b.title, "sk");
+        if (sort === "progress-desc") return getPercent(b) - getPercent(a);
+        return 0;
+      });
+
+      return list;
+    }
+
+    function renderStats() {
+      const base = getSectionBooks();
+      const counts = {
+        all: base.length,
+        owned: base.filter(hasAnyFormat).length,
+        unowned: base.filter((b) => !hasAnyFormat(b)).length,
+        reading: base.filter((b) => b.status === "Práve čítam").length,
+        done: base.filter((b) => b.status === "Prečítané").length,
+        star: base.filter((b) => b.star).length
+      };
+
+      const items = [
+        { key: "all", label: "Spolu kníh", val: counts.all },
+        { key: "owned", label: "Mám (PV/EPUB/PDF/Web)", val: counts.owned },
+        { key: "unowned", label: "Nemám vôbec", val: counts.unowned },
+        { key: "reading", label: "Práve čítam", val: counts.reading },
+        { key: "done", label: "Prečítané", val: counts.done },
+        { key: "star", label: "Zaujímavé (★)", val: counts.star }
+      ];
+
+      document.getElementById("statsGrid").innerHTML = items
+        .map(
+          (i) => `
+          <button class="stat-card ${activeFilter === i.key ? "active" : ""}" onclick="setFilter('${i.key}')">
+            <div class="stat-label">${i.label}</div>
+            <div class="stat-value">${i.val}</div>
+          </button>`
+        )
+        .join("");
+    }
+
+    function setSection(sec) {
+      activeSection = sec;
+      document.getElementById("tabAll").classList.toggle("active", sec === "all");
+      document.getElementById("tabKniznica").classList.toggle("active", sec === "kniznica");
+      document.getElementById("tabSkola").classList.toggle("active", sec === "skola");
+      document.getElementById("tabMozno").classList.toggle("active", sec === "mozno-raz");
+      document.getElementById("tabQuant").classList.toggle("active", sec === "quant");
+      render();
+    }
+
+    function setFilter(key) {
+      activeFilter = key;
+      render();
+    }
+
+    function setView(v) {
+      currentView = v;
+      document.getElementById("btnGrid").classList.toggle("active", v === "grid");
+      document.getElementById("btnCompact").classList.toggle("active", v === "compact");
+      document.getElementById("btnTable").classList.toggle("active", v === "table");
+      render();
+    }
+
+    function toggleFormat(id, fmt) {
+      const book = books.find((b) => b.id === id);
+      if (!book) return;
+      book.formats = book.formats || [];
+      if (fmt === "web" && !book.formats.includes("web") && !book.webUrl) {
+        const url = prompt("Zadajte internetový odkaz na čítanie knihy (https://...):");
+        if (!url) return;
+        book.webUrl = url.trim();
+      }
+      if (book.formats.includes(fmt)) {
+        book.formats = book.formats.filter((x) => x !== fmt);
+      } else {
+        book.formats.push(fmt);
+        if (fmt === "pv") {
+          book.price = "";
+        }
+      }
+      saveBooks();
+      render();
+    }
+
+    function handleFormatClick(id, fmt) {
+      const book = books.find((b) => b.id === id);
+      if (!book) return;
+      if (fmt === "web" && Array.isArray(book.formats) && book.formats.includes("web") && book.webUrl) {
+        window.open(book.webUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      toggleFormat(id, fmt);
+    }
+
+    function toggleStar(id) {
+      const book = books.find((b) => b.id === id);
+      if (!book) return;
+      book.star = !book.star;
+      saveBooks();
+      render();
+    }
+
+    function updatePages(id, newRead) {
+      const book = books.find((b) => b.id === id);
+      if (!book) return;
+      const total = Math.max(1, Number(book.totalPages) || 1);
+      const read = Math.max(0, Math.min(total, Number(newRead) || 0));
+      book.pagesRead = read;
+      if (read >= total) {
+        book.status = "Prečítané";
+      } else if (read > 0 && book.status === "Chcem zohnať") {
+        book.status = "Práve čítam";
+      }
+      saveBooks();
+      render();
+    }
+
+    function sectionBadge(sec) {
+      if (sec === "skola") return `<span class="badge school">Škola</span>`;
+      if (sec === "mozno-raz") return `<span class="badge mozno">Možno raz</span>`;
+      if (sec === "quant") return `<span class="badge quant">Quant trade</span>`;
+      return "";
+    }
+
+    function sectionName(sec) {
+      if (sec === "skola") return "Škola";
+      if (sec === "mozno-raz") return "Možno raz";
+      if (sec === "quant") return "Quant trade";
+      return "Knižnica";
+    }
+
+    function renderCoverHtml(book) {
+      if (book.cover) {
+        return `<img src="${escapeAttr(book.cover)}" alt="${escapeAttr(book.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="fallback-cover" style="display:none;">
+                  <div class="fc-author">${escapeHtml(book.author)}</div>
+                  <div class="fc-title">${escapeHtml(book.title)}</div>
+                  <div class="fc-foot">${book.totalPages || 0} s.</div>
+                </div>`;
+      }
+      return `<div class="fallback-cover">
+                <div class="fc-author">${escapeHtml(book.author)}</div>
+                <div class="fc-title">${escapeHtml(book.title)}</div>
+                <div class="fc-foot">${book.totalPages || 0} s.</div>
+              </div>`;
+    }
+
+    function render() {
+      renderStats();
+      const list = getSortedBooks();
+      const container = document.getElementById("booksContainer");
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted);">Žiadne knihy nezodpovedajú zvolenému filtru alebo vyhľadávaniu.</p>`;
+        return;
+      }
+
+      if (currentView === "table") {
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>★</th>
+                <th>Sekcia</th>
+                <th>Autor</th>
+                <th>Názov</th>
+                <th>Stav</th>
+                <th>Pokrok</th>
+                <th>Formáty</th>
+                <th>Cena</th>
+                <th>Akcie</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list
+                .map((b) => {
+                  const pct = getPercent(b);
+                  const visiblePrice = !isHardcover(b) && b.price ? escapeHtml(b.price) : "–";
+                  return `
+                    <tr>
+                      <td><button class="star-btn ${b.star ? "starred" : ""}" style="position:static;width:28px;height:28px;" onclick="toggleStar('${b.id}')">★</button></td>
+                      <td>${sectionName(b.section)}</td>
+                      <td>${escapeHtml(b.author)}</td>
+                      <td><strong>${escapeHtml(b.title)}</strong></td>
+                      <td>${escapeHtml(b.status)}</td>
+                      <td>${b.pagesRead || 0} / ${b.totalPages || 0} s. (${pct}%)</td>
+                      <td>${(b.formats || []).map((f) => `<span class="badge">${f.toUpperCase()}</span>`).join(" ") || "–"}</td>
+                      <td>${visiblePrice}</td>
+                      <td><button onclick="openModal('${b.id}')">Upraviť</button></td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      const compactClass = currentView === "compact" ? "compact" : "";
+      container.innerHTML = `
+        <div class="books-grid ${compactClass}">
+          ${list
+            .map((b) => {
+              const pct = getPercent(b);
+              const fmts = [
+                { key: "pv", label: "PV" },
+                { key: "epub", label: "EPUB" },
+                { key: "pdf", label: "PDF" },
+                { key: "web", label: b.webUrl ? "🌐 Web ↗" : "🌐" }
+              ];
+              const statusClass = b.status === "Prečítané" ? "done" : b.status === "Práve čítam" ? "reading" : "";
+              const showPrice = !isHardcover(b) && b.price;
+
+              return `
+                <article class="book-card">
+                  <div class="cover-wrap">
+                    ${renderCoverHtml(b)}
+                    <button class="star-btn ${b.star ? "starred" : ""}" onclick="toggleStar('${b.id}')" title="Zaujímavá kniha">★</button>
+                  </div>
+                  <div class="card-body">
+                    <div class="author">${escapeHtml(b.author)}</div>
+                    <h3 class="title">${escapeHtml(b.title)}</h3>
+
+                    <div class="meta-row">
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <span class="badge ${statusClass}">${escapeHtml(b.status)}</span>
+                        ${sectionBadge(b.section)}
+                      </div>
+                      ${showPrice ? `<span class="badge">${escapeHtml(b.price)}</span>` : ""}
+                    </div>
+
+                    <div class="formats">
+                      ${fmts
+                        .map((f) => {
+                          const active = Array.isArray(b.formats) && b.formats.includes(f.key);
+                          return `<button type="button" class="fmt-chip ${active ? "active" : ""}" onclick="handleFormatClick('${b.id}', '${f.key}')">${f.label}</button>`;
+                        })
+                        .join("")}
+                    </div>
+
+                    <div class="progress-box">
+                      <div class="progress-top">
+                        <span>Prečítané: ${b.pagesRead || 0} / ${b.totalPages || 0} s.</span>
+                        <span>${pct}%</span>
+                      </div>
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width:${pct}%;"></div>
+                      </div>
+                      <div class="page-controls">
+                        <input type="number" min="0" max="${b.totalPages || 9999}" value="${b.pagesRead || 0}" onchange="updatePages('${b.id}', this.value)" />
+                        <button type="button" onclick="updatePages('${b.id}', ${(Number(b.pagesRead) || 0) + 1})">+1</button>
+                        <button type="button" onclick="updatePages('${b.id}', ${(Number(b.pagesRead) || 0) + 10})">+10</button>
+                      </div>
+                    </div>
+
+                    <div class="card-footer">
+                      <button type="button" onclick="openModal('${b.id}')">Upraviť</button>
+                      ${!isHardcover(b) && b.buyUrl ? `<a class="btn" href="${escapeAttr(b.buyUrl)}" target="_blank" rel="noopener noreferrer">Obchod ↗</a>` : ""}
+                    </div>
+                  </div>
+                </article>`;
+            })
+            .join("")}
+        </div>`;
+    }
+
+    function openModal(id = null) {
+      const modal = document.getElementById("bookModal");
+      const extra = document.getElementById("editExtraActions");
+      document.getElementById("bookForm").reset();
+
+      if (id) {
+        const b = books.find((x) => x.id === id);
+        if (!b) return;
+        document.getElementById("modalTitle").textContent = "Upraviť knihu";
+        document.getElementById("bookId").value = b.id;
+        document.getElementById("fAuthor").value = b.author || "";
+        document.getElementById("fTitle").value = b.title || "";
+        document.getElementById("fSection").value = b.section || "kniznica";
+        document.getElementById("fStatus").value = b.status || "Chcem zohnať";
+        document.getElementById("fPrice").value = isHardcover(b) ? "" : (b.price || "");
+        document.getElementById("fPagesRead").value = b.pagesRead || 0;
+        document.getElementById("fTotalPages").value = b.totalPages || 200;
+        document.getElementById("fWebUrl").value = b.webUrl || "";
+        document.getElementById("fBuyUrl").value = b.buyUrl || "";
+        document.getElementById("fCover").value = b.cover || "";
+        document.getElementById("fNotes").value = b.notes || "";
+        formFormats = [...(b.formats || [])];
+        extra.style.display = "flex";
+      } else {
+        document.getElementById("modalTitle").textContent = "Pridať knihu";
+        document.getElementById("bookId").value = "";
+        document.getElementById("fSection").value = activeSection === "all" ? "kniznica" : activeSection;
+        formFormats = [];
+        extra.style.display = "none";
+      }
+
+      syncFormFormatChips();
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("bookModal").classList.remove("open");
+    }
+
+    function toggleFormFmt(fmt) {
+      if (formFormats.includes(fmt)) {
+        formFormats = formFormats.filter((x) => x !== fmt);
+      } else {
+        formFormats.push(fmt);
+        if (fmt === "pv") {
+          document.getElementById("fPrice").value = "";
+        }
+      }
+      syncFormFormatChips();
+    }
+
+    function syncFormFormatChips() {
+      document.querySelectorAll("#bookForm .fmt-chip").forEach((el) => {
+        el.classList.toggle("active", formFormats.includes(el.dataset.fmt));
+      });
+    }
+
+    function removeFromReading() {
+      document.getElementById("fStatus").value = "Chcem zohnať";
+      document.getElementById("fPagesRead").value = 0;
+      showToast("Kniha bude odstránená z Práve čítam po uložení.");
+    }
+
+    function deleteCurrentBook() {
+      const id = document.getElementById("bookId").value;
+      if (!id) return;
+      if (!confirm("Naozaj chcete túto knihu natrvalo vymazať z knižnice?")) return;
+      books = books.filter((b) => b.id !== id);
+      saveBooks();
+      closeModal();
+      render();
+      showToast("Kniha bola vymazaná.");
+    }
+
+    function saveBook(e) {
+      e.preventDefault();
+      const id = document.getElementById("bookId").value;
+      const webUrl = document.getElementById("fWebUrl").value.trim();
+      if (webUrl && !formFormats.includes("web")) {
+        formFormats.push("web");
+      }
+
+      const hasPv = formFormats.includes("pv");
+      const validSections = ["kniznica", "skola", "mozno-raz", "quant"];
+      const secVal = document.getElementById("fSection").value;
+      const payload = {
+        id: id || "b-" + Date.now(),
+        section: validSections.includes(secVal) ? secVal : "kniznica",
+        author: document.getElementById("fAuthor").value.trim(),
+        title: document.getElementById("fTitle").value.trim(),
+        status: document.getElementById("fStatus").value,
+        price: hasPv ? "" : document.getElementById("fPrice").value.trim(),
+        pagesRead: Math.max(0, Number(document.getElementById("fPagesRead").value) || 0),
+        totalPages: Math.max(1, Number(document.getElementById("fTotalPages").value) || 200),
+        webUrl,
+        buyUrl: document.getElementById("fBuyUrl").value.trim(),
+        cover: document.getElementById("fCover").value.trim(),
+        notes: document.getElementById("fNotes").value.trim(),
+        formats: [...formFormats],
+        star: id ? (books.find((x) => x.id === id)?.star || false) : false
+      };
+
+      if (id) {
+        books = books.map((b) => (b.id === id ? payload : b));
+      } else {
+        books.push(payload);
+      }
+
+      saveBooks();
+      closeModal();
+      render();
+      showToast("Kniha bola uložená.");
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("fCover").value = reader.result;
+        showToast("Titulná strana nahratá.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function extractPrimaryAuthor(author) {
+      const firstPart = (author || "").split(";")[0].trim();
+      if (firstPart.includes(",")) {
+        return firstPart.split(",")[0].trim();
+      }
+      const tokens = firstPart.split(/\s+/).filter(Boolean);
+      return tokens.length ? tokens[tokens.length - 1] : "";
+    }
+
+    async function fetchGoogleBooksCover(title, author) {
+      const surname = extractPrimaryAuthor(author);
+      const queries = [
+        `intitle:${title}${surname ? ` inauthor:${surname}` : ""}`,
+        `${title} ${surname}`.trim()
+      ];
+
+      for (const q of queries) {
+        try {
+          const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=3`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          for (const item of items) {
+            const links = item.volumeInfo?.imageLinks || {};
+            const thumb = links.thumbnail || links.smallThumbnail || "";
+            if (thumb) {
+              return thumb.replace(/^http:\/\//i, "https://");
+            }
+          }
+        } catch {}
+      }
+      return "";
+    }
+
+    async function fetchOpenLibraryCover(title, author) {
+      const surname = extractPrimaryAuthor(author);
+      try {
+        const params = new URLSearchParams({ title, limit: "3" });
+        if (surname) params.set("author", surname);
+        const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
+        if (!res.ok) return "";
+        const data = await res.json();
+        const docs = Array.isArray(data.docs) ? data.docs : [];
+        for (const doc of docs) {
+          if (doc.cover_i) {
+            return `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+          }
+          if (Array.isArray(doc.isbn) && doc.isbn.length > 0) {
+            return `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-L.jpg`;
+          }
+        }
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    async function resolveCoverByTitleAndAuthor(title, author) {
+      const gb = await fetchGoogleBooksCover(title, author);
+      if (gb) return gb;
+      return await fetchOpenLibraryCover(title, author);
+    }
+
+    async function searchSingleCover() {
+      const title = document.getElementById("fTitle").value.trim();
+      const author = document.getElementById("fAuthor").value.trim();
+      if (!title) return;
+      showToast("Hľadám titulnú stranu...");
+      const url = await resolveCoverByTitleAndAuthor(title, author);
+      if (url) {
+        document.getElementById("fCover").value = url;
+        showToast("Titulná strana nájdená.");
+      } else {
+        showToast("Obrázok sa nepodarilo automaticky dohľadať.");
+      }
+    }
+
+    async function fetchCoversBatch(showIfNone = false) {
+      if (isFetchingCovers) return;
+      const missing = books.filter((b) => !b.cover).slice(0, 24);
+      if (missing.length === 0) {
+        if (showIfNone) showToast("Všetky knihy už majú titulnú stranu.");
+        return;
+      }
+      isFetchingCovers = true;
+      if (showIfNone) showToast(`Doplňujem titulné strany (${missing.length})...`);
+      let found = 0;
+
+      for (const b of missing) {
+        const url = await resolveCoverByTitleAndAuthor(b.title, b.author);
+        if (url) {
+          b.cover = url;
+          found++;
+        }
+      }
+
+      isFetchingCovers = false;
+      if (found > 0) {
+        saveBooks();
+        render();
+        if (showIfNone) showToast(`Doplnených titulných strán: ${found}.`);
+      } else if (showIfNone) {
+        showToast("Nové titulné strany sa v tejto dávke nenašli.");
+      }
+    }
+
+    function resetToCatalog() {
+      if (!confirm("Obnoviť zoznam kníh na predvolený katalóg zo súboru?")) return;
+      books = normalizeHardcoverRules([...INITIAL_BOOKS]);
+      saveBooks();
+      render();
+      fetchCoversBatch(false);
+      showToast("Katalóg bol obnovený.");
+    }
+
+    function exportHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const serialized = JSON.stringify(books);
+      let html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      html = html.replace(
+        /const INITIAL_BOOKS = \[[\s\S]*?\n    \];/,
+        `const INITIAL_BOOKS = ${serialized};`
+      );
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Súbor index.html bol stiahnutý.");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    render();
+    fetchCoversBatch(false);
+  </script>
+</body>
+</html>
